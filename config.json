@@ -109,5 +109,21 @@
     "grandmaster_lp": 500,
     "challenger_lp": 800,
     "min_ranked_players": 4
+  },
+  "discord": {
+    "enabled": true,
+    "recap_time": "23:30",
+    "last_call_hours": 24,
+    "streak_steps": [3, 5, 7, 10],
+    "great_game": 9.5,
+    "rough_game": 1.0,
+    "new_leader": true,
+    "rank_change": true,
+    "daily_recap": true,
+    "final_results": true,
+    "streaks": true,
+    "standout_games": true,
+    "placements": true,
+    "last_call": true
   }
 }

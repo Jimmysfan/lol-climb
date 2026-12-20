@@ -111,3 +111,14 @@ To replace the key:
   ```powershell
   python -m unittest discover -s tests -v
   ```
+
+---
+
+## Discord Posts
+
+`discord_posts.py` posts race updates to the `DISCORD_WEBHOOK_URL` secret after each GitHub Pages deploy and stores posted event history in `data/discord.json`.
+
+- **What posts:** `new_leader` (LP and Carry Score), `rank_change` (tier promotions/demotions), `daily_recap` (11:30 PM Chicago time), `final_results`, `streaks`, `standout_games` (pentakills, great/rough Carry Score games), `placements`, and `last_call` (24 hours left). The first run initializes silently without posting.
+- **Settings (`config.json` -> `"discord"`):** `enabled`, `recap_time` (`"23:30"`), `last_call_hours` (`24`), `streak_steps` (`[3, 5, 7, 10]`), `great_game` (`9.5`), `rough_game` (`1.0`), and individual boolean switches for each of the 8 post types.
+- **Send a test:** Run `python discord_posts.py --preview` locally to print JSON without sending, `python discord_posts.py --test` with `DISCORD_WEBHOOK_URL` set, or use the **Run workflow** button in GitHub Actions with `discord_test` checked.
+- **Turn it off:** Set `"enabled": false` under `"discord"` in `config.json` (or remove the `DISCORD_WEBHOOK_URL` secret).

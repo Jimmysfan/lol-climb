@@ -4,11 +4,18 @@ on:
   schedule:
     - cron: '4,14,24,34,44,54 * * * *'
   workflow_dispatch:
+    inputs:
+      discord_test:
+        description: 'Send Discord test posts'
+        type: boolean
+        required: false
+        default: false
   push:
     branches: [main]
     paths:
       - 'site/**'
       - 'tracker.py'
+      - 'discord_posts.py'
       - 'config.json'
       - '.github/workflows/update.yml'
 
@@ -36,7 +43,6 @@ jobs:
       - name: Run tracker
         env:
           RIOT_API_KEY: ${{ secrets.RIOT_API_KEY }}
-          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
         run: python3 tracker.py
 
       - name: Commit updated data
@@ -63,3 +69,37 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
+      - name: Post to Discord
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          if [ "${{ inputs.discord_test }}" = "true" ]; then
+            python3 discord_posts.py --test
+          else
+            python3 discord_posts.py
+          fi
+
+      - name: Save Discord history
+        if: always()
+        continue-on-error: true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ ! -f data/discord.json ]; then
+            echo "No Discord history file to commit."
+            exit 0
+          fi
+          git add data/discord.json
+          if git diff --cached --quiet; then
+            echo "No Discord history changes to commit."
+            exit 0
+          fi
+          git commit -m "Update Discord post history"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push && exit 0
+            sleep 2
+          done
+          exit 1
