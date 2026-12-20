@@ -1,7 +1,9 @@
 {
   "version": 1,
   "initialized": true,
-  "posted_ids": [],
+  "posted_ids": [
+    "standout:danielzbozz#lol:NA1_5702409347"
+  ],
   "players": {
     "firebird#bravo": {
       "ever_ranked": false,
@@ -60,7 +62,9 @@
       "last_streak_type": null,
       "last_streak_milestone": null,
       "last_streak_id": null,
-      "seen_games": [],
+      "seen_games": [
+        "NA1_5702409347"
+      ],
       "tier_cooldowns": {}
     },
     "cn adking#ruki": {
