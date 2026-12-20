@@ -14,10 +14,10 @@
   },
   "start_iso": "2026-12-19T23:05:00-06:00",
   "end_iso": "2027-01-05T23:59:59-06:00",
-  "phase": "warmup",
+  "phase": "active",
   "frozen": false,
   "frozen_at": null,
-  "last_updated": "2026-12-19T23:04:15.412518-06:00",
+  "last_updated": "2026-12-19T23:05:47.925588-06:00",
   "leaders": {
     "lp_race": null,
     "all_around": null
@@ -245,7 +245,7 @@
         "score": 428,
         "display": "Bronze IV 28 LP"
       },
-      "start_source": "warmup",
+      "start_source": "pre_start",
       "late_start": false,
       "current_rank": {
         "tier": "BRONZE",
@@ -368,7 +368,7 @@
         "score": 672,
         "display": "Bronze II 72 LP"
       },
-      "start_source": "warmup",
+      "start_source": "pre_start",
       "late_start": false,
       "current_rank": {
         "tier": "BRONZE",
@@ -491,7 +491,7 @@
         "score": 911,
         "display": "Silver III 11 LP"
       },
-      "start_source": "warmup",
+      "start_source": "pre_start",
       "late_start": false,
       "current_rank": {
         "tier": "SILVER",
@@ -719,7 +719,7 @@
         "score": 234,
         "display": "Iron II 34 LP"
       },
-      "start_source": "warmup",
+      "start_source": "pre_start",
       "late_start": false,
       "current_rank": {
         "tier": "IRON",
@@ -842,7 +842,7 @@
         "score": 3156,
         "display": "Master 356 LP"
       },
-      "start_source": "warmup",
+      "start_source": "pre_start",
       "late_start": false,
       "current_rank": {
         "tier": "MASTER",
@@ -954,7 +954,7 @@
     }
   ],
   "awards": {
-    "today_date": null,
+    "today_date": "2026-12-20",
     "yesterday_date": null,
     "daily": {},
     "weekly": {},
