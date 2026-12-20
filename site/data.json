@@ -18,7 +18,7 @@
   "phase": "active",
   "frozen": false,
   "frozen_at": null,
-  "last_updated": "2026-12-20T17:25:19.828369-06:00",
+  "last_updated": "2026-12-20T17:28:39.181905-06:00",
   "leaders": {
     "lp_race": {
       "key": "danielzbozz#lol",
@@ -45,7 +45,7 @@
         "riot_id": "CN ADKING#ruki",
         "place": null,
         "eligible": false,
-        "net_lp": 0
+        "net_lp": 60
       },
       {
         "key": "ibg emperor#7600",
@@ -103,7 +103,7 @@
         "riot_id": "CN ADKING#ruki",
         "place": null,
         "eligible": false,
-        "carry_score": null
+        "carry_score": 6.7
       },
       {
         "key": "firebird#bravo",
@@ -1182,16 +1182,9 @@
       "profile_icon_id": 6379,
       "links": {},
       "update_error": null,
-      "in_game": {
-        "champion_id": 12,
-        "champion": "Alistar",
-        "ddragon_champion": "Alistar",
-        "started_ms": 1797807617391,
-        "checked_ms": 1797809119828,
-        "match_id": "NA1_5702492866"
-      },
+      "in_game": null,
       "eligible": false,
-      "eligibility_progress": "0 of 3 games",
+      "eligibility_progress": "1 of 3 games",
       "start_rank": {
         "tier": "MASTER",
         "division": null,
@@ -1204,89 +1197,177 @@
       "current_rank": {
         "tier": "MASTER",
         "division": null,
-        "lp": 356,
-        "score": 3156,
-        "display": "Master 356 LP"
+        "lp": 416,
+        "score": 3216,
+        "display": "Master 416 LP"
       },
       "peak_rank": {
         "tier": "MASTER",
         "division": null,
-        "lp": 356,
-        "score": 3156,
-        "display": "Master 356 LP"
+        "lp": 416,
+        "score": 3216,
+        "display": "Master 416 LP"
       },
-      "net_lp": 0,
-      "lp_per_game": null,
-      "carry_score": null,
-      "performance": null,
+      "net_lp": 60,
+      "lp_per_game": 60.0,
+      "carry_score": 6.7,
+      "performance": {
+        "tier": "GRANDMASTER",
+        "division": null,
+        "display": "Grandmaster",
+        "score": 3501
+      },
       "carry_breakdown": [
         {
           "key": "kda",
           "label": "KDA",
           "weight": 20,
-          "score": null
+          "score": 8.9
         },
         {
           "key": "kp",
           "label": "Kill participation",
-          "weight": 15,
-          "score": null
+          "weight": 25,
+          "score": 5.9
         },
         {
           "key": "dmg",
           "label": "Damage",
-          "weight": 30,
-          "score": null
+          "weight": 10,
+          "score": 2.2
         },
         {
           "key": "gold",
           "label": "Gold",
-          "weight": 15,
-          "score": null
-        },
-        {
-          "key": "cs",
-          "label": "CS",
-          "weight": 10,
-          "score": null
+          "weight": 5,
+          "score": 8.2
         },
         {
           "key": "vis",
           "label": "Vision",
-          "weight": 5,
-          "score": null
+          "weight": 25,
+          "score": 7.6
         },
         {
-          "key": "obj",
-          "label": "Objectives",
-          "weight": 5,
-          "score": null
+          "key": "util",
+          "label": "Utility",
+          "weight": 15,
+          "score": 6.0
         }
       ],
       "stats": {
-        "games": 0,
-        "wins": 0,
+        "games": 1,
+        "wins": 1,
         "losses": 0,
-        "win_rate": 0.0,
-        "kda": 0.0,
-        "gpm": 0.0,
-        "csm": 0.0,
-        "dpm": 0.0,
-        "vision_per_min": 0.0,
-        "kill_participation": 0.0,
-        "current_streak": 0,
-        "longest_win_streak": 0,
+        "win_rate": 1.0,
+        "kda": 7.5,
+        "gpm": 323.2,
+        "csm": 1.23,
+        "dpm": 166.8,
+        "vision_per_min": 3.66,
+        "kill_participation": 0.5357,
+        "current_streak": 1,
+        "longest_win_streak": 1,
         "longest_loss_streak": 0,
-        "main_role": null,
-        "is_support": false,
-        "avg_win_lp": null,
+        "main_role": "UTILITY",
+        "is_support": true,
+        "avg_win_lp": 60.0,
         "avg_loss_lp": null,
         "valor_count": 0,
-        "mvp_count": 0,
+        "mvp_count": 1,
         "ace_count": 0
       },
-      "top_champions": [],
-      "recent_games": [],
+      "top_champions": [
+        {
+          "champion": "Alistar",
+          "ddragon_champion": "Alistar",
+          "games": 1,
+          "wins": 1,
+          "win_rate": 1.0,
+          "kda": 7.5
+        }
+      ],
+      "recent_games": [
+        {
+          "match_id": "NA1_5702492866",
+          "game_start_ms": 1797807647454,
+          "game_end_ms": 1797809254408,
+          "game_duration": 1607,
+          "win": true,
+          "kills": 2,
+          "deaths": 2,
+          "assists": 13,
+          "team_kills": 28,
+          "cs": 33,
+          "gold_earned": 8656,
+          "damage_to_champions": 4468,
+          "vision_score": 98,
+          "team_position": "UTILITY",
+          "champion": "Alistar",
+          "ddragon_champion": "Alistar",
+          "pentakills": 0,
+          "items": [
+            3869,
+            3109,
+            3050,
+            3009,
+            0,
+            0,
+            3364
+          ],
+          "role_bound_item": 2055,
+          "summoner_spells": [
+            4,
+            7
+          ],
+          "keystone_rune": 8360,
+          "primary_style": 8300,
+          "secondary_style": 8200,
+          "champ_level": 12,
+          "opponent": {
+            "champion": "Braum",
+            "ddragon_champion": "Braum",
+            "items": [
+              3876,
+              3190,
+              3109,
+              3047,
+              0,
+              0,
+              3364
+            ],
+            "role_bound_item": 1208,
+            "summoner_spells": [
+              4,
+              7
+            ],
+            "keystone_rune": 8465,
+            "primary_style": 8400,
+            "secondary_style": 8300,
+            "champ_level": 12
+          },
+          "lobby_avg": 3296.9,
+          "lobby_ranked": 10,
+          "lp_change": 60,
+          "rank_after": {
+            "tier": "MASTER",
+            "division": null,
+            "lp": 416,
+            "score": 3216,
+            "display": "Master 416 LP"
+          },
+          "is_valor": false,
+          "carry_score": 6.7,
+          "is_mvp": true,
+          "is_ace": false,
+          "performance": {
+            "tier": "GRANDMASTER",
+            "division": null,
+            "display": "Grandmaster",
+            "score": 3501
+          }
+        }
+      ],
       "snapshots": [
         {
           "timestamp": "2026-12-19T22:21:22.257066-06:00",
@@ -1294,6 +1375,14 @@
           "score": 3156,
           "display": "Master 356 LP",
           "wins": 292,
+          "losses": 280
+        },
+        {
+          "timestamp": "2026-12-20T17:28:39.181905-06:00",
+          "epoch": 1797809319,
+          "score": 3216,
+          "display": "Master 416 LP",
+          "wins": 293,
           "losses": 280
         }
       ]
@@ -1304,16 +1393,21 @@
     "yesterday_date": null,
     "daily": {
       "2026-12-20": {
+        "biggest_climb": {
+          "key": "cn adking#ruki",
+          "riot_id": "CN ADKING#ruki",
+          "value": 60
+        },
         "biggest_drop": {
           "key": "danielzbozz#lol",
           "riot_id": "Danielzbozz#LoL",
           "value": -28
         },
         "best_kda_game": {
-          "key": "agented15#1501",
-          "riot_id": "AgentED15#1501",
-          "value": 3.0,
-          "detail": "Ahri · 14/7/7"
+          "key": "cn adking#ruki",
+          "riot_id": "CN ADKING#ruki",
+          "value": 7.5,
+          "detail": "Alistar · 2/2/13"
         },
         "most_deaths_game": {
           "key": "danielzbozz#lol",
@@ -1330,6 +1424,11 @@
     },
     "weekly": {
       "week_1": {
+        "biggest_climb": {
+          "key": "cn adking#ruki",
+          "riot_id": "CN ADKING#ruki",
+          "value": 60
+        },
         "best_kda": {
           "key": "danielzbozz#lol",
           "riot_id": "Danielzbozz#LoL",
