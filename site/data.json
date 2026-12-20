@@ -3,7 +3,7 @@
   "tournament": {
     "name": "LoL Climb Race",
     "timezone": "America/Chicago",
-    "start": "2026-12-19 23:59",
+    "start": "2026-12-19 23:05",
     "end": "2027-01-05 23:59",
     "platform": "na1",
     "regional_route": "americas",
@@ -12,12 +12,12 @@
     "min_games": 3,
     "site_url": ""
   },
-  "start_iso": "2026-12-19T23:59:00-06:00",
+  "start_iso": "2026-12-19T23:05:00-06:00",
   "end_iso": "2027-01-05T23:59:59-06:00",
   "phase": "warmup",
   "frozen": false,
   "frozen_at": null,
-  "last_updated": "2026-12-19T23:00:44.502594-06:00",
+  "last_updated": "2026-12-19T23:04:15.412518-06:00",
   "leaders": {
     "lp_race": null,
     "all_around": null
