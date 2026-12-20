@@ -801,7 +801,7 @@
     const last10 = allGames.slice(0, 10);
     const l10W = last10.filter((g) => g.win).length;
     const l10L = last10.length - l10W;
-    addStripItem("Last 10", last10.length > 0 ? `${l10W}W ${l10L}L` : "No games yet");
+    addStripItem("Last 10", last10.length > 0 ? `${l10W}W ${l10L}L` : el("span", "no-games-text", "No games yet"));
     addStripItem("Average KDA", player.stats.games > 0 ? player.stats.kda.toFixed(2) : "0.00");
     addStripItem("Kill participation", player.stats.games > 0 ? formatPct(player.stats.kill_participation) : "0%");
     addStripItem("CS per minute", player.stats.games > 0 ? player.stats.csm.toFixed(1) : "0.0");
@@ -1081,7 +1081,7 @@
       mRight.appendChild(
         el(
           "span",
-          "mobile-wl-text",
+          p.stats.games > 0 ? "mobile-wl-text" : "mobile-wl-text no-games-text",
           p.stats.games > 0 ? `${p.stats.wins}W ${p.stats.losses}L (${formatPct(p.stats.win_rate)})` : "No games yet"
         )
       );

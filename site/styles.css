@@ -663,8 +663,10 @@ html, body {
   font-size: 13px;
 }
 
+.no-games-text, .mobile-wl-text.no-games-text { color: var(--loss); }
+
 .cell-no-games {
-  color: var(--text-muted);
+  color: var(--loss);
   font-size: 13px;
   text-align: center;
 }
@@ -923,7 +925,7 @@ html, body {
 }
 
 .match-badge-mvp { color: var(--gold); }
-.match-badge-ace { color: var(--text-secondary); }
+.match-badge-ace { color: #b07cf0; }
 
 .match-perf-stack {
   display: flex;
