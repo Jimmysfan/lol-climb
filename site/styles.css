@@ -412,6 +412,42 @@ html, body {
   display: block;
 }
 
+.avatar-wrap {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: inline-flex;
+}
+
+.avatar-role-badge {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #131316;
+  border: 2px solid var(--surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  transition: border-color 0.1s linear;
+}
+
+.avatar-role-icon {
+  width: 12px;
+  height: 12px;
+  display: block;
+  object-fit: contain;
+}
+
+.lb-row:hover .avatar-role-badge,
+.lb-row.is-expanded .avatar-role-badge {
+  border-color: var(--surface-hover);
+}
+
 .player-text { min-width: 0; }
 
 .player-name-line {
@@ -764,6 +800,20 @@ html, body {
   height: 16px;
 }
 
+.strip-role-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.strip-role-icon {
+  width: 14px;
+  height: 14px;
+  display: block;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
 .match-scroll {
   max-height: 440px;
   overflow-y: auto;
@@ -844,6 +894,35 @@ html, body {
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+.match-champ-wrap {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.match-champ-role-badge {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 14px;
+  height: 14px;
+  background: #131316;
+  border-radius: 5px 0 6px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.match-champ-role-icon {
+  width: 11px;
+  height: 11px;
+  display: block;
+  object-fit: contain;
 }
 
 .icon-stack {

@@ -21,6 +21,14 @@
     UTILITY: "Support",
   };
 
+  const ROLE_ICON_FILES = {
+    TOP: "role-top.webp",
+    JUNGLE: "role-jungle.webp",
+    MIDDLE: "role-middle.webp",
+    BOTTOM: "role-bottom.webp",
+    UTILITY: "role-utility.webp",
+  };
+
   const AWARD_META = {
     biggest_climb: { label: "Biggest climb", format: (v) => formatSignedLp(v) },
     biggest_drop: { label: "Biggest drop", format: (v) => formatSignedLp(v) },
@@ -188,6 +196,34 @@
     img.height = sz;
     img.addEventListener("error", () => img.remove());
     return img;
+  }
+
+  function createRoleIcon(role, className, sizePx) {
+    const key = typeof role === "string" ? role.trim().toUpperCase() : "";
+    if (!Object.prototype.hasOwnProperty.call(ROLE_ICON_FILES, key)) return null;
+    const sz = sizePx || 14;
+    const label = ROLE_LABELS[key] || key;
+    const img = document.createElement("img");
+    img.src = `./img/${ROLE_ICON_FILES[key]}`;
+    img.alt = label;
+    img.title = label;
+    if (className) img.className = className;
+    img.width = sz;
+    img.height = sz;
+    img.loading = "lazy";
+    img.addEventListener("error", () => img.remove());
+    return img;
+  }
+
+  function wrapChampWithRoleBadge(champTile, role) {
+    const roleIcon = createRoleIcon(role, "match-champ-role-icon", 11);
+    if (!roleIcon) return champTile;
+    const wrap = el("span", "match-champ-wrap");
+    wrap.appendChild(champTile);
+    const badge = el("span", "match-champ-role-badge");
+    badge.appendChild(roleIcon);
+    wrap.appendChild(badge);
+    return wrap;
   }
 
   function createLockSvg() {
@@ -494,7 +530,7 @@
     return svg;
   }
 
-  function buildLoadoutSide(champName, spells, keystone, secStyle, isOpponent) {
+  function buildLoadoutSide(champName, spells, keystone, secStyle, isOpponent, role) {
     const wrap = el("div", `match-loadout${isOpponent ? " match-loadout-opp" : ""}`);
     const champTile = createAvatarImg(
       championIconUrl(champName),
@@ -503,6 +539,7 @@
       "match-champ-icon",
       32
     );
+    const champNode = isOpponent ? champTile : wrapChampWithRoleBadge(champTile, role);
 
     const spellStack = el("div", "icon-stack");
     (spells || [0, 0]).slice(0, 2).forEach((sid) => {
@@ -516,9 +553,9 @@
     if (isOpponent) {
       wrap.appendChild(runeStack);
       wrap.appendChild(spellStack);
-      wrap.appendChild(champTile);
+      wrap.appendChild(champNode);
     } else {
-      wrap.appendChild(champTile);
+      wrap.appendChild(champNode);
       wrap.appendChild(spellStack);
       wrap.appendChild(runeStack);
     }
@@ -826,8 +863,17 @@
       addStripItem("Performance", perfWrap);
     }
 
-    const roleName = player.stats.main_role ? (ROLE_LABELS[player.stats.main_role] || player.stats.main_role) : "None yet";
-    addStripItem("Main role", roleName);
+    const mainRole = player.stats.main_role;
+    const roleName = mainRole ? (ROLE_LABELS[mainRole] || mainRole) : "None yet";
+    const mainRoleIcon = mainRole ? createRoleIcon(mainRole, "strip-role-icon", 14) : null;
+    if (mainRoleIcon) {
+      const roleWrap = el("span", "strip-role-wrap");
+      roleWrap.appendChild(mainRoleIcon);
+      roleWrap.appendChild(el("span", "", roleName));
+      addStripItem("Main role", roleWrap);
+    } else {
+      addStripItem("Main role", roleName);
+    }
     addStripItem("Best win streak", `${player.stats.longest_win_streak || 0}W`);
     addStripItem("MVPs", String(player.stats.mvp_count || 0));
     addStripItem("ACEs", String(player.stats.ace_count || 0));
@@ -853,9 +899,8 @@
         if (isPhone) {
           const line1 = el("div", "match-line1");
           const l1Left = el("div", "match-line1-left");
-          l1Left.appendChild(
-            createAvatarImg(championIconUrl(cName), cName, cName.slice(0, 1).toUpperCase(), "match-champ-icon", 28)
-          );
+          const ourPhoneChamp = createAvatarImg(championIconUrl(cName), cName, cName.slice(0, 1).toUpperCase(), "match-champ-icon", 28);
+          l1Left.appendChild(wrapChampWithRoleBadge(ourPhoneChamp, g.team_position));
           if (g.opponent && g.opponent.champion) {
             l1Left.appendChild(el("span", "match-vs", "vs"));
             const oName = g.opponent.ddragon_champion || g.opponent.champion;
@@ -886,7 +931,7 @@
           row.appendChild(el("span", "match-time", formatTimeAgo(g.game_start_ms, nowMs)));
           row.appendChild(el("span", "match-dur", formatDuration(g.game_duration)));
           row.appendChild(buildItemsBlock(g.items, g.role_bound_item, "match-our-build"));
-          row.appendChild(buildLoadoutSide(cName, g.summoner_spells, g.keystone_rune, g.secondary_style, false));
+          row.appendChild(buildLoadoutSide(cName, g.summoner_spells, g.keystone_rune, g.secondary_style, false, g.team_position));
           row.appendChild(el("span", "match-vs", g.opponent ? "vs" : ""));
           if (g.opponent && g.opponent.champion) {
             const oName = g.opponent.ddragon_champion || g.opponent.champion;
@@ -1035,6 +1080,14 @@
         "avatar-circle",
         34
       );
+      const avatarWrap = el("span", "avatar-wrap");
+      avatarWrap.appendChild(avatar);
+      const mainRoleBadgeIcon = createRoleIcon(p.stats && p.stats.main_role, "avatar-role-icon", 12);
+      if (mainRoleBadgeIcon) {
+        const avatarBadge = el("span", "avatar-role-badge");
+        avatarBadge.appendChild(mainRoleBadgeIcon);
+        avatarWrap.appendChild(avatarBadge);
+      }
 
       const pText = el("div", "player-text");
       const nameLine = el("div", "player-name-line");
@@ -1051,7 +1104,7 @@
       if (notes.length > 0) pText.appendChild(el("div", "player-subnote", notes.join(", ")));
 
       const pWrap = el("div", "player-wrap");
-      pWrap.appendChild(avatar);
+      pWrap.appendChild(avatarWrap);
       pWrap.appendChild(pText);
 
       const mobileLine1 = el("div", "mobile-line1");
@@ -1142,7 +1195,7 @@
         tdTrend.appendChild(buildSparkline(p));
         tr.appendChild(tdTrend);
 
-        // 6. W / L · Progress
+        // 6. W / L Total
         const tdWl = el("td", "cell-wl");
         const wlTop = el("div", "wl-top");
         const wlLeft = el("span", "wl-left");
