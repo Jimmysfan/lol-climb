@@ -876,7 +876,14 @@
       "finalized": false,
       "finalized_at": null,
       "profile_icon_id": 7241,
-      "in_game": null
+      "in_game": {
+        "champion_id": 145,
+        "champion": "Kai'Sa",
+        "ddragon_champion": "Kaisa",
+        "started_ms": 1797804305076,
+        "checked_ms": 1797804316539,
+        "match_id": "NA1_5702459796"
+      }
     },
     "cn adking#ruki": {
       "riot_id": "CN ADKING#ruki",
