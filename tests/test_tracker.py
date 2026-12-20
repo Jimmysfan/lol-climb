@@ -30,6 +30,8 @@ class FakeRiotAPI:
         self.raw_rank_bodies: dict[str, bytes] = {}
         self.fail_match_ids: dict[str, int] = {}
         self.url_exceptions: list[tuple[str, Exception]] = []
+        self.summoners: dict[str, dict] = {}
+        self.fail_summoner_status: dict[str, int] = {}
 
     def register_player(
         self,
@@ -115,6 +117,16 @@ class FakeRiotAPI:
                 return (200, {}, self.raw_rank_bodies[puuid])
             entries = self.ranks.get(puuid, [])
             return (200, {}, json.dumps(entries).encode("utf-8"))
+
+        # 2b. Summoner by PUUID
+        prefix_summ = "/lol/summoner/v4/summoners/by-puuid/"
+        if path.startswith(prefix_summ):
+            puuid = urllib.parse.unquote(path[len(prefix_summ):])
+            if puuid in self.fail_summoner_status:
+                code = self.fail_summoner_status[puuid]
+                return (code, {}, json.dumps({"status": {"status_code": code}}).encode("utf-8"))
+            summ = self.summoners.get(puuid, {"profileIconId": 588})
+            return (200, {}, json.dumps(summ).encode("utf-8"))
 
         # 3. Match IDs by PUUID
         prefix_ids = "/lol/match/v5/matches/by-puuid/"
@@ -931,6 +943,38 @@ class TrackerTests(unittest.TestCase):
         self.assertEqual(awards["weekly"]["week_1"]["highest_damage_game"]["value"], 25000)
         self.assertEqual(awards["weekly"]["week_2"]["highest_damage_game"]["value"], 31000)
         self.assertEqual(awards["weekly"]["final_days"]["highest_damage_game"]["value"], 28000)
+
+    def test_profile_icon_id_cached_and_failure_isolated(self) -> None:
+        self._write_cfg(base_config([{"riot_id": "PlayerA#1"}]))
+        api = FakeRiotAPI()
+        puuid = "p-a"
+        api.register_player("PlayerA#1", puuid, make_rank_entry("GOLD", "II", 50, 10, 10))
+        api.summoners[puuid] = {"profileIconId": 4567}
+        factory = self._make_client_factory(api)
+
+        # Run 1: fetches and caches profile_icon_id
+        t1 = tracker.datetime(2026, 12, 21, 12, 0, tzinfo=self.tz)
+        p1 = tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: t1)
+        self.assertEqual(p1["players"][0]["profile_icon_id"], 4567)
+
+        # Run 2: summoner-v4 fails with 500 -> keeps old icon, no update_error, rank/games still update
+        api.fail_summoner_status[puuid] = 500
+        api.set_rank(puuid, make_rank_entry("GOLD", "II", 72, 11, 10))
+        ms = int(tracker.datetime(2026, 12, 21, 13, 0, tzinfo=self.tz).timestamp() * 1000)
+        api.add_match("NA1_ICON_1", make_match("NA1_ICON_1", ms, 1800, [make_participant(puuid)]), puuid)
+        t2 = tracker.datetime(2026, 12, 21, 14, 0, tzinfo=self.tz)
+        p2 = tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: t2)
+        self.assertIsNone(p2["players"][0]["update_error"])
+        self.assertEqual(p2["players"][0]["profile_icon_id"], 4567)
+        self.assertEqual(p2["players"][0]["current_rank"]["score"], 1472)
+        self.assertEqual(p2["players"][0]["stats"]["games"], 1)
+
+        # Run 3: summoner-v4 recovers with new icon -> updates
+        api.fail_summoner_status.pop(puuid, None)
+        api.summoners[puuid] = {"profileIconId": 5890}
+        t3 = tracker.datetime(2026, 12, 21, 15, 0, tzinfo=self.tz)
+        p3 = tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: t3)
+        self.assertEqual(p3["players"][0]["profile_icon_id"], 5890)
 
 
 if __name__ == "__main__":

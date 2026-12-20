@@ -417,6 +417,14 @@ class RiotAPIClient:
                 return entry
         return None
 
+    def get_summoner_by_puuid(self, puuid: str) -> dict[str, Any]:
+        encoded_puuid = urllib.parse.quote(puuid, safe="")
+        url = (
+            f"https://{self.platform}.api.riotgames.com"
+            f"/lol/summoner/v4/summoners/by-puuid/{encoded_puuid}"
+        )
+        return self._get_json(url)
+
     def get_match_ids(
         self,
         puuid: str,
@@ -860,6 +868,7 @@ def _compute_player_summary(
     return {
         "key": player_key,
         "riot_id": player_state.get("riot_id") or player_cfg["riot_id"],
+        "profile_icon_id": player_state.get("profile_icon_id"),
         "update_error": player_state.get("update_error"),
         "eligible": eligible,
         "eligibility_progress": f"{num_games} of {min_games} games",
@@ -1375,6 +1384,7 @@ def run_tracker(
             key,
             {
                 "riot_id": riot_id,
+                "profile_icon_id": None,
                 "snapshots": [],
                 "games": {},
                 "skipped_match_ids": [],
@@ -1384,6 +1394,7 @@ def run_tracker(
             },
         )
         p_state["riot_id"] = riot_id
+        p_state.setdefault("profile_icon_id", None)
         p_state.setdefault("finalized", False)
         p_state.setdefault("finalized_at", None)
 
@@ -1398,6 +1409,15 @@ def run_tracker(
             puuid = account.get("puuid")
             if not isinstance(puuid, str) or not puuid:
                 raise RiotAPIError("Unexpected account response: missing puuid")
+
+            try:
+                summoner = client.get_summoner_by_puuid(puuid)
+                if isinstance(summoner, dict):
+                    icon_id = summoner.get("profileIconId")
+                    if isinstance(icon_id, int) and not isinstance(icon_id, bool):
+                        p_state["profile_icon_id"] = icon_id
+            except Exception:
+                pass  # Keep cached profile_icon_id; never cause a player error or affect ranks/games/scoring
 
             rank_entry = client.get_solo_rank_by_puuid(puuid, queue_type)
             new_snap = _snapshot_from_rank_entry(rank_entry, now_dt, is_final=is_final_run)
