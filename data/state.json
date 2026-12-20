@@ -22,7 +22,8 @@
       "skipped_match_ids": [],
       "update_error": null,
       "finalized": false,
-      "finalized_at": null
+      "finalized_at": null,
+      "profile_icon_id": 7249
     },
     "agented15#1501": {
       "riot_id": "AgentED15#1501",
@@ -43,7 +44,8 @@
       "skipped_match_ids": [],
       "update_error": null,
       "finalized": false,
-      "finalized_at": null
+      "finalized_at": null,
+      "profile_icon_id": 6071
     },
     "ibg emperor#7600": {
       "riot_id": "IBG Emperor#7600",
@@ -64,7 +66,8 @@
       "skipped_match_ids": [],
       "update_error": null,
       "finalized": false,
-      "finalized_at": null
+      "finalized_at": null,
+      "profile_icon_id": 3539
     },
     "wyattcool#2013": {
       "riot_id": "Wyattcool#2013",
@@ -85,7 +88,8 @@
       "skipped_match_ids": [],
       "update_error": null,
       "finalized": false,
-      "finalized_at": null
+      "finalized_at": null,
+      "profile_icon_id": 6934
     },
     "theseatbelt#five2": {
       "riot_id": "TheSeatbelt#Five2",
@@ -106,7 +110,8 @@
       "skipped_match_ids": [],
       "update_error": null,
       "finalized": false,
-      "finalized_at": null
+      "finalized_at": null,
+      "profile_icon_id": 7249
     },
     "danielzbozz#lol": {
       "riot_id": "Danielzbozz#LoL",
@@ -127,7 +132,8 @@
       "skipped_match_ids": [],
       "update_error": null,
       "finalized": false,
-      "finalized_at": null
+      "finalized_at": null,
+      "profile_icon_id": 7241
     },
     "cn adking#ruki": {
       "riot_id": "CN ADKING#ruki",
@@ -148,7 +154,8 @@
       "skipped_match_ids": [],
       "update_error": null,
       "finalized": false,
-      "finalized_at": null
+      "finalized_at": null,
+      "profile_icon_id": 6379
     }
   }
 }
