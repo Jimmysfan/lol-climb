@@ -1159,7 +1159,7 @@
         tr.appendChild(tdValor);
 
         // 9..11. KDA, GPM, CSM
-        tr.appendChild(el("td", "cell-num", p.stats.kda.toFixed(2)));
+        tr.appendChild(el("td", "cell-num cell-kda", p.stats.kda.toFixed(2)));
         tr.appendChild(el("td", "cell-num cell-gpm", p.stats.gpm.toFixed(0)));
         tr.appendChild(el("td", "cell-num cell-csm", p.stats.csm.toFixed(1)));
 

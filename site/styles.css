@@ -773,7 +773,8 @@ html, body {
 .match-row {
   position: relative;
   display: grid;
-  grid-template-columns: 96px 48px minmax(105px, 1fr) 24px minmax(105px, 1fr) 130px 62px 104px 104px;
+  /* Every column shares the spare width, so no single gap grows */
+  grid-template-columns: 1.15fr 0.55fr 0.95fr 44px 0.85fr 1.35fr 1.05fr 1.2fr 0.55fr;
   align-items: center;
   gap: 8px;
   min-height: 54px;
@@ -1158,7 +1159,7 @@ html, body {
   .container { padding: 0 16px; }
 }
 
-@media (max-width: 1220px) {
+@media (max-width: 1270px) {
   .lb-table th.col-gpm,
   .lb-table td.cell-gpm,
   .lb-table th.col-csm,
@@ -1167,9 +1168,30 @@ html, body {
   }
 }
 
-@media (max-width: 1060px) {
+@media (max-width: 1170px) {
   .lb-table th.col-valor,
   .lb-table td.cell-valor {
+    display: none;
+  }
+}
+
+@media (max-width: 1115px) {
+  .lb-table th.col-trend,
+  .lb-table td.cell-trend {
+    display: none;
+  }
+}
+
+@media (max-width: 1050px) {
+  .lb-table th.col-gains,
+  .lb-table td.cell-gains {
+    display: none;
+  }
+}
+
+@media (max-width: 990px) {
+  .lb-table th.col-champs,
+  .lb-table td.cell-champs {
     display: none;
   }
 }
@@ -1190,6 +1212,15 @@ html, body {
 }
 
 /* Phone <= 768px */
+@media (max-width: 860px) {
+  .lb-table th.col-player { width: 176px; }
+  .lb-table th.col-rank { width: 156px; }
+  .lb-table th.col-kda,
+  .lb-table td.cell-kda {
+    display: none;
+  }
+}
+
 @media (max-width: 768px) {
   .container { padding: 0 16px; }
   .page-header { padding: 30px 0 24px; }
