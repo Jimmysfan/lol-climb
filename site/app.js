@@ -539,7 +539,7 @@
       "match-champ-icon",
       32
     );
-    const champNode = isOpponent ? champTile : wrapChampWithRoleBadge(champTile, role);
+    const champNode = wrapChampWithRoleBadge(champTile, role);
 
     const spellStack = el("div", "icon-stack");
     (spells || [0, 0]).slice(0, 2).forEach((sid) => {
@@ -824,8 +824,8 @@
 
     // 1. Compact summary strip above match list
     const strip = el("div", "summary-strip");
-    const addStripItem = (label, valNodeOrText) => {
-      const box = el("div", "strip-item");
+    const addStripItem = (label, valNodeOrText, extraClass) => {
+      const box = el("div", `strip-item${extraClass ? ` ${extraClass}` : ""}`);
       box.appendChild(el("span", "strip-label", label));
       const v = el("span", "strip-val");
       if (typeof valNodeOrText === "string") v.textContent = valNodeOrText;
@@ -875,8 +875,8 @@
       addStripItem("Main role", roleName);
     }
     addStripItem("Best win streak", `${player.stats.longest_win_streak || 0}W`);
-    addStripItem("MVPs", String(player.stats.mvp_count || 0));
-    addStripItem("ACEs", String(player.stats.ace_count || 0));
+    addStripItem("MVPs", String(player.stats.mvp_count || 0), "strip-mvp");
+    addStripItem("ACEs", String(player.stats.ace_count || 0), "strip-ace");
     if (player.stats.valor_count > 0) {
       const vWrap = el("span", "valor-badge");
       vWrap.appendChild(createAegisImg(20));
@@ -905,7 +905,10 @@
             l1Left.appendChild(el("span", "match-vs", "vs"));
             const oName = g.opponent.ddragon_champion || g.opponent.champion;
             l1Left.appendChild(
-              createAvatarImg(championIconUrl(oName), oName, oName.slice(0, 1).toUpperCase(), "match-champ-icon", 28)
+              wrapChampWithRoleBadge(
+                createAvatarImg(championIconUrl(oName), oName, oName.slice(0, 1).toUpperCase(), "match-champ-icon", 28),
+                g.team_position
+              )
             );
           }
           line1.appendChild(l1Left);
@@ -936,7 +939,7 @@
           if (g.opponent && g.opponent.champion) {
             const oName = g.opponent.ddragon_champion || g.opponent.champion;
             row.appendChild(
-              buildLoadoutSide(oName, g.opponent.summoner_spells, g.opponent.keystone_rune, g.opponent.secondary_style, true)
+              buildLoadoutSide(oName, g.opponent.summoner_spells, g.opponent.keystone_rune, g.opponent.secondary_style, true, g.team_position)
             );
             row.appendChild(buildItemsBlock(g.opponent.items, g.opponent.role_bound_item, "match-opp-build"));
           } else {

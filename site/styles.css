@@ -800,6 +800,9 @@ html, body {
   height: 16px;
 }
 
+.strip-mvp .strip-label, .strip-mvp .strip-val { color: var(--gold); }
+.strip-ace .strip-label, .strip-ace .strip-val { color: #b07cf0; }
+
 .strip-role-wrap {
   display: inline-flex;
   align-items: center;
