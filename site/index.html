@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=4">
+  <link rel="stylesheet" href="./styles.css?v=6">
 </head>
 <body>
   <div id="sample-bar" class="sample-bar hidden" role="region" aria-label="Sample data preview">
@@ -44,10 +44,13 @@
   <main id="main-content" class="container main-content">
     <section class="board-section" aria-labelledby="leaderboard-heading">
       <div class="section-bar">
-        <h2 id="leaderboard-heading" class="sr-only">Leaderboard</h2>
-        <div class="board-tabs" role="tablist" aria-label="Leaderboard mode">
-          <button type="button" id="tab-lp" class="board-tab active" role="tab" aria-selected="true" data-board="lp_race">LP climbed</button>
-          <button type="button" id="tab-aa" class="board-tab" role="tab" aria-selected="false" data-board="all_around">Carry Score</button>
+        <h2 id="leaderboard-heading" class="section-title">Leaderboard</h2>
+        <div class="mobile-sort-bar">
+          <span class="mobile-sort-label">Sort by</span>
+          <div class="seg-tabs" role="group" aria-label="Sort leaderboard by">
+            <button type="button" class="seg-btn active" data-sort-mode="lp_race" aria-pressed="true">LP climbed</button>
+            <button type="button" class="seg-btn" data-sort-mode="carry_score" aria-pressed="false">Carry Score</button>
+          </div>
         </div>
       </div>
 
@@ -58,12 +61,13 @@
               <th class="col-place">#</th>
               <th class="col-player">Player</th>
               <th class="col-rank">Rank</th>
-              <th id="hdr-primary" class="col-primary">LP climbed</th>
+              <th id="th-lp" class="col-lp" aria-sort="descending"><button type="button" class="sort-btn active" data-sort-mode="lp_race">LP climbed <span class="sort-arrow" aria-hidden="true">&#8595;</span></button></th>
+              <th id="th-carry" class="col-carry" aria-sort="none"><button type="button" class="sort-btn" data-sort-mode="carry_score">Carry Score <span class="sort-arrow" aria-hidden="true">&#8595;</span></button></th>
               <th class="col-trend">Trend</th>
               <th class="col-wl">W / L · Progress</th>
               <th class="col-gains">LP gains</th>
               <th class="col-valor">Valor</th>
-              <th class="col-num">KDA</th>
+              <th class="col-num col-kda">KDA</th>
               <th class="col-num col-gpm">GPM</th>
               <th class="col-num col-csm">CSM</th>
               <th class="col-champs">Top champions</th>
@@ -106,6 +110,6 @@
     </div>
   </footer>
 
-  <script src="./app.js?v=6"></script>
+  <script src="./app.js?v=7"></script>
 </body>
 </html>

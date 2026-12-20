@@ -209,6 +209,11 @@ def make_participant(
     primary_style: int = 8100,
     secondary_style: int = 8200,
     champ_level: int = 15,
+    obj_dmg: int = 8000,
+    heals: int = 0,
+    shields: int = 0,
+    cc_time: int = 20,
+    self_mitigated: int = 12000,
 ) -> dict:
     item_list = list(items) if items is not None else [6655, 3020, 4645, 3089, 3157, 0, 3363]
     while len(item_list) < 7:
@@ -225,6 +230,11 @@ def make_participant(
         "goldEarned": gold,
         "totalDamageDealtToChampions": damage,
         "visionScore": vision,
+        "damageDealtToObjectives": obj_dmg,
+        "totalHealsOnTeammates": heals,
+        "totalDamageShieldedOnTeammates": shields,
+        "timeCCingOthers": cc_time,
+        "damageSelfMitigated": self_mitigated,
         "teamPosition": position,
         "championName": champion,
         "pentaKills": penta_kills,
@@ -264,19 +274,27 @@ def base_config(players: list[dict], start: str = "2026-12-21 00:00", end: str =
         },
         "players": players,
         "scoring": {
-            "max_category_points": 10,
-            "shared": {
-                "net_lp": {"label": "Net LP", "floor": -100, "ceiling": 400, "weight": 2},
-                "kda": {"label": "KDA", "floor": 1.0, "ceiling": 5.0, "weight": 1},
-                "win_rate": {"label": "Win rate", "floor": 0.40, "ceiling": 0.65, "weight": 1},
+            "kp_floor": 0.30,
+            "kp_ceiling": 0.70,
+            "full": {
+                "dmg": 2.5,
+                "gold": 1.5,
+                "cs": 1.5,
+                "vis": 2.0,
+                "obj": 3.0,
+                "util": 2.5,
             },
-            "non_support": {
-                "gpm": {"label": "GPM", "floor": 300, "ceiling": 500, "weight": 1},
-                "csm": {"label": "CSM", "floor": 5.0, "ceiling": 9.0, "weight": 1},
+            "utility": {
+                "cc_weight": 200,
+                "mitigated_weight": 0.25,
             },
-            "support": {
-                "vision_per_min": {"label": "Vision per minute", "floor": 1.0, "ceiling": 3.0, "weight": 1},
-                "kill_participation": {"label": "Kill participation", "floor": 0.40, "ceiling": 0.70, "weight": 1},
+            "default_role": "MIDDLE",
+            "weights": {
+                "TOP": {"kda": 20, "kp": 10, "dmg": 25, "gold": 15, "cs": 15, "vis": 5, "obj": 10, "util": 0},
+                "JUNGLE": {"kda": 20, "kp": 20, "dmg": 15, "gold": 10, "cs": 10, "vis": 10, "obj": 15, "util": 0},
+                "MIDDLE": {"kda": 20, "kp": 15, "dmg": 30, "gold": 15, "cs": 10, "vis": 5, "obj": 5, "util": 0},
+                "BOTTOM": {"kda": 20, "kp": 10, "dmg": 30, "gold": 15, "cs": 15, "vis": 5, "obj": 5, "util": 0},
+                "UTILITY": {"kda": 20, "kp": 25, "dmg": 10, "gold": 5, "cs": 0, "vis": 25, "obj": 0, "util": 15},
             },
         },
     }
@@ -338,10 +356,16 @@ class TrackerTests(unittest.TestCase):
             "CN ADKING#ruki",
         ]
         self.assertEqual([p["riot_id"] for p in cfg["players"]], expected_players)
-        self.assertEqual(cfg["scoring"]["shared"]["net_lp"]["weight"], 2)
-        self.assertEqual(cfg["scoring"]["non_support"]["gpm"]["floor"], 300)
-        self.assertEqual(cfg["scoring"]["non_support"]["gpm"]["ceiling"], 500)
-        self.assertEqual(cfg["scoring"]["support"]["vision_per_min"]["ceiling"], 3.0)
+        sc = cfg["scoring"]
+        self.assertEqual(sc["kp_floor"], 0.3)
+        self.assertEqual(sc["kp_ceiling"], 0.7)
+        self.assertEqual(sc["full"]["dmg"], 2.5)
+        self.assertEqual(sc["full"]["obj"], 3.0)
+        self.assertEqual(sc["full"]["util"], 2.5)
+        self.assertEqual(sc["utility"]["cc_weight"], 200)
+        self.assertEqual(sc["utility"]["mitigated_weight"], 0.25)
+        for role, w in sc["weights"].items():
+            self.assertEqual(sum(w.values()), 100, role)
 
     def test_hand_calculated_lp_and_all_around_points(self) -> None:
         """
@@ -425,8 +449,9 @@ class TrackerTests(unittest.TestCase):
         self.assertEqual(p["stats"]["csm"], 7.0)
         self.assertEqual(p["stats"]["dpm"], 600.0)
         self.assertEqual(p["stats"]["vision_per_min"], 0.8)
-        self.assertEqual(p["points"]["total"], 37.5)
-        self.assertEqual(p["points"]["max_total"], 60.0)
+        self.assertIsNotNone(p["carry_score"])
+        self.assertTrue(0.0 <= p["carry_score"] <= 10.0)
+        self.assertEqual([b["key"] for b in p["carry_breakdown"]], ["kda", "kp", "dmg", "gold", "cs", "vis", "obj"])
 
     def test_promotion_demotion_master_support_unranked_remake_duo_misspelled(self) -> None:
         players = [
@@ -538,8 +563,7 @@ class TrackerTests(unittest.TestCase):
         # Support player: UTILITY track & FiddleSticks -> Fiddlesticks
         sup = by_key["theseatbelt#five2"]
         self.assertTrue(sup["stats"]["is_support"])
-        self.assertEqual(sup["points"]["role_track"], "support")
-        self.assertEqual(sup["points"]["max_total"], 60.0)
+        self.assertEqual([b["key"] for b in sup["carry_breakdown"]], ["kda", "kp", "dmg", "gold", "vis", "util"])
         self.assertEqual(sup["top_champions"][0]["ddragon_champion"], "Fiddlesticks")
 
         # Misspelled Riot ID has update_error, others have None
@@ -1185,6 +1209,319 @@ class TrackerTests(unittest.TestCase):
         api.match_detail_calls.clear()
         t2 = tracker.datetime(2026, 12, 21, 12, 30, tzinfo=self.tz)
         tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: t2)
+        self.assertEqual(api.match_detail_calls, {})
+
+    def test_carry_score_reference_even_game(self) -> None:
+        roles = ["TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY"]
+        ps = []
+        for t in (0, 1):
+            for r in roles:
+                ps.append({
+                    "t": t, "w": 1 - t, "r": r,
+                    "k": 5, "d": 5, "a": 7,
+                    "dmg": 20000, "gold": 12000, "cs": 200,
+                    "vis": 20, "obj": 8000, "util": 15000,
+                })
+        scored = tracker.score_game_participants(ps)
+        self.assertEqual([s["score"] for s in scored], [5.0, 4.9, 4.9, 5.0, 4.9, 5.0, 4.9, 4.9, 5.0, 4.9])
+        for s in scored:
+            self.assertTrue(4.9 <= s["score"] <= 5.0)
+
+    def test_carry_score_reference_uneven_game_mvp_ace(self) -> None:
+        roles = ["TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY"]
+        win_rows = [
+            (4, 3, 8, 21000, 13000, 215, 18, 9000, 20000),
+            (6, 3, 14, 16000, 12800, 180, 35, 28000, 14000),
+            (9, 3, 9, 29000, 14200, 225, 22, 6000, 8000),
+            (13, 2, 8, 34000, 16000, 250, 18, 12000, 6000),
+            (1, 5, 22, 8000, 8500, 30, 70, 1500, 24000),
+        ]
+        lose_rows = [
+            (5, 6, 4, 22000, 12100, 205, 15, 4000, 18000),
+            (4, 8, 7, 13000, 10200, 160, 28, 12000, 15000),
+            (6, 6, 5, 25000, 12000, 210, 20, 3000, 9000),
+            (5, 7, 5, 21000, 11800, 215, 15, 3000, 5000),
+            (0, 9, 14, 7000, 7000, 25, 60, 500, 16000),
+        ]
+
+        # 1. Direct participant scoring matches reference/carry_score_reference.py exactly
+        ps = []
+        for t, w, rows in ((0, 1, win_rows), (1, 0, lose_rows)):
+            for r, (k, d, a, dmg, gold, cs, vis, obj, util) in zip(roles, rows):
+                ps.append({
+                    "t": t, "w": w, "r": r, "k": k, "d": d, "a": a,
+                    "dmg": dmg, "gold": gold, "cs": cs, "vis": vis, "obj": obj, "util": util,
+                })
+        scored = tracker.score_game_participants(ps)
+        self.assertEqual([s["score"] for s in scored[:5]], [5.4, 7.6, 6.6, 8.3, 7.4])
+        self.assertEqual([s["score"] for s in scored[5:]], [3.7, 2.9, 4.2, 2.3, 5.1])
+        mvps = [s["role"] for s in scored if s["is_mvp"]]
+        aces = [s["role"] for s in scored if s["is_ace"]]
+        self.assertEqual(mvps, ["BOTTOM"])
+        self.assertEqual(aces, ["UTILITY"])
+
+        # 2. Full end-to-end run_tracker using Riot API fields (heals + shields + 200*cc + 0.25*mit = util)
+        self._write_cfg(base_config([
+            {"riot_id": "WinBot#1"},
+            {"riot_id": "LoseSup#2"},
+        ]))
+        api = FakeRiotAPI()
+        api.register_player("WinBot#1", "p-winbot", make_rank_entry("GOLD", "II", 50, 10, 10))
+        api.register_player("LoseSup#2", "p-losesup", make_rank_entry("GOLD", "II", 50, 10, 10))
+        ms = int(tracker.datetime(2026, 12, 21, 12, 0, tzinfo=self.tz).timestamp() * 1000)
+
+        def to_riot_part(puuid: str, team_id: int, win: bool, role: str, row: tuple) -> dict:
+            k, d, a, dmg, gold, cs, vis, obj, util = row
+            # Encode util = heals + shields + 200*cc + 0.25*mit cleanly:
+            cc = 10
+            mit = 8000  # 200*10 + 0.25*8000 = 4000
+            heals = util - 4000
+            return make_participant(
+                puuid, team_id, win, k, d, a,
+                lane_cs=cs, jungle_cs=0, gold=gold, damage=dmg, vision=vis,
+                position=role, obj_dmg=obj, heals=heals, shields=0, cc_time=cc, self_mitigated=mit,
+            )
+
+        participants = []
+        for idx, (r, row) in enumerate(zip(roles, win_rows)):
+            pid = "p-winbot" if r == "BOTTOM" else f"w-{idx}"
+            participants.append(to_riot_part(pid, 100, True, r, row))
+        for idx, (r, row) in enumerate(zip(roles, lose_rows)):
+            pid = "p-losesup" if r == "UTILITY" else f"l-{idx}"
+            participants.append(to_riot_part(pid, 200, False, r, row))
+
+        api.add_match("NA1_REF", make_match("NA1_REF", ms, 1800, participants), "p-winbot", "p-losesup")
+        factory = self._make_client_factory(api)
+        t1 = tracker.datetime(2026, 12, 21, 14, 0, tzinfo=self.tz)
+        payload = tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: t1)
+        by_key = {p["key"]: p for p in payload["players"]}
+
+        win_bot = by_key["winbot#1"]
+        self.assertEqual(win_bot["carry_score"], 8.3)
+        self.assertEqual(win_bot["stats"]["mvp_count"], 1)
+        self.assertEqual(win_bot["stats"]["ace_count"], 0)
+        self.assertTrue(win_bot["recent_games"][0]["is_mvp"])
+        self.assertFalse(win_bot["recent_games"][0]["is_ace"])
+
+        lose_sup = by_key["losesup#2"]
+        self.assertEqual(lose_sup["carry_score"], 5.1)
+        self.assertEqual(lose_sup["stats"]["mvp_count"], 0)
+        self.assertEqual(lose_sup["stats"]["ace_count"], 1)
+        self.assertTrue(lose_sup["recent_games"][0]["is_ace"])
+        self.assertFalse(lose_sup["recent_games"][0]["is_mvp"])
+
+    def test_carry_score_zero_games_no_score_no_crown(self) -> None:
+        self._write_cfg(base_config([
+            {"riot_id": "IdleOne#1"},
+            {"riot_id": "IdleTwo#2"},
+        ]))
+        api = FakeRiotAPI()
+        api.register_player("IdleOne#1", "p-1", make_rank_entry("GOLD", "II", 50, 10, 10))
+        api.register_player("IdleTwo#2", "p-2", None)
+        factory = self._make_client_factory(api)
+
+        t1 = tracker.datetime(2026, 12, 21, 12, 0, tzinfo=self.tz)
+        payload = tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: t1)
+        for p in payload["players"]:
+            self.assertIsNone(p["carry_score"])
+            self.assertEqual(p["stats"]["mvp_count"], 0)
+            self.assertEqual(p["stats"]["ace_count"], 0)
+        self.assertIsNone(payload["leaders"]["lp_race"])
+        self.assertIsNone(payload["leaders"]["all_around"])
+        for entry in payload["leaderboards"]["all_around"]:
+            self.assertIsNone(entry["place"])
+            self.assertIsNone(entry["carry_score"])
+
+    def test_carry_score_missing_lane_opponent_and_missing_role(self) -> None:
+        # 1. Missing lane opponent -> all opponent-compared stats are 0.5 (5.0/10)
+        ps_no_opp = [
+            {"t": 0, "w": 1, "r": "TOP", "me": 1, "k": 5, "d": 5, "a": 5, "dmg": 99999, "gold": 99999, "cs": 500, "vis": 100, "obj": 50000, "util": 99999},
+            {"t": 1, "w": 0, "r": "BOTTOM", "k": 5, "d": 5, "a": 5, "dmg": 100, "gold": 100, "cs": 10, "vis": 1, "obj": 0, "util": 0},
+        ]
+        res = tracker.score_game_for_player(ps_no_opp)
+        self.assertIsNotNone(res)
+        for stat in ("dmg", "gold", "cs", "vis", "obj", "util"):
+            self.assertEqual(res["components"][stat], 0.5)
+
+        # 2. Missing role falls back to MIDDLE weights
+        ps_no_role = [
+            {"t": 0, "w": 1, "r": "", "me": 1, "k": 5, "d": 5, "a": 7, "dmg": 25000, "gold": 13000, "cs": 200, "vis": 20, "obj": 8000, "util": 15000},
+            {"t": 1, "w": 0, "r": "MIDDLE", "k": 5, "d": 5, "a": 7, "dmg": 20000, "gold": 12000, "cs": 200, "vis": 20, "obj": 8000, "util": 15000},
+        ]
+        ps_mid_role = [dict(ps_no_role[0], r="MIDDLE"), ps_no_role[1]]
+        # Compare weighting using identical components: verify MIDDLE weights apply
+        r_no = tracker.score_game_for_player(ps_no_role)
+        r_mid = tracker.score_game_for_player(ps_mid_role)
+        self.assertIsNotNone(r_no)
+        self.assertIsNotNone(r_mid)
+        # In ps_no_role, no lane opponent exists so opp stats = 0.5; check score matches MIDDLE weighted sum
+        expected_mid = round(sum(tracker.DEFAULT_CARRY_WEIGHTS["MIDDLE"][m] * r_no["components"][m] for m in tracker.DEFAULT_CARRY_WEIGHTS["MIDDLE"]) / 10.0, 1)
+        self.assertEqual(r_no["score"], expected_mid)
+
+    def test_carry_score_support_weights_and_breakdown(self) -> None:
+        self._write_cfg(base_config([{"riot_id": "SupPlayer#1"}]))
+        api = FakeRiotAPI()
+        puuid = "p-sup"
+        api.register_player("SupPlayer#1", puuid, make_rank_entry("GOLD", "II", 50, 10, 10))
+        ms = int(tracker.datetime(2026, 12, 21, 12, 0, tzinfo=self.tz).timestamp() * 1000)
+
+        parts = [
+            make_participant(puuid, 100, True, 1, 2, 18, lane_cs=30, jungle_cs=0, gold=9000, damage=9000, vision=75, position="UTILITY", obj_dmg=1000, heals=8000, shields=6000, cc_time=40, self_mitigated=12000),
+            make_participant("ally-1", 100, True, 10, 2, 5, position="BOTTOM"),
+            make_participant("opp-sup", 200, False, 1, 6, 8, lane_cs=30, jungle_cs=0, gold=7000, damage=7000, vision=40, position="UTILITY", obj_dmg=500, heals=2000, shields=2000, cc_time=15, self_mitigated=8000),
+        ]
+        api.add_match("NA1_SUP", make_match("NA1_SUP", ms, 1800, parts), puuid)
+        factory = self._make_client_factory(api)
+        t1 = tracker.datetime(2026, 12, 21, 13, 0, tzinfo=self.tz)
+        payload = tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: t1)
+
+        sup = payload["players"][0]
+        self.assertTrue(sup["stats"]["is_support"])
+        keys = [b["key"] for b in sup["carry_breakdown"]]
+        self.assertEqual(keys, ["kda", "kp", "dmg", "gold", "vis", "util"])
+        self.assertNotIn("cs", keys)
+        self.assertNotIn("obj", keys)
+        self.assertGreater(sup["carry_score"], 7.0)
+
+    def test_carry_score_eligibility_and_sorting_both_ways(self) -> None:
+        self._write_cfg(base_config([
+            {"riot_id": "LpChamp#1"},     # 3 games, +150 LP, lower Carry Score
+            {"riot_id": "CarryKing#2"},   # 3 games, +20 LP, higher Carry Score + MVP
+            {"riot_id": "UnderThree#3"},  # 2 games (ineligible), +300 LP and 9.5 Carry Score
+        ]))
+        api = FakeRiotAPI()
+        api.register_player("LpChamp#1", "p-lp", make_rank_entry("GOLD", "IV", 0, 0, 0))
+        api.register_player("CarryKing#2", "p-cs", make_rank_entry("GOLD", "IV", 0, 0, 0))
+        api.register_player("UnderThree#3", "p-u3", make_rank_entry("GOLD", "IV", 0, 0, 0))
+        factory = self._make_client_factory(api)
+
+        t0 = tracker.datetime(2026, 12, 20, 23, 0, tzinfo=self.tz)
+        tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: t0)
+
+        api.set_rank("p-lp", make_rank_entry("GOLD", "III", 50, 3, 0))   # +150 LP
+        api.set_rank("p-cs", make_rank_entry("GOLD", "IV", 20, 2, 1))    # +20 LP
+        api.set_rank("p-u3", make_rank_entry("GOLD", "I", 0, 2, 0))      # +300 LP
+
+        ms = int(tracker.datetime(2026, 12, 21, 12, 0, tzinfo=self.tz).timestamp() * 1000)
+        for i in range(3):
+            api.add_match(f"NA1_LP_{i}", make_match(f"NA1_LP_{i}", ms + i * 1000, 1800, [
+                make_participant("p-lp", 100, True, 2, 6, 3, lane_cs=140, gold=9500, damage=12000, vision=12, position="MIDDLE"),
+                make_participant("opp-lp", 200, False, 8, 2, 6, lane_cs=220, gold=14000, damage=26000, vision=25, position="MIDDLE"),
+            ]), "p-lp")
+            api.add_match(f"NA1_CS_{i}", make_match(f"NA1_CS_{i}", ms + 10000 + i * 1000, 1800, [
+                make_participant("p-cs", 100, i < 2, 12, 1, 9, lane_cs=240, gold=15500, damage=34000, vision=32, position="MIDDLE", obj_dmg=15000),
+                make_participant("opp-cs", 200, i >= 2, 2, 8, 2, lane_cs=150, gold=9500, damage=12000, vision=14, position="MIDDLE", obj_dmg=2000),
+            ]), "p-cs")
+        for i in range(2):
+            api.add_match(f"NA1_U3_{i}", make_match(f"NA1_U3_{i}", ms + 20000 + i * 1000, 1800, [
+                make_participant("p-u3", 100, True, 18, 0, 10, lane_cs=260, gold=17000, damage=40000, vision=35, position="MIDDLE", obj_dmg=18000),
+                make_participant("opp-u3", 200, False, 0, 9, 1, lane_cs=120, gold=8000, damage=8000, vision=10, position="MIDDLE", obj_dmg=1000),
+            ]), "p-u3")
+
+        t1 = tracker.datetime(2026, 12, 21, 16, 0, tzinfo=self.tz)
+        payload = tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: t1)
+
+        lp_board = payload["leaderboards"]["lp_race"]
+        cs_board = payload["leaderboards"]["all_around"]
+        self.assertEqual([e["riot_id"] for e in lp_board], ["LpChamp#1", "CarryKing#2", "UnderThree#3"])
+        self.assertEqual([e["riot_id"] for e in cs_board], ["CarryKing#2", "LpChamp#1", "UnderThree#3"])
+        self.assertEqual(payload["leaders"]["lp_race"]["riot_id"], "LpChamp#1")
+        self.assertEqual(payload["leaders"]["all_around"]["riot_id"], "CarryKing#2")
+        self.assertIsNone(lp_board[2]["place"])
+        self.assertIsNone(cs_board[2]["place"])
+
+    def test_carry_score_older_saved_games_backfill_and_privacy(self) -> None:
+        self._write_cfg(base_config([{"riot_id": "PlayerA#1"}]))
+        api = FakeRiotAPI()
+        puuid = "p-a"
+        api.register_player("PlayerA#1", puuid, make_rank_entry("GOLD", "II", 50, 12, 10))
+        ms1 = int(tracker.datetime(2026, 12, 21, 10, 0, tzinfo=self.tz).timestamp() * 1000)
+
+        api.add_match(
+            "NA1_LEGACY",
+            make_match("NA1_LEGACY", ms1, 1800, [
+                make_participant(puuid, 100, True, 9, 1, 7, position="MIDDLE", champion="Ahri"),
+                make_participant("secret-other-puuid", 200, False, 2, 7, 3, position="MIDDLE", champion="Syndra"),
+            ]),
+            puuid,
+        )
+
+        # Seed legacy state without match_players -> build_site_payload loads with 0 errors
+        legacy_state = {
+            "version": 1,
+            "frozen": False,
+            "frozen_at": None,
+            "players": {
+                "playera#1": {
+                    "riot_id": "PlayerA#1",
+                    "profile_icon_id": None,
+                    "snapshots": [],
+                    "games": {
+                        "NA1_LEGACY": {
+                            "match_id": "NA1_LEGACY",
+                            "game_start_ms": ms1,
+                            "game_end_ms": ms1 + 1800_000,
+                            "game_duration": 1800,
+                            "win": True,
+                            "kills": 777,
+                            "deaths": 1,
+                            "assists": 7,
+                            "team_kills": 16,
+                            "cs": 180,
+                            "gold_earned": 12000,
+                            "damage_to_champions": 20000,
+                            "vision_score": 30,
+                            "team_position": "MIDDLE",
+                            "champion": "Ahri",
+                            "ddragon_champion": "Ahri",
+                            "pentakills": 0,
+                            "items": [6655, 3020, 0, 0, 0, 0, 3363],
+                            "summoner_spells": [4, 14],
+                            "keystone_rune": 8112,
+                            "primary_style": 8100,
+                            "secondary_style": 8200,
+                            "champ_level": 15,
+                            "opponent": None,
+                        }
+                    },
+                    "skipped_match_ids": [],
+                    "update_error": None,
+                    "finalized": False,
+                    "finalized_at": None,
+                }
+            },
+        }
+        with open(self.state_path, "w", encoding="utf-8") as f:
+            json.dump(legacy_state, f)
+
+        # Direct build_site_payload on legacy state -> zero errors, carry_score is None
+        cfg = tracker.load_json_file(self.cfg_path)
+        tz = tracker.get_timezone(cfg["tournament"]["timezone"])
+        start_dt = tracker.parse_config_datetime(cfg["tournament"]["start"], tz)
+        end_dt = tracker.parse_config_datetime(cfg["tournament"]["end"], tz, is_end=True)
+        now_dt = tracker.datetime(2026, 12, 21, 12, 0, tzinfo=tz)
+        legacy_payload = tracker.build_site_payload(cfg, legacy_state, now_dt, start_dt, end_dt, "active")
+        self.assertIsNone(legacy_payload["players"][0]["carry_score"])
+
+        # run_tracker backfills match_players once without overwriting existing kills=777
+        factory = self._make_client_factory(api)
+        payload = tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: now_dt)
+        self.assertEqual(payload["players"][0]["recent_games"][0]["kills"], 777)
+        self.assertIsNotNone(payload["players"][0]["carry_score"])
+
+        # Privacy check: state.json has compact match_players without names/PUUIDs; site output has NO match_players
+        saved_state = tracker.load_json_file(self.state_path)
+        saved_mp = saved_state["players"]["playera#1"]["games"]["NA1_LEGACY"]["match_players"]
+        self.assertEqual(len(saved_mp), 2)
+        for rec in saved_mp:
+            for forbidden in ("puuid", "riot_id", "riotIdGameName", "summonerName", "champion", "championName"):
+                self.assertNotIn(forbidden, rec)
+        with open(self.out_path, "r", encoding="utf-8") as f:
+            self.assertNotIn("match_players", f.read())
+
+        # Second run does NOT re-download NA1_LEGACY
+        api.match_detail_calls.clear()
+        tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: now_dt + tracker.timedelta(minutes=10))
         self.assertEqual(api.match_detail_calls, {})
 
 

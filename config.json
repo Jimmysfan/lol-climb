@@ -36,53 +36,71 @@
     }
   ],
   "scoring": {
-    "max_category_points": 10,
-    "shared": {
-      "net_lp": {
-        "label": "Net LP",
-        "floor": -100,
-        "ceiling": 400,
-        "weight": 2
-      },
-      "kda": {
-        "label": "KDA",
-        "floor": 1.0,
-        "ceiling": 5.0,
-        "weight": 1
-      },
-      "win_rate": {
-        "label": "Win rate",
-        "floor": 0.4,
-        "ceiling": 0.65,
-        "weight": 1
-      }
+    "kp_floor": 0.3,
+    "kp_ceiling": 0.7,
+    "full": {
+      "dmg": 2.5,
+      "gold": 1.5,
+      "cs": 1.5,
+      "vis": 2.0,
+      "obj": 3.0,
+      "util": 2.5
     },
-    "non_support": {
-      "gpm": {
-        "label": "GPM",
-        "floor": 300,
-        "ceiling": 500,
-        "weight": 1
-      },
-      "csm": {
-        "label": "CSM",
-        "floor": 5.0,
-        "ceiling": 9.0,
-        "weight": 1
-      }
+    "utility": {
+      "cc_weight": 200,
+      "mitigated_weight": 0.25
     },
-    "support": {
-      "vision_per_min": {
-        "label": "Vision per minute",
-        "floor": 1.0,
-        "ceiling": 3.0,
-        "weight": 1
+    "default_role": "MIDDLE",
+    "weights": {
+      "TOP": {
+        "kda": 20,
+        "kp": 10,
+        "dmg": 25,
+        "gold": 15,
+        "cs": 15,
+        "vis": 5,
+        "obj": 10,
+        "util": 0
       },
-      "kill_participation": {
-        "label": "Kill participation",
-        "floor": 0.4,
-        "ceiling": 0.7,
-        "weight": 1
+      "JUNGLE": {
+        "kda": 20,
+        "kp": 20,
+        "dmg": 15,
+        "gold": 10,
+        "cs": 10,
+        "vis": 10,
+        "obj": 15,
+        "util": 0
+      },
+      "MIDDLE": {
+        "kda": 20,
+        "kp": 15,
+        "dmg": 30,
+        "gold": 15,
+        "cs": 10,
+        "vis": 5,
+        "obj": 5,
+        "util": 0
+      },
+      "BOTTOM": {
+        "kda": 20,
+        "kp": 10,
+        "dmg": 30,
+        "gold": 15,
+        "cs": 15,
+        "vis": 5,
+        "obj": 5,
+        "util": 0
+      },
+      "UTILITY": {
+        "kda": 20,
+        "kp": 25,
+        "dmg": 10,
+        "gold": 5,
+        "cs": 0,
+        "vis": 25,
+        "obj": 0,
+        "util": 15
       }
     }
   }

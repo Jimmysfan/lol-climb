@@ -41,7 +41,9 @@
     sampleBundle: null,
     samplePhase: "active",
     sampleLoadedAt: 0,
-    boardMode: "lp_race",
+    hoveredKey: null,
+    sortMode: "lp_race",
+    lastIsPhone: window.innerWidth <= 768,
     chartMode: "lp",
     awardTab: "today",
     expandedKey: null,
@@ -478,6 +480,136 @@
     return lpWrap;
   }
 
+  function getPlayerCarryScore(player) {
+    if (!player || !player.stats || Number(player.stats.games || 0) === 0) return null;
+    if (player.carry_score === null || player.carry_score === undefined) return null;
+    return Number(player.carry_score);
+  }
+
+  function carryScoreClass(val) {
+    if (val === null || val === undefined) return "score-mid";
+    const n = Number(val);
+    if (n >= 7) return "score-high";
+    if (n < 4) return "score-low";
+    return "score-mid";
+  }
+
+  function createCrownSvg(titleText) {
+    const svgNS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("class", "crown-icon");
+    svg.setAttribute("viewBox", "0 0 16 14");
+    svg.setAttribute("width", "14");
+    svg.setAttribute("height", "12");
+    svg.setAttribute("aria-label", titleText);
+    const title = document.createElementNS(svgNS, "title");
+    title.textContent = titleText;
+    svg.appendChild(title);
+
+    const crown = document.createElementNS(svgNS, "path");
+    crown.setAttribute("d", "M2 11.5L1 4l4 3.5L8 2l3 5.5L15 4l-1 7.5H2z");
+    crown.setAttribute("fill", "#d4a84f");
+    crown.setAttribute("stroke", "#d4a84f");
+    crown.setAttribute("stroke-width", "0.8");
+    crown.setAttribute("stroke-linejoin", "round");
+    svg.appendChild(crown);
+
+    const base = document.createElementNS(svgNS, "rect");
+    base.setAttribute("x", "2");
+    base.setAttribute("y", "12.3");
+    base.setAttribute("width", "12");
+    base.setAttribute("height", "1.2");
+    base.setAttribute("rx", "0.5");
+    base.setAttribute("fill", "#d4a84f");
+    svg.appendChild(base);
+    return svg;
+  }
+
+  function buildCarryScoreNode(score, isLeader) {
+    const wrap = el("span", "metric-inline");
+    if (score === null || score === undefined) return wrap;
+    const num = el("span", `carry-num ${carryScoreClass(score)}`, Number(score).toFixed(1));
+    wrap.appendChild(num);
+    wrap.appendChild(el("span", "carry-denom", "/10"));
+    if (isLeader) {
+      wrap.appendChild(createCrownSvg("Carry Score leader"));
+    }
+    return wrap;
+  }
+
+  function buildLpValueNode(player, isLeader) {
+    const wrap = el("span", "metric-inline");
+    if (!player.current_rank) return wrap;
+    wrap.appendChild(el("span", `lp-val ${lpClass(player.net_lp)}`, formatSignedLp(player.net_lp)));
+    if (isLeader) {
+      wrap.appendChild(createCrownSvg("LP climbed leader"));
+    }
+    return wrap;
+  }
+
+  function buildMatchScoreNode(g) {
+    const stack = el("div", "match-score-stack");
+    const hasScore = g.carry_score !== null && g.carry_score !== undefined;
+    if (hasScore) {
+      stack.appendChild(el("span", `match-score-val ${carryScoreClass(g.carry_score)}`, Number(g.carry_score).toFixed(1)));
+      if (g.is_mvp) {
+        stack.appendChild(el("span", "match-badge match-badge-mvp", "MVP"));
+      } else if (g.is_ace) {
+        stack.appendChild(el("span", "match-badge match-badge-ace", "ACE"));
+      }
+    } else {
+      stack.appendChild(el("span", "match-muted", "—"));
+    }
+    return stack;
+  }
+
+  function sortPlayersForMode(playersList, mode) {
+    const copy = playersList.slice();
+    if (mode === "carry_score") {
+      copy.sort((a, b) => {
+        if (Boolean(a.eligible) !== Boolean(b.eligible)) return a.eligible ? -1 : 1;
+        const sa = getPlayerCarryScore(a);
+        const sb = getPlayerCarryScore(b);
+        if ((sa !== null) !== (sb !== null)) return sa !== null ? -1 : 1;
+        if (sa !== null && sb !== null && sa !== sb) return sb - sa;
+        const mvpa = Number((a.stats && a.stats.mvp_count) || 0);
+        const mvpb = Number((b.stats && b.stats.mvp_count) || 0);
+        if (mvpa !== mvpb) return mvpb - mvpa;
+        const ga = Number((a.stats && a.stats.games) || 0);
+        const gb = Number((b.stats && b.stats.games) || 0);
+        if (ga !== gb) return gb - ga;
+        return String(a.riot_id || "").toLowerCase().localeCompare(String(b.riot_id || "").toLowerCase());
+      });
+    } else {
+      copy.sort((a, b) => {
+        if (Boolean(a.eligible) !== Boolean(b.eligible)) return a.eligible ? -1 : 1;
+        const la = a.net_lp !== null && a.net_lp !== undefined ? Number(a.net_lp) : null;
+        const lb = b.net_lp !== null && b.net_lp !== undefined ? Number(b.net_lp) : null;
+        if ((la !== null) !== (lb !== null)) return la !== null ? -1 : 1;
+        if (la !== null && lb !== null && la !== lb) return lb - la;
+        const wra = Number((a.stats && a.stats.win_rate) || 0);
+        const wrb = Number((b.stats && b.stats.win_rate) || 0);
+        if (wra !== wrb) return wrb - wra;
+        const ga = Number((a.stats && a.stats.games) || 0);
+        const gb = Number((b.stats && b.stats.games) || 0);
+        if (ga !== gb) return gb - ga;
+        return String(a.riot_id || "").toLowerCase().localeCompare(String(b.riot_id || "").toLowerCase());
+      });
+    }
+    return copy;
+  }
+
+  function getWinnerKeys(playersList) {
+    const lpSorted = sortPlayersForMode(playersList, "lp_race");
+    const lpLeader = lpSorted.find((p) => p.eligible && p.net_lp !== null && p.net_lp !== undefined);
+    const csSorted = sortPlayersForMode(playersList, "carry_score");
+    const csLeader = csSorted.find((p) => p.eligible && getPlayerCarryScore(p) !== null);
+    return {
+      lpLeaderKey: lpLeader ? lpLeader.key : null,
+      carryLeaderKey: csLeader ? csLeader.key : null,
+    };
+  }
+
   function buildExpandedRow(player, colCount, payload) {
     const tr = el("tr", "expanded-row");
     const td = el("td");
@@ -522,6 +654,8 @@
     const roleName = player.stats.main_role ? (ROLE_LABELS[player.stats.main_role] || player.stats.main_role) : "None yet";
     addStripItem("Main role", roleName);
     addStripItem("Best win streak", `${player.stats.longest_win_streak || 0}W`);
+    addStripItem("MVPs", String(player.stats.mvp_count || 0));
+    addStripItem("ACEs", String(player.stats.ace_count || 0));
     if (player.stats.valor_count > 0) {
       addStripItem("Valor wins", `x${player.stats.valor_count}`);
     }
@@ -557,6 +691,7 @@
           kdaStack.appendChild(el("span", "match-kda-raw", `${g.kills}/${g.deaths}/${g.assists}`));
           kdaStack.appendChild(el("span", "match-kda-sub", `${kdaVal.toFixed(1)} KDA`));
           line1.appendChild(kdaStack);
+          line1.appendChild(buildMatchScoreNode(g));
           line1.appendChild(buildLpCellNode(g, player));
 
           const line2 = el("div", "match-line2");
@@ -584,6 +719,7 @@
           kdaStack.appendChild(el("span", "match-kda-sub", `${kdaVal.toFixed(1)} KDA, ${formatPct(kpVal)} KP`));
           row.appendChild(kdaStack);
 
+          row.appendChild(buildMatchScoreNode(g));
           row.appendChild(buildItemsBlock(g.items));
           row.appendChild(buildLpCellNode(g, player));
         }
@@ -595,29 +731,37 @@
 
     // 3. Carry Score breakdown below the list
     const bdBlock = el("div", "breakdown-block");
+    const playerCarry = getPlayerCarryScore(player);
     bdBlock.appendChild(
       el(
         "h3",
         "breakdown-heading",
-        `Carry Score (${Number(player.points.total).toFixed(1)} / ${player.points.max_total})`
+        playerCarry !== null ? `Carry Score · ${playerCarry.toFixed(1)} / 10` : "Carry Score"
       )
     );
-    const bdGrid = el("div", "breakdown-grid");
-    (player.points.breakdown || []).forEach((cat) => {
-      const item = el("div");
-      const top = el("div", "breakdown-item-top");
-      top.appendChild(el("span", "", cat.label));
-      top.appendChild(el("strong", "", `${Number(cat.weighted_points).toFixed(1)} / ${Number(cat.max_points).toFixed(0)}`));
-      const track = el("div", "breakdown-track");
-      const fill = el("div", `breakdown-fill${cat.key === "net_lp" ? " is-lp" : ""}`);
-      const pct = cat.max_points > 0 ? (cat.weighted_points / cat.max_points) * 100 : 0;
-      fill.style.width = `${Math.max(0, Math.min(100, pct))}%`;
-      track.appendChild(fill);
-      item.appendChild(top);
-      item.appendChild(track);
-      bdGrid.appendChild(item);
-    });
-    bdBlock.appendChild(bdGrid);
+    bdBlock.appendChild(
+      el("p", "breakdown-note", "Scored against all 10 players in each game, adjusted for role. 5 is an even game.")
+    );
+    const bdList = Array.isArray(player.carry_breakdown) ? player.carry_breakdown : [];
+    if (bdList.length > 0 && playerCarry !== null) {
+      const bdGrid = el("div", "breakdown-grid");
+      bdList.forEach((cat) => {
+        if (cat.score === null || cat.score === undefined) return;
+        const item = el("div");
+        const top = el("div", "breakdown-item-top");
+        top.appendChild(el("span", "", cat.label));
+        top.appendChild(el("strong", carryScoreClass(cat.score), Number(cat.score).toFixed(1)));
+        const track = el("div", "breakdown-track");
+        const fill = el("div", `breakdown-fill ${carryScoreClass(cat.score)}`);
+        const pct = Math.max(0, Math.min(100, Number(cat.score) * 10));
+        fill.style.width = `${pct.toFixed(1)}%`;
+        track.appendChild(fill);
+        item.appendChild(top);
+        item.appendChild(track);
+        bdGrid.appendChild(item);
+      });
+      bdBlock.appendChild(bdGrid);
+    }
     inner.appendChild(bdBlock);
 
     td.appendChild(inner);
@@ -627,24 +771,30 @@
 
   function renderLeaderboard(payload) {
     const tbody = document.getElementById("leaderboard-body");
-    const hdrPrimary = document.getElementById("hdr-primary");
     clearNode(tbody);
 
-    const isAA = state.boardMode === "all_around";
-    hdrPrimary.textContent = isAA ? "Carry Score" : "LP climbed";
+    const isCarrySort = state.sortMode === "carry_score";
+    const thLp = document.getElementById("th-lp");
+    const thCarry = document.getElementById("th-carry");
+    if (thLp) thLp.setAttribute("aria-sort", isCarrySort ? "none" : "descending");
+    if (thCarry) thCarry.setAttribute("aria-sort", isCarrySort ? "descending" : "none");
+    document.querySelectorAll("[data-sort-mode]").forEach((btn) => {
+      const active = btn.dataset.sortMode === state.sortMode;
+      btn.classList.toggle("active", active);
+      if (btn.hasAttribute("aria-pressed")) {
+        btn.setAttribute("aria-pressed", String(active));
+      }
+    });
 
     const playersList = payload.players || [];
-    const playersByKey = new Map(playersList.map((p) => [p.key, p]));
-    const boardRows = (payload.leaderboards && payload.leaderboards[state.boardMode]) || [];
+    const sortedPlayers = sortPlayersForMode(playersList, state.sortMode);
+    const { lpLeaderKey, carryLeaderKey } = getWinnerKeys(playersList);
     const anyQualified = playersList.some((p) => p.eligible);
     const maxGames = Math.max(1, ...playersList.map((p) => Number(p.stats.games || 0)));
     const minGames = Number((payload.tournament && payload.tournament.min_games) || 3);
-    const colCount = 12;
+    const colCount = 13;
 
-    boardRows.forEach((entry) => {
-      const p = playersByKey.get(entry.key);
-      if (!p) return;
-
+    sortedPlayers.forEach((p, idx) => {
       const isExpanded = state.expandedKey === p.key;
       const tr = el("tr", `lb-row${p.eligible ? "" : " ineligible"}${isExpanded ? " is-expanded" : ""}`);
       tr.tabIndex = 0;
@@ -674,12 +824,17 @@
         }
       });
 
-      // 1. Place
-      const placeText = anyQualified && entry.place ? String(entry.place) : "";
-      const placeClass = anyQualified && entry.place && entry.place <= 3 ? `place-${entry.place}` : "";
+      const isLpLeader = p.key === lpLeaderKey;
+      const isCarryLeader = p.key === carryLeaderKey;
+      const carryScore = getPlayerCarryScore(p);
+
+      // 1. Place (follows active sort for eligible players)
+      const placeNum = anyQualified && p.eligible ? idx + 1 : null;
+      const placeText = placeNum ? String(placeNum) : "";
+      const placeClass = placeNum && placeNum <= 3 ? `place-${placeNum}` : "";
       tr.appendChild(el("td", `cell-place ${placeClass}`, placeText));
 
-      // 2. Player
+      // 2. Player (+ mobile 2-line layout with both LP climbed and Carry Score)
       const tdPlayer = el("td", "cell-player");
       const [gameName, tagPart] = splitRiotId(p.riot_id);
       const avatar = createAvatarImg(
@@ -712,15 +867,9 @@
       mobileLeft.appendChild(pWrap);
       mobileLine1.appendChild(mobileLeft);
 
-      const mobilePrimary = el(
-        "span",
-        `mobile-primary ${isAA ? "points-num" : `lp-val ${lpClass(p.net_lp)}`}`,
-        isAA
-          ? `${Number(p.points.total).toFixed(1)} / 60`
-          : (p.current_rank ? formatSignedLp(p.net_lp) : "")
-      );
-      mobilePrimary.classList.add("mobile-only-val");
-      mobileLine1.appendChild(mobilePrimary);
+      const mobileLp = buildLpValueNode(p, isLpLeader);
+      mobileLp.classList.add("mobile-only-val");
+      mobileLine1.appendChild(mobileLp);
       tdPlayer.appendChild(mobileLine1);
 
       const mobileLine2 = el("div", "mobile-subline");
@@ -733,13 +882,21 @@
         mRankWrap.appendChild(el("span", "rank-sub", "Unranked"));
       }
       mobileLine2.appendChild(mRankWrap);
-      mobileLine2.appendChild(
+
+      const mRight = el("div", "mobile-line2-right");
+      mRight.appendChild(
         el(
           "span",
           "mobile-wl-text",
           p.stats.games > 0 ? `${p.stats.wins}W ${p.stats.losses}L (${formatPct(p.stats.win_rate)})` : "No games yet"
         )
       );
+      if (carryScore !== null) {
+        const mCarry = buildCarryScoreNode(carryScore, isCarryLeader);
+        mCarry.classList.add("mobile-carry-wrap");
+        mRight.appendChild(mCarry);
+      }
+      mobileLine2.appendChild(mRight);
       tdPlayer.appendChild(mobileLine2);
       tr.appendChild(tdPlayer);
 
@@ -767,32 +924,17 @@
       tdRank.appendChild(rankWrap);
       tr.appendChild(tdRank);
 
-      // 4. LP climbed or Carry Score
-      const tdPrimary = el("td", "cell-primary");
-      if (isAA) {
-        const pBox = el("div", "points-cell");
-        const numLine = el("div");
-        numLine.appendChild(el("span", "points-num", Number(p.points.total).toFixed(1)));
-        numLine.appendChild(el("span", "points-denom", ` / ${p.points.max_total}`));
-        pBox.appendChild(numLine);
+      // 4. LP climbed
+      const tdLp = el("td", "cell-lp");
+      tdLp.appendChild(buildLpValueNode(p, isLpLeader));
+      tr.appendChild(tdLp);
 
-        const seg = el("div", "seg-bar");
-        (p.points.breakdown || []).forEach((cat) => {
-          const piece = el("span", `seg-bar-piece${cat.key === "net_lp" ? " is-lp" : ""}`);
-          const share = p.points.max_total > 0 ? (cat.weighted_points / p.points.max_total) * 100 : 0;
-          piece.style.width = `${Math.max(0, share).toFixed(1)}%`;
-          piece.title = `${cat.label}: ${Number(cat.weighted_points).toFixed(1)}/${cat.max_points}`;
-          seg.appendChild(piece);
-        });
-        pBox.appendChild(seg);
-        tdPrimary.appendChild(pBox);
-      } else {
-        const lpText = p.current_rank ? formatSignedLp(p.net_lp) : "";
-        tdPrimary.appendChild(el("span", `lp-val ${lpClass(p.net_lp)}`, lpText));
-      }
-      tr.appendChild(tdPrimary);
+      // 5. Carry Score
+      const tdCarry = el("td", "cell-carry");
+      tdCarry.appendChild(buildCarryScoreNode(carryScore, isCarryLeader));
+      tr.appendChild(tdCarry);
 
-      // 5..12. Remaining columns (or quiet "No games yet" across all 8)
+      // 6..13. Remaining columns (or quiet "No games yet" across all 8)
       if (p.stats.games === 0) {
         const tdQuiet = el("td", "cell-no-games", "No games yet");
         tdQuiet.colSpan = 8;
@@ -1552,14 +1694,11 @@
       state.samplePhase = forcedSample;
     }
 
-    document.querySelectorAll(".board-tab").forEach((btn) => {
+    document.querySelectorAll("[data-sort-mode]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        state.boardMode = btn.dataset.board;
-        document.querySelectorAll(".board-tab").forEach((b) => {
-          const active = b === btn;
-          b.classList.toggle("active", active);
-          b.setAttribute("aria-selected", String(active));
-        });
+        const nextMode = btn.dataset.sortMode;
+        if (!nextMode || nextMode === state.sortMode) return;
+        state.sortMode = nextMode;
         if (state.payload) renderLeaderboard(state.payload);
       });
     });
@@ -1594,6 +1733,11 @@
     window.addEventListener("resize", () => {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
+        const isPhoneNow = window.innerWidth <= 768;
+        if (state.payload && isPhoneNow !== state.lastIsPhone) {
+          state.lastIsPhone = isPhoneNow;
+          if (state.expandedKey) renderLeaderboard(state.payload);
+        }
         if (state.payload) renderClimbChart(state.payload);
       }, 120);
     });

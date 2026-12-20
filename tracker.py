@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, time as dt_time, timedelta, timezone, tzinfo
 import http.client
 import json
+import math
 import os
 import re
 import statistics
@@ -44,6 +45,37 @@ APEX_BASE: int = 2800
 
 DEFAULT_USER_AGENT = "lol-climb-tracker/1.0"
 FINALIZE_DEADLINE_HOURS = 12
+
+DEFAULT_CARRY_WEIGHTS: dict[str, dict[str, int]] = {
+    "TOP": {"kda": 20, "kp": 10, "dmg": 25, "gold": 15, "cs": 15, "vis": 5, "obj": 10, "util": 0},
+    "JUNGLE": {"kda": 20, "kp": 20, "dmg": 15, "gold": 10, "cs": 10, "vis": 10, "obj": 15, "util": 0},
+    "MIDDLE": {"kda": 20, "kp": 15, "dmg": 30, "gold": 15, "cs": 10, "vis": 5, "obj": 5, "util": 0},
+    "BOTTOM": {"kda": 20, "kp": 10, "dmg": 30, "gold": 15, "cs": 15, "vis": 5, "obj": 5, "util": 0},
+    "UTILITY": {"kda": 20, "kp": 25, "dmg": 10, "gold": 5, "cs": 0, "vis": 25, "obj": 0, "util": 15},
+}
+DEFAULT_CARRY_FULL: dict[str, float] = {
+    "dmg": 2.5,
+    "gold": 1.5,
+    "cs": 1.5,
+    "vis": 2.0,
+    "obj": 3.0,
+    "util": 2.5,
+}
+DEFAULT_KP_FLOOR = 0.30
+DEFAULT_KP_CEILING = 0.70
+DEFAULT_UTILITY_CC_WEIGHT = 200.0
+DEFAULT_UTILITY_MIT_WEIGHT = 0.25
+DEFAULT_CARRY_ROLE = "MIDDLE"
+CARRY_STAT_META: tuple[tuple[str, str], ...] = (
+    ("kda", "KDA"),
+    ("kp", "Kill participation"),
+    ("dmg", "Damage"),
+    ("gold", "Gold"),
+    ("cs", "CS"),
+    ("vis", "Vision"),
+    ("obj", "Objectives"),
+    ("util", "Utility"),
+)
 
 
 class RiotAuthError(Exception):
@@ -571,6 +603,7 @@ _DETAIL_KEYS = (
     "secondary_style",
     "champ_level",
     "opponent",
+    "match_players",
 )
 
 
@@ -657,6 +690,34 @@ def _extract_player_game(
                 }
                 break
 
+    match_players: list[dict[str, Any]] = []
+    for p in participants:
+        p_team_raw = p.get("teamId")
+        p_team = 0 if p_team_raw == 100 else (1 if p_team_raw == 200 else int(p_team_raw or 0))
+        p_role = str(p.get("teamPosition") or p.get("individualPosition") or "").upper()
+        if p_role == "INVALID":
+            p_role = ""
+        rec: dict[str, Any] = {
+            "t": p_team,
+            "w": 1 if bool(p.get("win", False)) else 0,
+            "r": p_role,
+            "k": int(p.get("kills", 0) or 0),
+            "d": int(p.get("deaths", 0) or 0),
+            "a": int(p.get("assists", 0) or 0),
+            "dmg": int(p.get("totalDamageDealtToChampions", 0) or 0),
+            "gold": int(p.get("goldEarned", 0) or 0),
+            "cs": int(p.get("totalMinionsKilled", 0) or 0) + int(p.get("neutralMinionsKilled", 0) or 0),
+            "vis": int(p.get("visionScore", 0) or 0),
+            "obj": int(p.get("damageDealtToObjectives", 0) or 0),
+            "heal": int(p.get("totalHealsOnTeammates", 0) or 0),
+            "shld": int(p.get("totalDamageShieldedOnTeammates", 0) or 0),
+            "cc": int(p.get("timeCCingOthers", 0) or 0),
+            "mit": int(p.get("damageSelfMitigated", 0) or 0),
+        }
+        if p is target:
+            rec["me"] = 1
+        match_players.append(rec)
+
     return {
         "match_id": match_id,
         "game_start_ms": game_start_ms,
@@ -682,6 +743,7 @@ def _extract_player_game(
         "secondary_style": loadout["secondary_style"],
         "champ_level": loadout["champ_level"],
         "opponent": opponent,
+        "match_players": match_players,
     }
 
 
@@ -720,31 +782,149 @@ def _compute_streaks(games_chrono: list[dict[str, Any]]) -> tuple[int, int, int]
     return current, longest_win, longest_loss
 
 
-def _compute_category_points(
-    value: float | None,
-    spec: dict[str, Any],
-    max_category_points: float,
-) -> dict[str, Any]:
-    floor = float(spec["floor"])
-    ceiling = float(spec["ceiling"])
-    weight = float(spec["weight"])
-    if value is None or ceiling == floor:
-        raw_pts = 0.0
-    else:
-        ratio = (float(value) - floor) / (ceiling - floor)
-        ratio = max(0.0, min(1.0, ratio))
-        raw_pts = ratio * float(max_category_points)
-    weighted_pts = raw_pts * weight
-    return {
-        "label": spec["label"],
-        "value": value,
-        "floor": floor,
-        "ceiling": ceiling,
-        "weight": weight,
-        "raw_points": round(raw_pts, 4),
-        "weighted_points": round(weighted_pts, 4),
-        "max_points": round(float(max_category_points) * weight, 4),
-    }
+def _clamp01(x: float) -> float:
+    return max(0.0, min(1.0, x))
+
+
+def _resolve_carry_config(scoring_cfg: dict[str, Any] | None) -> tuple[dict[str, dict[str, int]], dict[str, float], float, float, float, float, str]:
+    cfg = scoring_cfg if isinstance(scoring_cfg, dict) else {}
+    weights = cfg.get("weights") if isinstance(cfg.get("weights"), dict) else DEFAULT_CARRY_WEIGHTS
+    full = cfg.get("full") if isinstance(cfg.get("full"), dict) else DEFAULT_CARRY_FULL
+    kp_floor = float(cfg.get("kp_floor", DEFAULT_KP_FLOOR))
+    kp_ceiling = float(cfg.get("kp_ceiling", DEFAULT_KP_CEILING))
+    util_cfg = cfg.get("utility") if isinstance(cfg.get("utility"), dict) else {}
+    cc_w = float(util_cfg.get("cc_weight", DEFAULT_UTILITY_CC_WEIGHT))
+    mit_w = float(util_cfg.get("mitigated_weight", DEFAULT_UTILITY_MIT_WEIGHT))
+    default_role = str(cfg.get("default_role") or DEFAULT_CARRY_ROLE).upper()
+    if default_role not in weights:
+        default_role = DEFAULT_CARRY_ROLE
+    return weights, full, kp_floor, kp_ceiling, cc_w, mit_w, default_role
+
+
+def score_game_participants(
+    match_players: list[dict[str, Any]],
+    scoring_cfg: dict[str, Any] | None = None,
+) -> list[dict[str, Any]]:
+    """Score all participants in a game (0 to 10) and mark MVP/ACE."""
+    if not match_players:
+        return []
+
+    weights, full, kp_floor, kp_ceiling, cc_w, mit_w, default_role = _resolve_carry_config(scoring_cfg)
+    kp_span = kp_ceiling - kp_floor
+
+    team_kills: dict[int, int] = {}
+    prepared: list[dict[str, Any]] = []
+    for raw_p in match_players:
+        team = int(raw_p.get("t", 0) or 0)
+        kills = int(raw_p.get("k", 0) or 0)
+        deaths = int(raw_p.get("d", 0) or 0)
+        assists = int(raw_p.get("a", 0) or 0)
+        team_kills[team] = team_kills.get(team, 0) + kills
+        if "util" in raw_p:
+            util_val = float(raw_p.get("util", 0) or 0)
+        else:
+            util_val = (
+                float(raw_p.get("heal", 0) or 0)
+                + float(raw_p.get("shld", 0) or 0)
+                + cc_w * float(raw_p.get("cc", 0) or 0)
+                + mit_w * float(raw_p.get("mit", 0) or 0)
+            )
+        role = str(raw_p.get("r") or "").upper()
+        prepared.append({
+            "raw": raw_p,
+            "t": team,
+            "w": int(raw_p.get("w", 0) or 0),
+            "r": role,
+            "k": kills,
+            "d": deaths,
+            "a": assists,
+            "kda": (kills + assists) / max(1, deaths),
+            "dmg": float(raw_p.get("dmg", 0) or 0),
+            "gold": float(raw_p.get("gold", 0) or 0),
+            "cs": float(raw_p.get("cs", 0) or 0),
+            "vis": float(raw_p.get("vis", 0) or 0),
+            "obj": float(raw_p.get("obj", 0) or 0),
+            "util": util_val,
+        })
+
+    other_count = len(prepared) - 1
+    results: list[dict[str, Any]] = []
+    for p in prepared:
+        if other_count > 0:
+            beaten = sum(1 for q in prepared if q["kda"] < p["kda"])
+            tied = sum(1 for q in prepared if q is not p and q["kda"] == p["kda"])
+            kda_c = (beaten + 0.5 * tied) / other_count
+        else:
+            kda_c = 0.5
+
+        if kp_span > 0:
+            kp_ratio = (p["k"] + p["a"]) / max(1, team_kills.get(p["t"], 0))
+            kp_c = _clamp01((kp_ratio - kp_floor) / kp_span)
+        else:
+            kp_c = 0.5
+
+        opp = None
+        if p["r"]:
+            opp = next((q for q in prepared if q["t"] != p["t"] and q["r"] == p["r"]), None)
+
+        components: dict[str, float] = {"kda": kda_c, "kp": kp_c}
+        for stat_key in ("dmg", "gold", "cs", "vis", "obj", "util"):
+            if opp is None:
+                components[stat_key] = 0.5
+            else:
+                f_val = float(full.get(stat_key, DEFAULT_CARRY_FULL[stat_key]))
+                you_v = max(0.0, p[stat_key])
+                opp_v = max(0.0, opp[stat_key])
+                components[stat_key] = _clamp01(0.5 + 0.5 * math.log((you_v + 1.0) / (opp_v + 1.0)) / math.log(f_val))
+
+        weight_role = p["r"] if p["r"] in weights else default_role
+        role_w = weights[weight_role]
+        raw_total = sum(float(role_w[m]) * components[m] for m in ("kda", "kp", "dmg", "gold", "cs", "vis", "obj", "util"))
+        score = round(raw_total / 10.0, 1)
+        results.append({
+            "team": p["t"],
+            "win": p["w"] == 1,
+            "role": p["r"],
+            "me": p["raw"].get("me") == 1,
+            "score": score,
+            "_raw_total": raw_total,
+            "is_mvp": False,
+            "is_ace": False,
+            "components": components,
+        })
+
+    win_indices = [i for i, r in enumerate(results) if r["win"]]
+    if win_indices:
+        mvp_idx = max(win_indices, key=lambda i: (results[i]["score"], results[i]["_raw_total"]))
+        results[mvp_idx]["is_mvp"] = True
+
+    loss_indices = [i for i, r in enumerate(results) if not r["win"]]
+    if loss_indices:
+        ace_idx = max(loss_indices, key=lambda i: (results[i]["score"], results[i]["_raw_total"]))
+        results[ace_idx]["is_ace"] = True
+
+    for r in results:
+        r.pop("_raw_total", None)
+    return results
+
+
+def score_game_for_player(
+    match_players: list[dict[str, Any]] | None,
+    scoring_cfg: dict[str, Any] | None = None,
+) -> dict[str, Any] | None:
+    """Return the tracked player's Carry Score result for one game, or None if unavailable."""
+    if not match_players:
+        return None
+    scored = score_game_participants(match_players, scoring_cfg)
+    for entry in scored:
+        if entry["me"]:
+            return {
+                "score": entry["score"],
+                "is_mvp": entry["is_mvp"],
+                "is_ace": entry["is_ace"],
+                "components": entry["components"],
+            }
+    return None
 
 
 def _determine_start_and_peak(
@@ -990,34 +1170,56 @@ def _compute_player_summary(
         key=lambda c: (-c["games"], -c["wins"], -c["kda"], c["champion"]),
     )[:3]
 
-    # All-around points
-    scoring_cfg = config["scoring"]
-    max_cat_pts = float(scoring_cfg["max_category_points"])
-    shared_cfg = scoring_cfg["shared"]
-    role_cfg = scoring_cfg["support"] if is_support else scoring_cfg["non_support"]
+    # Carry Score (0 to 10 per game, averaged across scorable games)
+    scoring_cfg = config.get("scoring")
+    weights, _, _, _, _, _, default_role = _resolve_carry_config(scoring_cfg)
 
-    metric_values: dict[str, float | None] = {
-        "net_lp": float(net_lp) if net_lp is not None else None,
-        "kda": kda if num_games > 0 else None,
-        "win_rate": win_rate if num_games > 0 else None,
-        "gpm": gpm if num_games > 0 else None,
-        "csm": csm if num_games > 0 else None,
-        "vision_per_min": vpm if num_games > 0 else None,
-        "kill_participation": kp if num_games > 0 else None,
-    }
+    game_scores: list[float] = []
+    scored_components: list[dict[str, float]] = []
+    mvp_count = 0
+    ace_count = 0
 
-    breakdown: list[dict[str, Any]] = []
-    for key, spec in shared_cfg.items():
-        cat = _compute_category_points(metric_values[key], spec, max_cat_pts)
-        cat["key"] = key
-        breakdown.append(cat)
-    for key, spec in role_cfg.items():
-        cat = _compute_category_points(metric_values[key], spec, max_cat_pts)
-        cat["key"] = key
-        breakdown.append(cat)
+    for g in enriched_games:
+        res = score_game_for_player(g.get("match_players"), scoring_cfg)
+        g.pop("match_players", None)  # Never copy raw 10-player stats into site/data.json
+        if res is not None:
+            g["carry_score"] = res["score"]
+            g["is_mvp"] = res["is_mvp"]
+            g["is_ace"] = res["is_ace"]
+            game_scores.append(res["score"])
+            scored_components.append(res["components"])
+            if res["is_mvp"]:
+                mvp_count += 1
+            if res["is_ace"]:
+                ace_count += 1
+        else:
+            g["carry_score"] = None
+            g["is_mvp"] = False
+            g["is_ace"] = False
 
-    points_total = round(sum(item["weighted_points"] for item in breakdown), 4)
-    points_max = round(sum(item["max_points"] for item in breakdown), 4)
+    carry_score: float | None = (
+        round(sum(game_scores) / len(game_scores), 1) if game_scores else None
+    )
+
+    effective_role = main_role if (main_role and main_role in weights) else default_role
+    role_weights = weights[effective_role]
+    carry_breakdown: list[dict[str, Any]] = []
+    for stat_key, stat_label in CARRY_STAT_META:
+        wt = int(role_weights.get(stat_key, 0))
+        if wt <= 0:
+            continue
+        avg_stat_score: float | None = None
+        if scored_components:
+            avg_stat_score = round(
+                sum(comp[stat_key] * 10.0 for comp in scored_components) / len(scored_components),
+                1,
+            )
+        carry_breakdown.append({
+            "key": stat_key,
+            "label": stat_label,
+            "weight": wt,
+            "score": avg_stat_score,
+        })
 
     min_games = int(config["tournament"]["min_games"])
     eligible = num_games >= min_games
@@ -1038,6 +1240,8 @@ def _compute_player_summary(
         "peak_rank": peak_rank,
         "net_lp": net_lp,
         "lp_per_game": lp_per_game,
+        "carry_score": carry_score,
+        "carry_breakdown": carry_breakdown,
         "stats": {
             "games": num_games,
             "wins": wins,
@@ -1057,12 +1261,8 @@ def _compute_player_summary(
             "avg_win_lp": avg_win_lp,
             "avg_loss_lp": avg_loss_lp,
             "valor_count": valor_count,
-        },
-        "points": {
-            "total": points_total,
-            "max_total": points_max,
-            "role_track": "support" if is_support else "non_support",
-            "breakdown": breakdown,
+            "mvp_count": mvp_count,
+            "ace_count": ace_count,
         },
         "top_champions": top_champions,
         "recent_games": recent_games,
@@ -1381,11 +1581,13 @@ def _rank_boards(players_data: list[dict[str, Any]]) -> tuple[list[dict[str, Any
         )
 
     def aa_sort_key(p: dict[str, Any]) -> tuple[Any, ...]:
+        cs = p.get("carry_score")
         return (
             0 if p["eligible"] else 1,
-            -p["points"]["total"],
-            -p["stats"]["win_rate"],
-            -p["stats"]["games"],
+            0 if cs is not None else 1,
+            -(float(cs) if cs is not None else -1.0),
+            -int(p["stats"].get("mvp_count", 0)),
+            -int(p["stats"].get("games", 0)),
             p["riot_id"].lower(),
         )
 
@@ -1404,12 +1606,13 @@ def _rank_boards(players_data: list[dict[str, Any]]) -> tuple[list[dict[str, Any
 
     aa_board = []
     for idx, p in enumerate(aa_sorted, start=1):
+        cs = p.get("carry_score")
         aa_board.append({
             "key": p["key"],
             "riot_id": p["riot_id"],
-            "place": idx if p["eligible"] else None,
+            "place": idx if (p["eligible"] and cs is not None) else None,
             "eligible": p["eligible"],
-            "points": p["points"]["total"],
+            "carry_score": cs,
         })
 
     lp_leader = next(
@@ -1418,8 +1621,8 @@ def _rank_boards(players_data: list[dict[str, Any]]) -> tuple[list[dict[str, Any
         None,
     )
     aa_leader = next(
-        ({"key": p["key"], "riot_id": p["riot_id"], "points": p["points"]["total"]}
-         for p in aa_sorted if p["eligible"]),
+        ({"key": p["key"], "riot_id": p["riot_id"], "carry_score": p["carry_score"]}
+         for p in aa_sorted if p["eligible"] and p.get("carry_score") is not None),
         None,
     )
 
