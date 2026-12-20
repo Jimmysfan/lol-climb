@@ -268,10 +268,59 @@ html, body {
   color: var(--text-secondary);
 }
 
-.last-updated {
+.updated-row {
   margin-top: 3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.last-updated {
   font-size: 12px;
   color: var(--text-muted);
+}
+
+.refresh-btn {
+  position: relative;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  width: 14px;
+  height: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color 0.12s ease;
+}
+
+.refresh-btn::after {
+  content: "";
+  position: absolute;
+  inset: -9px;
+}
+
+.refresh-btn:hover {
+  color: var(--text);
+}
+
+.refresh-btn svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
+@keyframes refresh-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.refresh-btn.is-spinning svg {
+  animation: refresh-spin 650ms ease-in-out 1;
 }
 
 .leader-caption {
@@ -281,8 +330,13 @@ html, body {
 }
 
 .page-header.has-leader-art .last-updated,
+.page-header.has-leader-art .refresh-btn,
 .leader-caption {
   color: var(--text-secondary);
+}
+
+.page-header.has-leader-art .refresh-btn:hover {
+  color: var(--text);
 }
 
 .content-shell {
@@ -608,6 +662,26 @@ html, body {
   border-color: var(--surface-hover);
 }
 
+.avatar-live-dot {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--win);
+  border: 2px solid var(--surface);
+  pointer-events: none;
+  transition: border-color 0.1s linear;
+}
+
+.lb-row:hover .avatar-live-dot,
+.lb-row.is-rail-hovered .avatar-live-dot,
+.lb-row.is-expanded .avatar-live-dot,
+.lb-row.is-closing .avatar-live-dot {
+  border-color: var(--surface-hover);
+}
+
 .player-text { min-width: 0; }
 
 .player-name-line {
@@ -656,13 +730,44 @@ html, body {
   display: block;
 }
 
-.player-subnote {
+.player-meta-line {
   margin-top: 2px;
-  font-size: 12px;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 11px;
+  line-height: 1.3;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.opgg-link {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-decoration: none;
+  flex-shrink: 0;
+  transition: color 0.12s ease;
+}
+
+.opgg-link:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+.player-live-text {
+  color: var(--win);
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.player-subnote-text {
   color: var(--text-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  min-width: 0;
 }
 
 /* Rank cell */
@@ -1076,6 +1181,22 @@ html, body {
   height: 14px;
   display: block;
   object-fit: contain;
+  flex-shrink: 0;
+}
+
+.strip-live-val {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--win);
+}
+
+.strip-live-icon {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  object-fit: cover;
+  display: block;
   flex-shrink: 0;
 }
 
@@ -1725,6 +1846,7 @@ html, body {
   .page-header.has-leader-art .header-right::before { inset: -18px -24px; }
   .main-content { padding-top: 18px; }
   .header-right { text-align: left; }
+  .updated-row { justify-content: flex-start; }
 
   .board-section-bar {
     display: flex;
@@ -2093,6 +2215,25 @@ html, body {
     height: 100%;
     object-fit: cover;
     display: block;
+  }
+
+  .rail-avatar-wrap {
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+
+  .rail-live-dot {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--win);
+    border: 2px solid var(--bg);
+    pointer-events: none;
+    z-index: 2;
   }
 
   .rail-player:hover .rail-player-avatar,

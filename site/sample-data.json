@@ -241,7 +241,8 @@
             "wins": 22,
             "losses": 20
           }
-        ]
+        ],
+        "in_game": null
       },
       {
         "key": "agented15#1501",
@@ -355,7 +356,8 @@
             "wins": 31,
             "losses": 29
           }
-        ]
+        ],
+        "in_game": null
       },
       {
         "key": "ibg emperor#7600",
@@ -469,7 +471,8 @@
             "wins": 40,
             "losses": 38
           }
-        ]
+        ],
+        "in_game": null
       },
       {
         "key": "wyattcool#2013",
@@ -565,7 +568,8 @@
             "wins": 0,
             "losses": 0
           }
-        ]
+        ],
+        "in_game": null
       },
       {
         "key": "theseatbelt#five2",
@@ -679,7 +683,8 @@
             "wins": 18,
             "losses": 17
           }
-        ]
+        ],
+        "in_game": null
       },
       {
         "key": "danielzbozz#lol",
@@ -793,7 +798,8 @@
             "wins": 14,
             "losses": 15
           }
-        ]
+        ],
+        "in_game": null
       },
       {
         "key": "cn adking#ruki",
@@ -907,7 +913,8 @@
             "wins": 52,
             "losses": 48
           }
-        ]
+        ],
+        "in_game": null
       }
     ],
     "awards": {
@@ -1799,7 +1806,15 @@
             "wins": 26,
             "losses": 21
           }
-        ]
+        ],
+        "in_game": {
+          "champion_id": 103,
+          "champion": "Ahri",
+          "ddragon_champion": "Ahri",
+          "started_ms": 1798155960000,
+          "checked_ms": 1798156800000,
+          "match_id": "NA1_SAMPLE_LIVE_1"
+        }
       },
       {
         "key": "agented15#1501",
@@ -2292,7 +2307,8 @@
             "wins": 31,
             "losses": 33
           }
-        ]
+        ],
+        "in_game": null
       },
       {
         "key": "ibg emperor#7600",
@@ -2785,7 +2801,8 @@
             "wins": 43,
             "losses": 41
           }
-        ]
+        ],
+        "in_game": null
       },
       {
         "key": "wyattcool#2013",
@@ -2899,7 +2916,8 @@
             "wins": 10,
             "losses": 10
           }
-        ]
+        ],
+        "in_game": null
       },
       {
         "key": "theseatbelt#five2",
@@ -3386,7 +3404,8 @@
             "wins": 21,
             "losses": 18
           }
-        ]
+        ],
+        "in_game": null
       },
       {
         "key": "danielzbozz#lol",
@@ -3689,7 +3708,8 @@
             "wins": 16,
             "losses": 15
           }
-        ]
+        ],
+        "in_game": null
       },
       {
         "key": "cn adking#ruki",
@@ -4177,8 +4197,8 @@
             "secondary_style": 8200,
             "champ_level": 15,
             "opponent": {
-              "champion": "KaiSa",
-              "ddragon_champion": "KaiSa",
+              "champion": "Kaisa",
+              "ddragon_champion": "Kaisa",
               "items": [
                 6653,
                 3020,
@@ -4269,7 +4289,8 @@
             "wins": 54,
             "losses": 51
           }
-        ]
+        ],
+        "in_game": null
       }
     ],
     "awards": {
@@ -4291,13 +4312,13 @@
             "key": "theseatbelt#five2",
             "riot_id": "TheSeatbelt#Five2",
             "value": 10.5,
-            "detail": "Thresh \u00b7 11/2/10"
+            "detail": "Thresh · 11/2/10"
           },
           "most_deaths_game": {
             "key": "ibg emperor#7600",
             "riot_id": "IBG Emperor#7600",
             "value": 7,
-            "detail": "Renekton \u00b7 2/7/3"
+            "detail": "Renekton · 2/7/3"
           },
           "most_games": {
             "key": "firebird#bravo",
@@ -4320,13 +4341,13 @@
             "key": "ibg emperor#7600",
             "riot_id": "IBG Emperor#7600",
             "value": 3.0,
-            "detail": "Jax \u00b7 5/4/7"
+            "detail": "Jax · 5/4/7"
           },
           "most_deaths_game": {
             "key": "ibg emperor#7600",
             "riot_id": "IBG Emperor#7600",
             "value": 4,
-            "detail": "Jax \u00b7 5/4/7"
+            "detail": "Jax · 5/4/7"
           },
           "most_games": {
             "key": "ibg emperor#7600",
@@ -4366,7 +4387,7 @@
             "key": "theseatbelt#five2",
             "riot_id": "TheSeatbelt#Five2",
             "value": 32000,
-            "detail": "Thresh \u00b7 32,000 dmg"
+            "detail": "Thresh · 32,000 dmg"
           }
         }
       },
@@ -5254,7 +5275,8 @@
             "wins": 26,
             "losses": 21
           }
-        ]
+        ],
+        "in_game": null
       },
       {
         "key": "agented15#1501",
@@ -5747,7 +5769,8 @@
             "wins": 31,
             "losses": 33
           }
-        ]
+        ],
+        "in_game": null
       },
       {
         "key": "ibg emperor#7600",
@@ -6240,7 +6263,8 @@
             "wins": 43,
             "losses": 41
           }
-        ]
+        ],
+        "in_game": null
       },
       {
         "key": "wyattcool#2013",
@@ -6638,7 +6662,8 @@
             "wins": 12,
             "losses": 11
           }
-        ]
+        ],
+        "in_game": null
       },
       {
         "key": "theseatbelt#five2",
@@ -7125,7 +7150,8 @@
             "wins": 21,
             "losses": 18
           }
-        ]
+        ],
+        "in_game": null
       },
       {
         "key": "danielzbozz#lol",
@@ -7515,7 +7541,8 @@
             "wins": 17,
             "losses": 15
           }
-        ]
+        ],
+        "in_game": null
       },
       {
         "key": "cn adking#ruki",
@@ -8003,8 +8030,8 @@
             "secondary_style": 8200,
             "champ_level": 15,
             "opponent": {
-              "champion": "KaiSa",
-              "ddragon_champion": "KaiSa",
+              "champion": "Kaisa",
+              "ddragon_champion": "Kaisa",
               "items": [
                 6653,
                 3020,
@@ -8095,7 +8122,8 @@
             "wins": 54,
             "losses": 51
           }
-        ]
+        ],
+        "in_game": null
       }
     ],
     "awards": {
@@ -8117,13 +8145,13 @@
             "key": "theseatbelt#five2",
             "riot_id": "TheSeatbelt#Five2",
             "value": 10.5,
-            "detail": "Thresh \u00b7 11/2/10"
+            "detail": "Thresh · 11/2/10"
           },
           "most_deaths_game": {
             "key": "ibg emperor#7600",
             "riot_id": "IBG Emperor#7600",
             "value": 7,
-            "detail": "Renekton \u00b7 2/7/3"
+            "detail": "Renekton · 2/7/3"
           },
           "most_games": {
             "key": "firebird#bravo",
@@ -8146,13 +8174,13 @@
             "key": "ibg emperor#7600",
             "riot_id": "IBG Emperor#7600",
             "value": 3.0,
-            "detail": "Jax \u00b7 5/4/7"
+            "detail": "Jax · 5/4/7"
           },
           "most_deaths_game": {
             "key": "ibg emperor#7600",
             "riot_id": "IBG Emperor#7600",
             "value": 4,
-            "detail": "Jax \u00b7 5/4/7"
+            "detail": "Jax · 5/4/7"
           },
           "most_games": {
             "key": "ibg emperor#7600",
@@ -8170,13 +8198,13 @@
             "key": "wyattcool#2013",
             "riot_id": "Wyattcool#2013",
             "value": 3.0,
-            "detail": "Lux \u00b7 5/4/7"
+            "detail": "Lux · 5/4/7"
           },
           "most_deaths_game": {
             "key": "wyattcool#2013",
             "riot_id": "Wyattcool#2013",
             "value": 7,
-            "detail": "Lux \u00b7 2/7/3"
+            "detail": "Lux · 2/7/3"
           },
           "most_games": {
             "key": "wyattcool#2013",
@@ -8216,7 +8244,7 @@
             "key": "theseatbelt#five2",
             "riot_id": "TheSeatbelt#Five2",
             "value": 32000,
-            "detail": "Thresh \u00b7 32,000 dmg"
+            "detail": "Thresh · 32,000 dmg"
           }
         }
       },

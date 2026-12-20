@@ -122,3 +122,10 @@ To replace the key:
 - **Settings (`config.json` -> `"discord"`):** `enabled`, `recap_time` (`"23:30"`), `last_call_hours` (`24`), `streak_steps` (`[3, 5, 7, 10]`), `great_game` (`9.5`), `rough_game` (`1.0`), and individual boolean switches for each of the 8 post types.
 - **Send a test:** Run `python discord_posts.py --preview` locally to print JSON without sending, `python discord_posts.py --test` with `DISCORD_WEBHOOK_URL` set, or use the **Run workflow** button in GitHub Actions with `discord_test` checked.
 - **Turn it off:** Set `"enabled": false` under `"discord"` in `config.json` (or remove the `DISCORD_WEBHOOK_URL` secret).
+
+---
+
+## Live Game Lookup & Auto-Refresh
+
+- **In-game badge:** While the race is active, `tracker.py` checks Riot's Spectator v5 active-game endpoint once per player (ranked Solo/Duo queue only, single try with no retries). Auth or network errors on this lookup never fail a player or stop the run, and other players' names/IDs are never saved. Stale badges (>20 minutes since last check, >75 minutes since game start, or already in finished games) are hidden automatically on the site.
+- **Auto-refresh:** Live pages check `./data.json` every 60 seconds (paused while the tab is hidden) and include a manual refresh button next to the "Updated..." timestamp. Updates refresh scores in place without closing an open player, resetting scroll position, or changing sort/chart/awards selections.

@@ -32,6 +32,9 @@ class FakeRiotAPI:
         self.url_exceptions: list[tuple[str, Exception]] = []
         self.summoners: dict[str, dict] = {}
         self.fail_summoner_status: dict[str, int] = {}
+        self.active_games: dict[str, dict] = {}
+        self.fail_spectator_status: dict[str, int] = {}
+        self.spectator_calls: list[str] = []
 
     def register_player(
         self,
@@ -152,6 +155,22 @@ class FakeRiotAPI:
             if match_obj is None:
                 return (404, {}, b'{"status": {"status_code": 404}}')
             return (200, {}, json.dumps(match_obj).encode("utf-8"))
+
+        # 5. Spectator active games
+        prefix_spec = "/lol/spectator/v5/active-games/by-summoner/"
+        if path.startswith(prefix_spec):
+            puuid = urllib.parse.unquote(path[len(prefix_spec):])
+            self.spectator_calls.append(puuid)
+            if "*" in self.fail_spectator_status:
+                code = self.fail_spectator_status["*"]
+                return (code, {}, json.dumps({"status": {"status_code": code}}).encode("utf-8"))
+            if puuid in self.fail_spectator_status:
+                code = self.fail_spectator_status[puuid]
+                return (code, {}, json.dumps({"status": {"status_code": code}}).encode("utf-8"))
+            game = self.active_games.get(puuid)
+            if game is None:
+                return (404, {}, b'{"status": {"status_code": 404}}')
+            return (200, {}, json.dumps(game).encode("utf-8"))
 
         return (404, {}, b'{"status": {"status_code": 404}}')
 
@@ -1939,6 +1958,225 @@ class TrackerTests(unittest.TestCase):
         self.assertEqual(g["opponent"]["role_bound_item"], 3870)
         self.assertEqual(g["lobby_ranked"], 10)
         self.assertEqual(g["lobby_avg"], 1450.0)
+
+    def test_live_game_ranked_other_queue_404_and_loading(self) -> None:
+        self._write_cfg(base_config([
+            {"riot_id": "Solo#1"},
+            {"riot_id": "Flex#2"},
+            {"riot_id": "Idle#3"},
+            {"riot_id": "Loading#4"},
+        ]))
+        api = FakeRiotAPI()
+        api.register_player("Solo#1", "p-solo", make_rank_entry("GOLD", "II", 50, 10, 10))
+        api.register_player("Flex#2", "p-flex", make_rank_entry("GOLD", "II", 50, 10, 10))
+        api.register_player("Idle#3", "p-idle", make_rank_entry("GOLD", "II", 50, 10, 10))
+        api.register_player("Loading#4", "p-load", make_rank_entry("GOLD", "II", 50, 10, 10))
+
+        now_dt = tracker.datetime(2026, 12, 21, 14, 0, tzinfo=self.tz)
+        now_ms = int(now_dt.timestamp() * 1000)
+
+        api.active_games["p-solo"] = {
+            "gameId": 999001,
+            "gameQueueConfigId": 420,
+            "gameStartTime": now_ms - 840_000,
+            "participants": [
+                {"puuid": "p-solo", "championId": 103, "summonerName": "Solo"},
+                {"puuid": "secret-other-puuid", "championId": 222, "riotId": "SecretEnemy#NA1"},
+            ],
+        }
+        api.active_games["p-flex"] = {
+            "gameId": 999002,
+            "gameQueueConfigId": 440,
+            "gameStartTime": now_ms - 300_000,
+            "participants": [{"puuid": "p-flex", "championId": 103}],
+        }
+        # p-idle has no entry -> 404
+        api.active_games["p-load"] = {
+            "gameId": 999004,
+            "gameQueueConfigId": 420,
+            "gameStartTime": 0,
+            "participants": [{"puuid": "p-load", "championId": 222}],
+        }
+
+        champ_calls = 0
+
+        def fake_champ_map():
+            nonlocal champ_calls
+            champ_calls += 1
+            return {103: ("Ahri", "Ahri"), 222: ("Jinx", "Jinx")}
+
+        factory = self._make_client_factory(api)
+        payload = tracker.run_tracker(
+            self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid",
+            factory, lambda _: now_dt, champion_map_fetcher=fake_champ_map,
+        )
+        by_key = {p["key"]: p for p in payload["players"]}
+
+        self.assertEqual(champ_calls, 1)  # Fetched at most once per run
+        self.assertEqual(by_key["solo#1"]["in_game"], {
+            "champion_id": 103,
+            "champion": "Ahri",
+            "ddragon_champion": "Ahri",
+            "started_ms": now_ms - 840_000,
+            "checked_ms": now_ms,
+            "match_id": "NA1_999001",
+        })
+        self.assertIsNone(by_key["flex#2"]["in_game"])
+        self.assertIsNone(by_key["idle#3"]["in_game"])
+        self.assertEqual(by_key["loading#4"]["in_game"]["started_ms"], now_ms)
+        self.assertEqual(by_key["loading#4"]["in_game"]["champion"], "Jinx")
+
+        # No other player's name, PUUID, or champion saved anywhere
+        with open(self.state_path, "r", encoding="utf-8") as f:
+            state_text = f.read()
+        with open(self.out_path, "r", encoding="utf-8") as f:
+            site_text = f.read()
+        for forbidden in ("secret-other-puuid", "SecretEnemy"):
+            self.assertNotIn(forbidden, state_text)
+            self.assertNotIn(forbidden, site_text)
+
+    def test_live_game_403_skips_rest_of_run_while_rank_403_stops_run(self) -> None:
+        self._write_cfg(base_config([{"riot_id": "One#1"}, {"riot_id": "Two#2"}]))
+        api = FakeRiotAPI()
+        api.register_player("One#1", "p-1", make_rank_entry("GOLD", "II", 50, 10, 10))
+        api.register_player("Two#2", "p-2", make_rank_entry("SILVER", "I", 30, 5, 5))
+        api.fail_spectator_status["*"] = 403
+
+        now_dt = tracker.datetime(2026, 12, 21, 14, 0, tzinfo=self.tz)
+        factory = self._make_client_factory(api)
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            payload = tracker.run_tracker(
+                self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid",
+                factory, lambda _: now_dt,
+            )
+
+        self.assertEqual(len(api.spectator_calls), 1)
+        self.assertIn("skipping live lookups", buf.getvalue().lower())
+        for p in payload["players"]:
+            self.assertIsNone(p["update_error"])
+            self.assertIsNone(p["in_game"])
+            self.assertIsNotNone(p["current_rank"])
+
+        # 403 on rank endpoint still stops the whole run
+        api_bad = FakeRiotAPI(auth_fail_status=403)
+        api_bad.register_player("One#1", "p-1", make_rank_entry("GOLD", "II", 50, 10, 10))
+        with self.assertRaises(tracker.RiotAuthError):
+            tracker.run_tracker(
+                self.cfg_path,
+                os.path.join(self.tmpdir.name, "s403.json"),
+                os.path.join(self.tmpdir.name, "o403.json"),
+                "BAD-KEY",
+                self._make_client_factory(api_bad),
+                lambda _: now_dt,
+            )
+
+    def test_live_game_500_and_timeout_single_try_no_error(self) -> None:
+        self._write_cfg(base_config([{"riot_id": "Err500#1"}, {"riot_id": "ErrTimeout#2"}]))
+        api = FakeRiotAPI()
+        api.register_player("Err500#1", "p-500", make_rank_entry("GOLD", "II", 50, 10, 10))
+        api.register_player("ErrTimeout#2", "p-to", make_rank_entry("GOLD", "II", 50, 10, 10))
+        api.fail_spectator_status["p-500"] = 500
+        api.url_exceptions.append(("/lol/spectator/v5/active-games/by-summoner/p-to", TimeoutError("timed out")))
+
+        now_dt = tracker.datetime(2026, 12, 21, 14, 0, tzinfo=self.tz)
+        payload = tracker.run_tracker(
+            self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid",
+            self._make_client_factory(api), lambda _: now_dt,
+        )
+        # Strictly 1 try per player (no retries)
+        spec_urls = [u for u in api.calls if "/lol/spectator/v5/active-games/by-summoner/" in u]
+        self.assertEqual(len(spec_urls), 2)
+        self.assertEqual(api.spectator_calls, ["p-500"])
+        for p in payload["players"]:
+            self.assertIsNone(p["update_error"])
+            self.assertIsNone(p["in_game"])
+
+    def test_live_game_finished_match_clears_badge_and_champ_map_fail(self) -> None:
+        self._write_cfg(base_config([{"riot_id": "PlayerA#1"}]))
+        api = FakeRiotAPI()
+        puuid = "p-a"
+        api.register_player("PlayerA#1", puuid, make_rank_entry("GOLD", "II", 50, 10, 10))
+
+        now_dt = tracker.datetime(2026, 12, 21, 14, 0, tzinfo=self.tz)
+        now_ms = int(now_dt.timestamp() * 1000)
+        api.active_games[puuid] = {
+            "gameId": 777,
+            "gameQueueConfigId": 420,
+            "gameStartTime": now_ms - 600_000,
+            "participants": [{"puuid": puuid, "championId": 103}],
+        }
+        factory = self._make_client_factory(api)
+
+        # champion.json fails -> badge still saved with null names
+        p1 = tracker.run_tracker(
+            self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid",
+            factory, lambda _: now_dt, champion_map_fetcher=lambda: None,
+        )
+        ig = p1["players"][0]["in_game"]
+        self.assertIsNotNone(ig)
+        self.assertEqual(ig["champion_id"], 103)
+        self.assertIsNone(ig["champion"])
+        self.assertIsNone(ig["ddragon_champion"])
+        self.assertEqual(ig["match_id"], "NA1_777")
+
+        # Once NA1_777 finishes and appears in known_games, badge clears even if spectator still returns it
+        parts = [make_participant(puuid, 100, True, 8, 2, 6, position="MIDDLE")]
+        for i in range(9):
+            pid = f"x-{i}"
+            api.set_rank(pid, make_rank_entry("GOLD", "II", 50, 10, 10))
+            parts.append(make_participant(pid, 100 if i < 4 else 200, i < 4, 4, 4, 4, position="TOP"))
+        api.add_match("NA1_777", make_match("NA1_777", now_ms - 600_000, 1800, parts), puuid)
+
+        p2 = tracker.run_tracker(
+            self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid",
+            factory, lambda _: now_dt + tracker.timedelta(minutes=30),
+            champion_map_fetcher=lambda: {103: ("Ahri", "Ahri")},
+        )
+        self.assertIsNone(p2["players"][0]["in_game"])
+
+    def test_live_game_does_not_alter_lp_carry_or_leaderboards(self) -> None:
+        self._write_cfg(base_config([{"riot_id": "A#1"}, {"riot_id": "B#2"}]))
+        now_dt = tracker.datetime(2026, 12, 21, 14, 0, tzinfo=self.tz)
+        ms = int(tracker.datetime(2026, 12, 21, 12, 0, tzinfo=self.tz).timestamp() * 1000)
+
+        def setup_api(with_live: bool) -> FakeRiotAPI:
+            api = FakeRiotAPI()
+            api.register_player("A#1", "p-a", make_rank_entry("GOLD", "II", 50, 10, 10))
+            api.register_player("B#2", "p-b", make_rank_entry("GOLD", "II", 20, 10, 10))
+            parts = [make_participant("p-a", 100, True, 9, 1, 7, position="MIDDLE")]
+            for i in range(9):
+                pid = f"o-{i}"
+                api.set_rank(pid, make_rank_entry("GOLD", "II", 40, 10, 10))
+                parts.append(make_participant(pid, 100 if i < 4 else 200, i < 4, 4, 5, 4, position="TOP"))
+            api.add_match("NA1_G1", make_match("NA1_G1", ms, 1800, parts), "p-a")
+            if with_live:
+                api.active_games["p-a"] = {
+                    "gameId": 888,
+                    "gameQueueConfigId": 420,
+                    "gameStartTime": int(now_dt.timestamp() * 1000) - 300_000,
+                    "participants": [{"puuid": "p-a", "championId": 103}],
+                }
+            return api
+
+        api_no = setup_api(False)
+        p_no = tracker.run_tracker(
+            self.cfg_path, os.path.join(self.tmpdir.name, "s_no.json"), os.path.join(self.tmpdir.name, "o_no.json"),
+            "RGAPI-test-valid", self._make_client_factory(api_no), lambda _: now_dt,
+        )
+        api_yes = setup_api(True)
+        p_yes = tracker.run_tracker(
+            self.cfg_path, os.path.join(self.tmpdir.name, "s_yes.json"), os.path.join(self.tmpdir.name, "o_yes.json"),
+            "RGAPI-test-valid", self._make_client_factory(api_yes), lambda _: now_dt,
+            champion_map_fetcher=lambda: {103: ("Ahri", "Ahri")},
+        )
+
+        self.assertEqual(p_no["leaderboards"], p_yes["leaderboards"])
+        self.assertEqual(p_no["awards"], p_yes["awards"])
+        for a, b in zip(p_no["players"], p_yes["players"]):
+            a_copy = {k: v for k, v in a.items() if k != "in_game"}
+            b_copy = {k: v for k, v in b.items() if k != "in_game"}
+            self.assertEqual(a_copy, b_copy)
 
 
 if __name__ == "__main__":

@@ -80,6 +80,14 @@
     activePayload: null,
     countdownTimer: null,
     chartRenderFn: null,
+    isSampleMode: false,
+    refreshTimer: null,
+    refreshInFlight: false,
+    lastCheckAt: 0,
+    lastManualClickAt: 0,
+    refreshStatusText: "",
+    refreshStatusTimer: null,
+    pendingRefreshPayload: null,
   };
 
   function prefersReducedMotion() {
@@ -90,6 +98,13 @@
     const node = document.createElement(tag);
     if (className) node.className = className;
     if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  function svgEl(tag, attrs) {
+    const node = document.createElementNS(SVG_NS, tag);
+    Object.entries(attrs || {}).forEach(([k, v]) => node.setAttribute(k, String(v)));
     return node;
   }
 
@@ -356,10 +371,140 @@
       a.setAttribute("aria-label", `${player.riot_id} on ${labels[platform] || platform}`);
       a.title = labels[platform] || platform;
       a.addEventListener("click", (ev) => ev.stopPropagation());
+      a.addEventListener("keydown", (ev) => ev.stopPropagation());
       a.appendChild(createSocialIconSvg(platform));
       wrap.appendChild(a);
     });
     return wrap;
+  }
+
+  function buildOpggLinkNode(player) {
+    const [gameName, tagWithHash] = splitRiotId(player && player.riot_id);
+    const tag = tagWithHash.startsWith("#") ? tagWithHash.slice(1) : tagWithHash;
+    if (!gameName || !tag) return null;
+    const a = document.createElement("a");
+    a.href = `https://op.gg/lol/summoners/na/${encodeURIComponent(gameName)}-${encodeURIComponent(tag)}`;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.className = "opgg-link";
+    a.textContent = "op.gg";
+    a.setAttribute("aria-label", `${gameName} on op.gg`);
+    a.addEventListener("click", (ev) => ev.stopPropagation());
+    a.addEventListener("keydown", (ev) => ev.stopPropagation());
+    return a;
+  }
+
+  const LIVE_CHECK_MAX_AGE_MS = 20 * 60 * 1000;
+  const LIVE_GAME_MAX_AGE_MS = 75 * 60 * 1000;
+
+  function getLiveInGame(player, payload, nowMs) {
+    if (!player || !player.in_game || typeof player.in_game !== "object") return null;
+    if (payload && (payload.phase !== "active" || payload.frozen)) return null;
+    const ig = player.in_game;
+    const checkedMs = Number(ig.checked_ms || 0);
+    const startedMs = Number(ig.started_ms || 0);
+    if (!checkedMs || !startedMs) return null;
+    if (nowMs - checkedMs > LIVE_CHECK_MAX_AGE_MS) return null;
+    if (nowMs - startedMs > LIVE_GAME_MAX_AGE_MS) return null;
+    if (ig.match_id && Array.isArray(player.recent_games)) {
+      if (player.recent_games.some((g) => g && g.match_id === ig.match_id)) return null;
+    }
+    const mins = Math.max(0, Math.floor((nowMs - startedMs) / 60000));
+    const champName = ig.champion || ig.ddragon_champion || null;
+    const tooltip = champName ? `Playing ${champName}, started ${mins} min ago` : `In game, started ${mins} min ago`;
+    return {
+      champion_id: ig.champion_id,
+      champion: ig.champion || null,
+      ddragon_champion: ig.ddragon_champion || null,
+      started_ms: startedMs,
+      checked_ms: checkedMs,
+      match_id: ig.match_id || null,
+      mins,
+      champName,
+      tooltip,
+    };
+  }
+
+  function updateLiveBadges(payload) {
+    if (!payload) return;
+    const nowMs = getReferenceNowMs(payload);
+    const playersByKey = new Map((payload.players || []).map((p) => [p.key, p]));
+
+    state.rowMap.forEach((tr, key) => {
+      const player = playersByKey.get(key);
+      if (!player) return;
+      const live = getLiveInGame(player, payload, nowMs);
+
+      const avatarWrap = tr.querySelector(".avatar-wrap");
+      if (avatarWrap) {
+        const dot = avatarWrap.querySelector(".avatar-live-dot");
+        if (live && !dot) {
+          avatarWrap.appendChild(el("span", "avatar-live-dot"));
+        } else if (!live && dot) {
+          dot.remove();
+        }
+      }
+
+      const metaLine = tr.querySelector(".player-meta-line");
+      if (metaLine) {
+        const liveEl = metaLine.querySelector(".player-live-text");
+        const subEl = metaLine.querySelector(".player-subnote-text");
+        if (live) {
+          if (liveEl) {
+            if (liveEl.title !== live.tooltip) liveEl.title = live.tooltip;
+          } else {
+            const node = el("span", "player-live-text", "In game");
+            node.title = live.tooltip;
+            if (subEl) metaLine.insertBefore(node, subEl);
+            else metaLine.appendChild(node);
+          }
+          const notes = [];
+          if (player.late_start) notes.push("Late start");
+          if (player.update_error) notes.push("Couldn't update");
+          if (notes.length > 0) {
+            if (subEl) subEl.textContent = notes.join(", ");
+            else metaLine.appendChild(el("span", "player-subnote-text", notes.join(", ")));
+          } else if (subEl) {
+            subEl.remove();
+          }
+        } else {
+          if (liveEl) liveEl.remove();
+          const notes = [];
+          if (!player.eligible && player.eligibility_progress) notes.push(player.eligibility_progress);
+          if (player.late_start) notes.push("Late start");
+          if (player.update_error) notes.push("Couldn't update");
+          if (notes.length > 0) {
+            if (subEl) subEl.textContent = notes.join(", ");
+            else metaLine.appendChild(el("span", "player-subnote-text", notes.join(", ")));
+          } else if (subEl) {
+            subEl.remove();
+          }
+        }
+      }
+
+      const railBtn = state.railBtnMap.get(key);
+      if (railBtn) {
+        const railWrap = railBtn.querySelector(".rail-avatar-wrap");
+        if (railWrap) {
+          const rDot = railWrap.querySelector(".rail-live-dot");
+          if (live && !rDot) railWrap.appendChild(el("span", "rail-live-dot"));
+          else if (!live && rDot) rDot.remove();
+        }
+      }
+
+      if (state.expandedKey === key) {
+        const entry = state.expandedCache.get(key);
+        const stripLive = entry && entry.body ? entry.body.querySelector(".strip-live-item") : null;
+        if (stripLive) {
+          if (live) {
+            const minsEl = stripLive.querySelector(".strip-live-mins");
+            if (minsEl) minsEl.textContent = `${live.mins} min`;
+          } else {
+            stripLive.remove();
+          }
+        }
+      }
+    });
   }
 
   function appendSignedLpParts(container, val, numClass) {
@@ -476,10 +621,11 @@
     const updatedText = !Number.isNaN(updatedMs)
       ? `Updated ${formatTimeAgo(updatedMs, nowMs)}`
       : "Waiting for first update";
-    if (updatedText !== state.lastUpdatedText) {
-      state.lastUpdatedText = updatedText;
+    state.lastUpdatedText = updatedText;
+    if (!state.refreshStatusText && updatedEl.textContent !== updatedText) {
       updatedEl.textContent = updatedText;
     }
+    updateLiveBadges(payload);
   }
 
   function startCountdownTimer() {
@@ -1102,6 +1248,25 @@
       vWrap.appendChild(el("span", "", `x${player.stats.valor_count}`));
       addStripItem("Valor wins", vWrap);
     }
+    const live = getLiveInGame(player, payload, nowMs);
+    if (live) {
+      const lWrap = el("span", "strip-live-val");
+      const ddChamp = live.ddragon_champion || live.champion;
+      if (ddChamp) {
+        lWrap.appendChild(
+          createAvatarImg(
+            championIconUrl(ddChamp),
+            live.champName || ddChamp,
+            String(live.champName || ddChamp).slice(0, 1).toUpperCase(),
+            "strip-live-icon",
+            18,
+            { type: "champion", id: ddChamp }
+          )
+        );
+      }
+      lWrap.appendChild(el("span", "strip-live-mins", `${live.mins} min`));
+      addStripItem("In game", lWrap, "strip-live-item");
+    }
     body.appendChild(strip);
 
     // 2. Scrollable match list
@@ -1469,6 +1634,7 @@
             state.closingRows.delete(prevKey);
           }
           pruneOrphanExpandedRows(tbody);
+          flushPendingRefresh();
         };
         const onCloseEnd = (ev) => {
           if (ev.target === prevCollapse && ev.propertyName === "height") {
@@ -1575,6 +1741,7 @@
           }
         }
         if (state.openingJob === openJob) state.openingJob = null;
+        flushPendingRefresh();
       };
       const onOpenEnd = (ev) => {
         if (ev.target === collapse && ev.propertyName === "height") {
@@ -1632,6 +1799,7 @@
     const minGames = Number((payload.tournament && payload.tournament.min_games) || 3);
     const colCount = visibleColumnCount();
     state.visibleCols = colCount;
+    const nowMs = getReferenceNowMs(payload);
     const frag = document.createDocumentFragment();
 
     sortedPlayers.forEach((p, idx) => {
@@ -1647,6 +1815,7 @@
       };
       tr.addEventListener("click", toggleExpand);
       tr.addEventListener("keydown", (ev) => {
+        if (ev.target && ev.target.closest && ev.target.closest("a, button")) return;
         if (ev.key === "Enter" || ev.key === " ") {
           ev.preventDefault();
           toggleExpand();
@@ -1689,6 +1858,10 @@
       );
       const avatarWrap = el("span", "avatar-wrap");
       avatarWrap.appendChild(avatar);
+      const live = getLiveInGame(p, payload, nowMs);
+      if (live) {
+        avatarWrap.appendChild(el("span", "avatar-live-dot"));
+      }
       const mainRoleBadgeIcon = createRoleIcon(p.stats && p.stats.main_role, "avatar-role-icon", 12);
       if (mainRoleBadgeIcon) {
         const avatarBadge = el("span", "avatar-role-badge");
@@ -1704,11 +1877,20 @@
       if (linksNode) nameLine.appendChild(linksNode);
       pText.appendChild(nameLine);
 
+      const metaLine = el("div", "player-meta-line");
+      const opggNode = buildOpggLinkNode(p);
+      if (opggNode) metaLine.appendChild(opggNode);
+      if (live) {
+        const liveSpan = el("span", "player-live-text", "In game");
+        liveSpan.title = live.tooltip;
+        metaLine.appendChild(liveSpan);
+      }
       const notes = [];
-      if (!p.eligible) notes.push(p.eligibility_progress);
+      if (!live && !p.eligible) notes.push(p.eligibility_progress);
       if (p.late_start) notes.push("Late start");
       if (p.update_error) notes.push("Couldn't update");
-      if (notes.length > 0) pText.appendChild(el("div", "player-subnote", notes.join(", ")));
+      if (notes.length > 0) metaLine.appendChild(el("span", "player-subnote-text", notes.join(", ")));
+      if (metaLine.childNodes.length > 0) pText.appendChild(metaLine);
 
       const pWrap = el("div", "player-wrap");
       pWrap.appendChild(avatarWrap);
@@ -1986,13 +2168,6 @@
 
     const xOf = (ep) => pad.left + ((ep - minX) / (maxX - minX)) * plotW;
     const yOf = (val) => pad.top + plotH - ((val - minY) / (maxY - minY)) * plotH;
-
-    const svgNS = "http://www.w3.org/2000/svg";
-    function svgEl(tag, attrs) {
-      const node = document.createElementNS(svgNS, tag);
-      Object.entries(attrs || {}).forEach(([k, v]) => node.setAttribute(k, String(v)));
-      return node;
-    }
 
     const defs = svgEl("defs");
     svg.appendChild(defs);
@@ -2374,6 +2549,7 @@
     tabs.forEach((t, idx) => {
       const btn = el("button", `seg-btn${state.awardTab === t.id ? " active" : ""}`, t.label);
       btn.type = "button";
+      btn.dataset.awardTabId = t.id;
       btn.setAttribute("role", "tab");
       btn.setAttribute("aria-selected", String(state.awardTab === t.id));
       btn.addEventListener("click", () => {
@@ -2498,7 +2674,7 @@
     return { rail: "right", yNorm: clampNum((score - 2000) / 2000, 0, 0.40) };
   }
 
-  function buildUnrankedBlock(unrankedPlayers, isSpacer) {
+  function buildUnrankedBlock(unrankedPlayers, isSpacer, payload, nowMs) {
     const box = el("div", `rail-unranked${isSpacer ? " rail-unranked-spacer" : ""}`);
     if (isSpacer) box.setAttribute("aria-hidden", "true");
     box.appendChild(el("div", "rail-unranked-label", "Unranked"));
@@ -2516,7 +2692,8 @@
       btn.dataset.playerKey = p.key;
       btn.setAttribute("aria-label", `${gName}, Unranked`);
       btn.title = `${gName}, Unranked`;
-      btn.appendChild(
+      const avatarWrap = el("span", "rail-avatar-wrap");
+      avatarWrap.appendChild(
         createAvatarImg(
           profileIconUrl(p.profile_icon_id),
           `${gName} avatar`,
@@ -2526,6 +2703,10 @@
           { type: "profile", id: p.profile_icon_id }
         )
       );
+      if (getLiveInGame(p, payload, nowMs)) {
+        avatarWrap.appendChild(el("span", "rail-live-dot"));
+      }
+      btn.appendChild(avatarWrap);
       state.railBtnMap.set(p.key, btn);
       btn.addEventListener("click", () => setExpanded(p.key, { scrollAfterOpen: true }));
       btn.addEventListener("mouseenter", () => setHoveredPlayer(p.key));
@@ -2574,9 +2755,10 @@
     rightArea.appendChild(rightTrack);
     rightRail.appendChild(rightArea);
 
+    const nowMs = getReferenceNowMs(payload);
     if (unrankedPlayers.length > 0) {
-      leftRail.appendChild(buildUnrankedBlock(unrankedPlayers, false));
-      rightRail.appendChild(buildUnrankedBlock(unrankedPlayers, true));
+      leftRail.appendChild(buildUnrankedBlock(unrankedPlayers, false, payload, nowMs));
+      rightRail.appendChild(buildUnrankedBlock(unrankedPlayers, true, payload, nowMs));
     }
 
     const trackH = Math.max(200, leftTrack.clientHeight || rightTrack.clientHeight || 680);
@@ -2724,6 +2906,7 @@
         btn.setAttribute("aria-label", labelText);
         btn.title = labelText;
 
+        const avatarWrap = el("span", "rail-avatar-wrap");
         const avatar = createAvatarImg(
           profileIconUrl(p.profile_icon_id),
           `${gName} avatar`,
@@ -2733,7 +2916,11 @@
           { type: "profile", id: p.profile_icon_id }
         );
         avatar.style.setProperty("--tier-ring", tierColorHex(p.current_rank.tier));
-        btn.appendChild(avatar);
+        avatarWrap.appendChild(avatar);
+        if (getLiveInGame(p, payload, nowMs)) {
+          avatarWrap.appendChild(el("span", "rail-live-dot"));
+        }
+        btn.appendChild(avatarWrap);
         btn.appendChild(el("span", "rail-player-name", gName));
 
         btn.addEventListener("click", () => setExpanded(p.key, { scrollAfterOpen: true }));
@@ -2788,6 +2975,9 @@
       btn.classList.toggle("active", btn.dataset.phase === state.samplePhase);
     });
 
+    const refreshBtn = document.getElementById("refresh-btn");
+    if (refreshBtn) refreshBtn.classList.toggle("hidden", Boolean(payload.is_sample));
+
     renderHeader(payload);
     renderLeaderboard(payload);
     state.chartRenderFn = () => renderClimbChart(state.payload);
@@ -2795,6 +2985,181 @@
     renderAwards(payload);
     renderRankLadders(payload);
     scheduleDetailsPrebuild(payload);
+  }
+
+  function flushPendingRefresh() {
+    if (state.openingJob !== null || state.closingRows.size > 0 || !state.pendingRefreshPayload) return;
+    const next = state.pendingRefreshPayload;
+    state.pendingRefreshPayload = null;
+    applyRefresh(next);
+  }
+
+  function captureFocusDescriptor() {
+    const active = document.activeElement;
+    if (!active || active === document.body) return null;
+    if (active.id === "refresh-btn") return { type: "refresh" };
+    const lbRow = active.closest && active.closest(".lb-row");
+    if (lbRow && lbRow.dataset.playerKey) return { type: "row", key: lbRow.dataset.playerKey };
+    if (active.closest && active.closest("#awards-tabs") && active.dataset.awardTabId) {
+      return { type: "award-tab", id: active.dataset.awardTabId };
+    }
+    return null;
+  }
+
+  function restoreFocusDescriptor(desc) {
+    if (!desc) return;
+    let target = null;
+    if (desc.type === "refresh") {
+      target = document.getElementById("refresh-btn");
+    } else if (desc.type === "row") {
+      target = state.rowMap.get(desc.key) || null;
+    } else if (desc.type === "award-tab") {
+      target = document.querySelector(`#awards-tabs button[data-award-tab-id="${CSS.escape(desc.id)}"]`);
+    }
+    if (target && typeof target.focus === "function") {
+      target.focus({ preventScroll: true });
+    }
+  }
+
+  function applyRefresh(nextPayload) {
+    if (!nextPayload || !Array.isArray(nextPayload.players)) return;
+    if (state.openingJob !== null || state.closingRows.size > 0) {
+      state.pendingRefreshPayload = nextPayload;
+      return;
+    }
+
+    const scrollX = window.scrollX;
+    const scrollY = window.scrollY;
+    let matchScrollTop = 0;
+    if (state.expandedKey) {
+      const openEntry = state.expandedCache.get(state.expandedKey);
+      const scrollEl = openEntry && openEntry.body ? openEntry.body.querySelector(".match-scroll") : null;
+      if (scrollEl) matchScrollTop = scrollEl.scrollTop;
+    }
+    const focusDesc = captureFocusDescriptor();
+    const prevHovered = state.hoveredKey;
+
+    clearExpandedCache();
+    state.payload = nextPayload;
+    if (state.expandedKey && !(nextPayload.players || []).some((p) => p.key === state.expandedKey)) {
+      state.expandedKey = null;
+    }
+
+    renderHeader(nextPayload);
+    renderLeaderboard(nextPayload);
+    state.chartRenderFn = () => renderClimbChart(state.payload);
+    renderClimbChart(nextPayload);
+    renderAwards(nextPayload);
+    renderRankLadders(nextPayload);
+
+    if (prevHovered && (nextPayload.players || []).some((p) => p.key === prevHovered)) {
+      state.hoveredKey = null;
+      setHoveredPlayer(prevHovered);
+    }
+    if (state.expandedKey && matchScrollTop > 0) {
+      const newEntry = state.expandedCache.get(state.expandedKey);
+      const newScrollEl = newEntry && newEntry.body ? newEntry.body.querySelector(".match-scroll") : null;
+      if (newScrollEl) newScrollEl.scrollTop = matchScrollTop;
+    }
+
+    restoreFocusDescriptor(focusDesc);
+    window.scrollTo(scrollX, scrollY);
+    scheduleDetailsPrebuild(nextPayload);
+  }
+
+  function setRefreshStatus(msg) {
+    const updatedEl = document.getElementById("last-updated");
+    clearTimeout(state.refreshStatusTimer);
+    state.refreshStatusText = msg;
+    if (updatedEl) {
+      updatedEl.setAttribute("aria-live", "polite");
+      updatedEl.textContent = msg;
+    }
+    state.refreshStatusTimer = setTimeout(() => {
+      if (updatedEl) updatedEl.removeAttribute("aria-live");
+      state.refreshStatusText = "";
+      if (updatedEl && state.lastUpdatedText) {
+        updatedEl.textContent = state.lastUpdatedText;
+      }
+    }, 2000);
+  }
+
+  function triggerRefreshSpin() {
+    const btn = document.getElementById("refresh-btn");
+    if (!btn || prefersReducedMotion()) return;
+    btn.classList.remove("is-spinning");
+    void btn.offsetWidth;
+    btn.classList.add("is-spinning");
+    setTimeout(() => btn.classList.remove("is-spinning"), 700);
+  }
+
+  async function checkForNewScores(options) {
+    const manual = Boolean(options && options.manual);
+    if (state.isSampleMode || state.refreshInFlight) return;
+    const now = Date.now();
+    if (manual && now - state.lastManualClickAt < 5000) return;
+    if (manual) {
+      state.lastManualClickAt = now;
+      triggerRefreshSpin();
+    }
+
+    state.refreshInFlight = true;
+    state.lastCheckAt = now;
+    try {
+      const res = await fetch("./data.json", { cache: "no-cache" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const nextData = await res.json();
+      if (!nextData || !Array.isArray(nextData.players)) {
+        throw new Error("Invalid data");
+      }
+      // Only move forward: a GitHub server can briefly hand out an older copy
+      const prevMs = Date.parse((state.payload && state.payload.last_updated) || "") || 0;
+      const nextMs = Date.parse(nextData.last_updated || "") || 0;
+      if (nextMs > prevMs) {
+        applyRefresh(nextData);
+        if (manual) setRefreshStatus("Scores updated");
+      } else if (manual) {
+        setRefreshStatus("Already up to date");
+      }
+    } catch (_) {
+      if (manual) setRefreshStatus("Couldn't check, try again");
+    } finally {
+      state.refreshInFlight = false;
+    }
+  }
+
+  function startAutoRefreshTimer() {
+    if (state.refreshTimer) {
+      clearInterval(state.refreshTimer);
+      state.refreshTimer = null;
+    }
+    if (state.isSampleMode || document.hidden) return;
+    state.refreshTimer = setInterval(() => {
+      if (!document.hidden && !state.isSampleMode) {
+        checkForNewScores({ manual: false });
+      }
+    }, 60000);
+  }
+
+  function setupRefreshButton() {
+    const btn = document.getElementById("refresh-btn");
+    if (!btn) return;
+    clearNode(btn);
+    const svg = svgEl("svg", {
+      viewBox: "0 0 16 16",
+      width: 14,
+      height: 14,
+      "aria-hidden": "true",
+      fill: "none",
+      stroke: "currentColor",
+      "stroke-width": 1.6,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
+    });
+    svg.appendChild(svgEl("path", { d: "M13.5 8a5.5 5.5 0 1 1-1.35-3.6" }));
+    svg.appendChild(svgEl("path", { d: "M13.5 2.5v2.75h-2.75" }));
+    btn.appendChild(svg);
+    btn.addEventListener("click", () => checkForNewScores({ manual: true }));
   }
 
   function showLoadError(message, onRetry) {
@@ -3024,10 +3389,12 @@
   async function init() {
     const params = new URLSearchParams(window.location.search);
     const useSample = params.has("sample");
+    state.isSampleMode = useSample;
     const forcedSample = params.get("sample");
     if (forcedSample && ["warmup", "active", "finished"].includes(forcedSample)) {
       state.samplePhase = forcedSample;
     }
+    setupRefreshButton();
 
     document.querySelectorAll("[data-sort-mode]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -3086,9 +3453,21 @@
           clearInterval(state.countdownTimer);
           state.countdownTimer = null;
         }
-      } else if (state.activePayload) {
-        updateHeaderTimes(state.activePayload);
-        startCountdownTimer();
+        if (state.refreshTimer) {
+          clearInterval(state.refreshTimer);
+          state.refreshTimer = null;
+        }
+      } else {
+        if (state.activePayload) {
+          updateHeaderTimes(state.activePayload);
+          startCountdownTimer();
+        }
+        if (!state.isSampleMode) {
+          startAutoRefreshTimer();
+          if (Date.now() - state.lastCheckAt >= 60000) {
+            checkForNewScores({ manual: false });
+          }
+        }
       }
     });
 
@@ -3150,6 +3529,10 @@
       try {
         const dataResult = await dataPromise;
         applyLoadedRaceData(dataResult);
+        if (!useSample) {
+          state.lastCheckAt = Date.now();
+          startAutoRefreshTimer();
+        }
       } catch (err) {
         showDataLoadError(err, useSample);
       }
@@ -3164,6 +3547,10 @@
           Promise.race([ddPromise, budget]),
         ]);
         applyLoadedRaceData(dataResult);
+        if (!useSample) {
+          state.lastCheckAt = Date.now();
+          startAutoRefreshTimer();
+        }
       } catch (err) {
         showDataLoadError(err, useSample);
       }

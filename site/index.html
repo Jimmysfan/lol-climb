@@ -25,8 +25,8 @@
       window.raceDataRequest.catch(() => {});
     }
   </script>
-  <link rel="stylesheet" href="./styles.css?v=17">
-  <script src="./app.js?v=20" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=18">
+  <script src="./app.js?v=21" defer></script>
 </head>
 <body>
   <div id="sample-bar" class="sample-bar hidden" role="region" aria-label="Sample data preview">
@@ -55,7 +55,10 @@
       <div class="header-right">
         <div id="time-left" class="time-left tabular">--</div>
         <div id="header-dates" class="header-dates tabular">--</div>
-        <div id="last-updated" class="last-updated tabular">--</div>
+        <div class="updated-row">
+          <span id="last-updated" class="last-updated tabular">--</span>
+          <button type="button" id="refresh-btn" class="refresh-btn hidden" aria-label="Check for new scores" title="Check for new scores"></button>
+        </div>
         <div id="leader-caption" class="leader-caption hidden"></div>
       </div>
     </div>

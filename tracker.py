@@ -368,15 +368,15 @@ class RiotAPIClient:
         self._rate_limiter = rate_limiter or RateLimiter(sleep_fn=sleep_fn)
         self._sleep = sleep_fn
 
-    def _get_json(self, url: str) -> Any:
+    def _get_json(self, url: str, allow_retries: bool = True) -> Any:
         headers = {
             "X-Riot-Token": self._api_key,
             "User-Agent": DEFAULT_USER_AGENT,
             "Accept": "application/json",
         }
-        max_429_retries = 5
-        max_5xx_retries = 2
-        max_network_retries = 2
+        max_429_retries = 5 if allow_retries else 0
+        max_5xx_retries = 2 if allow_retries else 0
+        max_network_retries = 2 if allow_retries else 0
         retries_429 = 0
         retries_5xx = 0
         retries_network = 0
@@ -498,6 +498,142 @@ class RiotAPIClient:
             f"/lol/match/v5/matches/{encoded_match}"
         )
         return self._get_json(url)
+
+    def get_active_game_by_puuid(self, puuid: str) -> dict[str, Any] | None:
+        encoded_puuid = urllib.parse.quote(puuid, safe="")
+        url = (
+            f"https://{self.platform}.api.riotgames.com"
+            f"/lol/spectator/v5/active-games/by-summoner/{encoded_puuid}"
+        )
+        try:
+            data = self._get_json(url, allow_retries=False)
+        except RiotAPIError as exc:
+            if exc.status_code == 404:
+                return None
+            raise
+        return data if isinstance(data, dict) else None
+
+
+def fetch_ddragon_champion_map(timeout: int = 5) -> dict[int, tuple[str, str]] | None:
+    """Fetch Data Dragon champion ID -> (display_name, ddragon_id) mapping once per run."""
+    headers = {"User-Agent": DEFAULT_USER_AGENT, "Accept": "application/json"}
+    try:
+        ver_req = urllib.request.Request(
+            "https://ddragon.leagueoflegends.com/api/versions.json",
+            headers=headers,
+        )
+        with urllib.request.urlopen(ver_req, timeout=timeout) as resp:
+            versions = json.loads(resp.read().decode("utf-8"))
+        if not isinstance(versions, list) or not versions or not isinstance(versions[0], str):
+            return None
+        version = versions[0].strip()
+        if not version:
+            return None
+
+        champ_req = urllib.request.Request(
+            f"https://ddragon.leagueoflegends.com/cdn/{urllib.parse.quote(version, safe='')}/data/en_US/champion.json",
+            headers=headers,
+        )
+        with urllib.request.urlopen(champ_req, timeout=timeout) as resp:
+            champ_json = json.loads(resp.read().decode("utf-8"))
+        data = champ_json.get("data") if isinstance(champ_json, dict) else None
+        if not isinstance(data, dict):
+            return None
+
+        out: dict[int, tuple[str, str]] = {}
+        for entry in data.values():
+            if not isinstance(entry, dict):
+                continue
+            raw_key = entry.get("key")
+            raw_name = entry.get("name")
+            raw_id = entry.get("id") or raw_name
+            try:
+                champ_id = int(raw_key)
+            except (TypeError, ValueError):
+                continue
+            if raw_name and raw_id:
+                out[champ_id] = (str(raw_name), normalize_ddragon_champion(str(raw_id)))
+        return out or None
+    except Exception:
+        return None
+
+
+def _extract_in_game(
+    active_game: dict[str, Any] | None,
+    puuid: str,
+    platform: str,
+    queue_id: int,
+    known_games: dict[str, Any],
+    checked_ms: int,
+    resolve_champion: Callable[[int], tuple[str | None, str | None]],
+) -> dict[str, Any] | None:
+    """Extract only this player's live game status; never store other players' data."""
+    if not isinstance(active_game, dict):
+        return None
+    if int(active_game.get("gameQueueConfigId") or 0) != queue_id:
+        return None
+    game_id = active_game.get("gameId")
+    if game_id is None or isinstance(game_id, bool):
+        return None
+    try:
+        game_id_int = int(game_id)
+    except (TypeError, ValueError):
+        return None
+    if game_id_int <= 0:
+        return None
+
+    match_id = f"{platform.upper()}_{game_id_int}"
+    if match_id in known_games:
+        return None
+
+    participants = active_game.get("participants")
+    if not isinstance(participants, list):
+        return None
+    me = next(
+        (p for p in participants if isinstance(p, dict) and p.get("puuid") == puuid),
+        None,
+    )
+    # Riot can hide player IDs in live games (streamer mode). The lookup was made for this
+    # player, so they are still in a game, just without a known champion.
+    champ_id: int | None = None
+    if me is not None:
+        try:
+            champ_id = int(me.get("championId"))
+        except (TypeError, ValueError):
+            champ_id = None
+
+    raw_start = int(active_game.get("gameStartTime") or 0)
+    started_ms = raw_start if raw_start > 0 else checked_ms
+    champ_name, dd_champ = resolve_champion(champ_id) if champ_id is not None else (None, None)
+
+    return {
+        "champion_id": champ_id,
+        "champion": champ_name,
+        "ddragon_champion": dd_champ,
+        "started_ms": started_ms,
+        "checked_ms": checked_ms,
+        "match_id": match_id,
+    }
+
+
+def _normalize_in_game(
+    raw: Any,
+    known_games: dict[str, Any],
+    phase: str,
+) -> dict[str, Any] | None:
+    if phase != "active" or not isinstance(raw, dict):
+        return None
+    match_id = raw.get("match_id")
+    if not isinstance(match_id, str) or not match_id or match_id in known_games:
+        return None
+    return {
+        "champion_id": raw.get("champion_id"),
+        "champion": raw.get("champion"),
+        "ddragon_champion": raw.get("ddragon_champion"),
+        "started_ms": raw.get("started_ms"),
+        "checked_ms": raw.get("checked_ms"),
+        "match_id": match_id,
+    }
 
 
 def load_json_file(path: str, default: Any = None) -> Any:
@@ -1428,12 +1564,15 @@ def _compute_player_summary(
 
     recent_games = list(reversed(enriched_games))[:50]
 
+    in_game = _normalize_in_game(player_state.get("in_game"), games_map, phase)
+
     return {
         "key": player_key,
         "riot_id": player_state.get("riot_id") or player_cfg["riot_id"],
         "profile_icon_id": player_state.get("profile_icon_id"),
         "links": sanitize_player_links(player_cfg),
         "update_error": player_state.get("update_error"),
+        "in_game": in_game,
         "eligible": eligible,
         "eligibility_progress": f"{num_games} of {min_games} games",
         "start_rank": start_rank,
@@ -1906,6 +2045,7 @@ def run_tracker(
     api_key: str | None,
     client_factory: Callable[[str, str, str], RiotAPIClient] | None = None,
     now_fn: Callable[[tzinfo], datetime] | None = None,
+    champion_map_fetcher: Callable[[], dict[int, tuple[str, str]] | None] | None = None,
 ) -> dict[str, Any]:
     """Run one tracker cycle and return the generated site payload."""
     config = load_json_file(config_path)
@@ -1969,6 +2109,23 @@ def run_tracker(
     perf_cfg = config.get("performance") if isinstance(config.get("performance"), dict) else {}
     min_ranked = int(perf_cfg.get("min_ranked_players", DEFAULT_PERFORMANCE_MIN_RANKED))
     configured_keys: list[str] = []
+    checked_ms = int(now_dt.timestamp() * 1000)
+    live_lookups_disabled = False
+    champion_map_fetched = False
+    champion_id_map: dict[int, tuple[str, str]] | None = None
+
+    def resolve_champion(champ_id: int) -> tuple[str | None, str | None]:
+        nonlocal champion_map_fetched, champion_id_map
+        if not champion_map_fetched:
+            champion_map_fetched = True
+            fetcher = champion_map_fetcher or fetch_ddragon_champion_map
+            try:
+                champion_id_map = fetcher()
+            except Exception:
+                champion_id_map = None
+        if champion_id_map and champ_id in champion_id_map:
+            return champion_id_map[champ_id]
+        return (None, None)
 
     for raw_cfg in config["players"]:
         p_cfg = {"riot_id": raw_cfg} if isinstance(raw_cfg, str) else dict(raw_cfg)
@@ -1985,12 +2142,14 @@ def run_tracker(
                 "games": {},
                 "skipped_match_ids": [],
                 "update_error": None,
+                "in_game": None,
                 "finalized": False,
                 "finalized_at": None,
             },
         )
         p_state["riot_id"] = riot_id
         p_state.setdefault("profile_icon_id", None)
+        p_state.setdefault("in_game", None)
         p_state.setdefault("finalized", False)
         p_state.setdefault("finalized_at", None)
 
@@ -2173,6 +2332,30 @@ def run_tracker(
                 if is_final_run:
                     p_state["finalized"] = True
                     p_state["finalized_at"] = now_dt.isoformat()
+
+            if phase == "active":
+                if live_lookups_disabled:
+                    p_state["in_game"] = None
+                else:
+                    try:
+                        active_game = client.get_active_game_by_puuid(puuid)
+                        p_state["in_game"] = _extract_in_game(
+                            active_game=active_game,
+                            puuid=puuid,
+                            platform=t_cfg["platform"],
+                            queue_id=queue_id,
+                            known_games=p_state.get("games", {}),
+                            checked_ms=checked_ms,
+                            resolve_champion=resolve_champion,
+                        )
+                    except RiotAuthError:
+                        live_lookups_disabled = True
+                        p_state["in_game"] = None
+                        print("Live game lookup unauthorized (401/403); skipping live lookups for this run.")
+                    except Exception:
+                        p_state["in_game"] = None
+            else:
+                p_state["in_game"] = None
 
         except RiotAuthError:
             # Stop immediately without modifying saved files on disk
