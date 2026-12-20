@@ -18,7 +18,7 @@
   "phase": "active",
   "frozen": false,
   "frozen_at": null,
-  "last_updated": "2026-12-20T01:10:20.716877-06:00",
+  "last_updated": "2026-12-20T01:20:22.213704-06:00",
   "leaders": {
     "lp_race": null,
     "all_around": null
@@ -144,6 +144,7 @@
       "net_lp": null,
       "lp_per_game": null,
       "carry_score": null,
+      "performance": null,
       "carry_breakdown": [
         {
           "key": "kda",
@@ -257,6 +258,7 @@
       "net_lp": 0,
       "lp_per_game": null,
       "carry_score": null,
+      "performance": null,
       "carry_breakdown": [
         {
           "key": "kda",
@@ -370,6 +372,7 @@
       "net_lp": 0,
       "lp_per_game": null,
       "carry_score": null,
+      "performance": null,
       "carry_breakdown": [
         {
           "key": "kda",
@@ -483,6 +486,7 @@
       "net_lp": 0,
       "lp_per_game": null,
       "carry_score": null,
+      "performance": null,
       "carry_breakdown": [
         {
           "key": "kda",
@@ -578,6 +582,7 @@
       "net_lp": null,
       "lp_per_game": null,
       "carry_score": null,
+      "performance": null,
       "carry_breakdown": [
         {
           "key": "kda",
@@ -691,6 +696,7 @@
       "net_lp": 0,
       "lp_per_game": null,
       "carry_score": null,
+      "performance": null,
       "carry_breakdown": [
         {
           "key": "kda",
@@ -804,6 +810,7 @@
       "net_lp": 0,
       "lp_per_game": null,
       "carry_score": null,
+      "performance": null,
       "carry_breakdown": [
         {
           "key": "kda",
