@@ -1165,6 +1165,14 @@
     return null;
   }
 
+  // Tells the outline how far up it must reach to wrap the player row above the details
+  function syncOutlineHeights() {
+    document.querySelectorAll(".expanded-row").forEach((row) => {
+      const above = row.previousElementSibling;
+      if (above) row.style.setProperty("--row-h", `${above.getBoundingClientRect().height}px`);
+    });
+  }
+
   function pruneOrphanExpandedRows(tbody) {
     Array.from(tbody.querySelectorAll(".expanded-row")).forEach((row) => {
       const k = row.dataset.playerKey;
@@ -1285,6 +1293,7 @@
         if (staleDetails) staleDetails.remove();
         detailsTr = buildExpandedRow(player, visibleColumnCount(), state.payload, reduced);
         nextLbRow.insertAdjacentElement("afterend", detailsTr);
+        syncOutlineHeights();
         collapse = detailsTr.querySelector(".expanded-collapse");
         if (!reduced) {
           void detailsTr.offsetHeight;
@@ -1603,6 +1612,7 @@
         tbody.appendChild(buildExpandedRow(p, colCount, payload, true));
       }
     });
+    syncOutlineHeights();
   }
 
   function renderClimbChart(payload) {
@@ -2664,6 +2674,7 @@
         document.querySelectorAll(".expanded-row > td").forEach((cell) => {
           cell.colSpan = cols;
         });
+        syncOutlineHeights();
         document.querySelectorAll(".lb-row > .cell-no-games").forEach((td) => {
           td.colSpan = Math.max(1, cols - 5);
         });

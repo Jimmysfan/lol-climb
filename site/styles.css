@@ -11,7 +11,7 @@
   --win: #34c77b;
   --loss: #e55353;
   --gold: #d4a84f;
-  --selected-outline: rgba(255, 255, 255, 0.85);
+  --selected-outline: rgba(212, 168, 79, 0.7);
   --aegis: #f4c874;
 
   --tier-iron: #7a7572;
@@ -921,14 +921,31 @@ html, body {
   z-index: -1;
 }
 
-.lb-row > .cell-player::after {
+.lb-row > .cell-player::after { z-index: 3; }
+
+/* One continuous outline around the row and its details. It hangs from the details cell and
+   reaches up over the row (--row-h is set in app.js), so there is no join that can break. */
+.expanded-row > td::after {
+  content: "";
+  position: absolute;
+  top: calc(4px - var(--row-h, 70px));
+  left: 4px;
+  right: 4px;
+  bottom: 4px;
   border: 1px solid var(--selected-outline);
-  border-bottom: 0;
+  border-radius: 12px;
+  pointer-events: none;
   z-index: 3;
+  opacity: 0;
+  transition: opacity 180ms ease-out;
 }
 
-.lb-row.is-expanded > .cell-player::before,
-.lb-row.is-expanded > .cell-player::after {
+.lb-row.is-expanded + .expanded-row > td::after {
+  opacity: 1;
+  transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lb-row.is-expanded > .cell-player::before {
   opacity: 1;
   transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -945,15 +962,8 @@ html, body {
   transition: none;
 }
 
-.lb-row.is-expanded:focus-visible > .cell-player::after {
-  opacity: 1;
+.lb-row.is-expanded:focus-visible + .expanded-row > td::after {
   border: 2px solid var(--text);
-  border-bottom: 0;
-}
-
-.lb-row.is-expanded:focus-visible + .expanded-row .expanded-inner {
-  border-color: var(--text);
-  box-shadow: inset 1px 0 0 var(--text), inset -1px 0 0 var(--text), inset 0 -1px 0 var(--text);
 }
 
 /* Expanded Match History */
@@ -986,16 +996,10 @@ html, body {
 .expanded-inner {
   padding: 0;
   background: var(--surface-expanded);
-  border: 1px solid rgba(255, 255, 255, 0);
+  border: 1px solid transparent;
   border-top: 0;
   border-radius: 0 0 12px 12px;
   overflow: hidden;
-  transition: border-color 180ms ease-out;
-}
-
-.expanded-collapse.is-open .expanded-inner {
-  border-color: var(--selected-outline);
-  transition: border-color 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .expanded-body {
