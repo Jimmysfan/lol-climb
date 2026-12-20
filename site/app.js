@@ -2028,13 +2028,13 @@
 
         // 8. Valor
         const tdValor = el("td", "cell-valor");
-        if (p.stats.valor_count > 0) {
-          const badge = el("span", "valor-badge");
-          badge.title = "Aegis of Valor win, estimated from LP gained";
-          badge.appendChild(createAegisImg(20));
-          badge.appendChild(el("span", "", `x${p.stats.valor_count}`));
-          tdValor.appendChild(badge);
-        }
+        // Only players with a game get here, so 0 means "played, but no Valor wins yet"
+        const valorCount = Number(p.stats.valor_count || 0);
+        const badge = el("span", `valor-badge${valorCount === 0 ? " is-zero" : ""}`);
+        badge.title = valorCount === 0 ? "No Aegis of Valor wins yet" : "Aegis of Valor wins, estimated from LP gained";
+        badge.appendChild(el("span", "", String(valorCount)));
+        badge.appendChild(createAegisImg(20));
+        tdValor.appendChild(badge);
         tr.appendChild(tdValor);
 
         // 9..11. KDA, GPM, CSM

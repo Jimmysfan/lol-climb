@@ -942,6 +942,8 @@ html, body {
   color: var(--text);
 }
 
+.valor-badge.is-zero { color: var(--text-secondary); }
+
 .valor-badge {
   display: inline-flex;
   align-items: center;
