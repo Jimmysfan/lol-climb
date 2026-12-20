@@ -203,7 +203,16 @@ def make_participant(
     champion: str = "Ahri",
     penta_kills: int = 0,
     early_surrender: bool = False,
+    items: list[int] | None = None,
+    spells: tuple[int, int] = (4, 14),
+    keystone: int = 8112,
+    primary_style: int = 8100,
+    secondary_style: int = 8200,
+    champ_level: int = 15,
 ) -> dict:
+    item_list = list(items) if items is not None else [6655, 3020, 4645, 3089, 3157, 0, 3363]
+    while len(item_list) < 7:
+        item_list.append(0)
     return {
         "puuid": puuid,
         "teamId": team_id,
@@ -220,6 +229,22 @@ def make_participant(
         "championName": champion,
         "pentaKills": penta_kills,
         "gameEndedInEarlySurrender": early_surrender,
+        "item0": item_list[0],
+        "item1": item_list[1],
+        "item2": item_list[2],
+        "item3": item_list[3],
+        "item4": item_list[4],
+        "item5": item_list[5],
+        "item6": item_list[6],
+        "summoner1Id": spells[0],
+        "summoner2Id": spells[1],
+        "champLevel": champ_level,
+        "perks": {
+            "styles": [
+                {"style": primary_style, "selections": [{"perk": keystone}]},
+                {"style": secondary_style, "selections": []},
+            ]
+        },
     }
 
 
@@ -975,6 +1000,192 @@ class TrackerTests(unittest.TestCase):
         t3 = tracker.datetime(2026, 12, 21, 15, 0, tzinfo=self.tz)
         p3 = tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: t3)
         self.assertEqual(p3["players"][0]["profile_icon_id"], 5890)
+
+    def test_lp_per_game_single_multi_promotion_master_decay_and_late_match(self) -> None:
+        self._write_cfg(base_config([
+            {"riot_id": "PromoPlayer#1"},
+            {"riot_id": "MasterPlayer#2"},
+        ]))
+        api = FakeRiotAPI()
+        api.register_player("PromoPlayer#1", "p-1", make_rank_entry("GOLD", "I", 85, 10, 10))
+        api.register_player("MasterPlayer#2", "p-2", make_rank_entry("MASTER", "I", 200, 40, 35))
+        factory = self._make_client_factory(api)
+
+        # Warmup snapshot
+        t0 = tracker.datetime(2026, 12, 20, 23, 0, tzinfo=self.tz)
+        tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: t0)
+
+        # 1. Single game + promotion for PromoPlayer (Gold I 85 -> Plat IV 15 = +30 LP)
+        #    MasterPlayer plays 1 win (+28 LP)
+        g1_dt = tracker.datetime(2026, 12, 21, 10, 0, tzinfo=self.tz)
+        api.add_match("NA1_P1", make_match("NA1_P1", int(g1_dt.timestamp() * 1000), 1800, [make_participant("p-1", win=True)]), "p-1")
+        api.add_match("NA1_M1", make_match("NA1_M1", int(g1_dt.timestamp() * 1000), 1800, [make_participant("p-2", win=True)]), "p-2")
+        api.set_rank("p-1", make_rank_entry("PLATINUM", "IV", 15, 11, 10))
+        api.set_rank("p-2", make_rank_entry("MASTER", "I", 228, 41, 35))
+        t1 = tracker.datetime(2026, 12, 21, 10, 40, tzinfo=self.tz)
+        tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: t1)
+
+        # 2. Two games between snapshots for PromoPlayer -> both unmeasured; MasterPlayer decays (-50 LP, 0 games)
+        g2_dt = tracker.datetime(2026, 12, 21, 11, 0, tzinfo=self.tz)
+        g3_dt = tracker.datetime(2026, 12, 21, 11, 40, tzinfo=self.tz)
+        api.add_match("NA1_P2", make_match("NA1_P2", int(g2_dt.timestamp() * 1000), 1800, [make_participant("p-1", win=True)]), "p-1")
+        api.add_match("NA1_P3", make_match("NA1_P3", int(g3_dt.timestamp() * 1000), 1800, [make_participant("p-1", win=False)]), "p-1")
+        api.set_rank("p-1", make_rank_entry("PLATINUM", "IV", 20, 12, 11))
+        api.set_rank("p-2", make_rank_entry("MASTER", "I", 178, 41, 35))  # Decay: wins+losses unchanged!
+        t2 = tracker.datetime(2026, 12, 21, 12, 20, tzinfo=self.tz)
+        tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: t2)
+
+        # 3. Late match: MasterPlayer plays a loss (-23 LP), snapshot updates first, match ID arrives next run
+        api.set_rank("p-2", make_rank_entry("MASTER", "I", 155, 41, 36))
+        t3 = tracker.datetime(2026, 12, 21, 13, 20, tzinfo=self.tz)
+        tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: t3)
+
+        g_late_dt = tracker.datetime(2026, 12, 21, 12, 40, tzinfo=self.tz)
+        api.add_match("NA1_M_LATE", make_match("NA1_M_LATE", int(g_late_dt.timestamp() * 1000), 1800, [make_participant("p-2", win=False)]), "p-2")
+        t4 = tracker.datetime(2026, 12, 21, 13, 30, tzinfo=self.tz)
+        payload = tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: t4)
+
+        by_key = {p["key"]: p for p in payload["players"]}
+        promo_games = {g["match_id"]: g for g in by_key["promoplayer#1"]["recent_games"]}
+        self.assertEqual(promo_games["NA1_P1"]["lp_change"], 30)
+        self.assertIsNone(promo_games["NA1_P2"]["lp_change"])
+        self.assertIsNone(promo_games["NA1_P3"]["lp_change"])
+        self.assertEqual(by_key["promoplayer#1"]["stats"]["avg_win_lp"], 30.0)
+        self.assertIsNone(by_key["promoplayer#1"]["stats"]["avg_loss_lp"])
+
+        master_games = {g["match_id"]: g for g in by_key["masterplayer#2"]["recent_games"]}
+        self.assertEqual(master_games["NA1_M1"]["lp_change"], 28)
+        self.assertEqual(master_games["NA1_M_LATE"]["lp_change"], -23)
+        self.assertEqual(by_key["masterplayer#2"]["stats"]["avg_win_lp"], 28.0)
+        self.assertEqual(by_key["masterplayer#2"]["stats"]["avg_loss_lp"], -23.0)
+
+    def test_valor_detection_and_minimum_wins_threshold(self) -> None:
+        self._write_cfg(base_config([{"riot_id": "ValorPlayer#1"}]))
+        api = FakeRiotAPI()
+        puuid = "p-v"
+        api.register_player("ValorPlayer#1", puuid, make_rank_entry("GOLD", "IV", 0, 0, 0))
+        factory = self._make_client_factory(api)
+
+        t = tracker.datetime(2026, 12, 20, 23, 0, tzinfo=self.tz)
+        tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: t)
+
+        # Play 3 wins: 22, 24, 50 (only 2 other wins -> Valor MUST NOT trigger yet)
+        lp = 0
+        wins = 0
+        losses = 0
+        for i, delta in enumerate((22, 24, 50), start=1):
+            g_dt = tracker.datetime(2026, 12, 21, i, 0, tzinfo=self.tz)
+            api.add_match(f"NA1_V_{i}", make_match(f"NA1_V_{i}", int(g_dt.timestamp() * 1000), 1800, [make_participant(puuid, win=True)]), puuid)
+            lp += delta
+            wins += 1
+            api.set_rank(puuid, make_rank_entry("GOLD", "IV", lp, wins, losses))
+            p = tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: g_dt + tracker.timedelta(minutes=35))
+
+        self.assertEqual(p["players"][0]["stats"]["valor_count"], 0)
+
+        # Add a 4th win (+25) AND a huge loss (-60) -> now 3 other wins exist, 50 >= 1.7*24 -> Valor triggers for NA1_V_3 only, never loss
+        g4_dt = tracker.datetime(2026, 12, 21, 4, 0, tzinfo=self.tz)
+        api.add_match("NA1_V_4", make_match("NA1_V_4", int(g4_dt.timestamp() * 1000), 1800, [make_participant(puuid, win=True)]), puuid)
+        lp += 25
+        wins += 1
+        api.set_rank(puuid, make_rank_entry("GOLD", "III", lp - 100, wins, losses))
+        tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: g4_dt + tracker.timedelta(minutes=35))
+
+        g5_dt = tracker.datetime(2026, 12, 21, 5, 0, tzinfo=self.tz)
+        api.add_match("NA1_L_1", make_match("NA1_L_1", int(g5_dt.timestamp() * 1000), 1800, [make_participant(puuid, win=False)]), puuid)
+        losses += 1
+        api.set_rank(puuid, make_rank_entry("GOLD", "IV", lp - 60, wins, losses))
+        p_final = tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: g5_dt + tracker.timedelta(minutes=35))
+
+        stats = p_final["players"][0]["stats"]
+        self.assertEqual(stats["valor_count"], 1)
+        # Non-valor wins: (22 + 24 + 25) / 3 = 23.7 (50 is excluded)
+        self.assertEqual(stats["avg_win_lp"], 23.7)
+        self.assertEqual(stats["avg_loss_lp"], -60.0)
+        games_by_id = {g["match_id"]: g for g in p_final["players"][0]["recent_games"]}
+        self.assertTrue(games_by_id["NA1_V_3"]["is_valor"])
+        self.assertFalse(games_by_id["NA1_L_1"]["is_valor"])
+
+    def test_match_details_missing_opponent_and_backfill_older_games(self) -> None:
+        self._write_cfg(base_config([{"riot_id": "PlayerA#1"}]))
+        api = FakeRiotAPI()
+        puuid = "p-a"
+        api.register_player("PlayerA#1", puuid, make_rank_entry("GOLD", "II", 50, 12, 10))
+        ms1 = int(tracker.datetime(2026, 12, 21, 10, 0, tzinfo=self.tz).timestamp() * 1000)
+        ms2 = int(tracker.datetime(2026, 12, 21, 11, 0, tzinfo=self.tz).timestamp() * 1000)
+
+        # Match 1 has an enemy MID lane opponent; Match 2 has no matching enemy position
+        api.add_match(
+            "NA1_OLD",
+            make_match("NA1_OLD", ms1, 1800, [
+                make_participant(puuid, 100, True, 9, 1, 7, position="MIDDLE", champion="Ahri", items=[6655, 3020, 0, 0, 0, 0, 3363]),
+                make_participant("enemy-mid", 200, False, 2, 7, 3, position="MIDDLE", champion="Syndra", spells=(4, 12), keystone=8229),
+            ]),
+            puuid,
+        )
+        api.add_match(
+            "NA1_NO_OPP",
+            make_match("NA1_NO_OPP", ms2, 1800, [
+                make_participant(puuid, 100, True, 5, 2, 4, position="TOP", champion="Garen"),
+                make_participant("enemy-bot", 200, False, 1, 5, 2, position="BOTTOM", champion="Jinx"),
+            ]),
+            puuid,
+        )
+
+        # Seed state.json with NA1_OLD missing rich detail fields (simulating pre-update saved game)
+        with open(self.state_path, "w", encoding="utf-8") as f:
+            json.dump({
+                "version": 1,
+                "frozen": False,
+                "frozen_at": None,
+                "players": {
+                    "playera#1": {
+                        "riot_id": "PlayerA#1",
+                        "profile_icon_id": None,
+                        "snapshots": [],
+                        "games": {
+                            "NA1_OLD": {
+                                "match_id": "NA1_OLD",
+                                "game_start_ms": ms1,
+                                "game_duration": 1800,
+                                "win": True,
+                                "kills": 999,  # Sentinel to prove existing numbers are NOT overwritten!
+                                "deaths": 1,
+                                "assists": 7,
+                                "team_kills": 16,
+                                "cs": 180,
+                                "gold_earned": 12000,
+                                "damage_to_champions": 20000,
+                                "vision_score": 30,
+                                "team_position": "MIDDLE",
+                                "champion": "Ahri",
+                                "ddragon_champion": "Ahri",
+                                "pentakills": 0,
+                            }
+                        },
+                        "skipped_match_ids": [],
+                        "update_error": None,
+                        "finalized": False,
+                        "finalized_at": None,
+                    }
+                },
+            }, f)
+
+        factory = self._make_client_factory(api)
+        t1 = tracker.datetime(2026, 12, 21, 12, 0, tzinfo=self.tz)
+        p1 = tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: t1)
+
+        games = {g["match_id"]: g for g in p1["players"][0]["recent_games"]}
+        self.assertEqual(games["NA1_OLD"]["kills"], 999)  # Preserved!
+        self.assertEqual(games["NA1_OLD"]["items"], [6655, 3020, 0, 0, 0, 0, 3363])
+        self.assertEqual(games["NA1_OLD"]["opponent"]["champion"], "Syndra")
+        self.assertIsNone(games["NA1_NO_OPP"]["opponent"])
+
+        # Second run must NOT re-download NA1_OLD or NA1_NO_OPP
+        api.match_detail_calls.clear()
+        t2 = tracker.datetime(2026, 12, 21, 12, 30, tzinfo=self.tz)
+        tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: t2)
+        self.assertEqual(api.match_detail_calls, {})
 
 
 if __name__ == "__main__":

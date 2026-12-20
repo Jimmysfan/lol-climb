@@ -2,7 +2,7 @@
 
 Automated two-week League of Legends Solo/Duo climbing tournament tracker powered by Python 3 (standard library only), GitHub Actions, and GitHub Pages.
 
-- Updates automatically at minutes **7** and **37** of every hour (plus a manual **Run workflow** button).
+- Updates automatically every 10 minutes (at minutes **4, 14, 24, 34, 44, and 54** past the hour, plus a manual **Run workflow** button).
 - Stores rank history and processed games in `data/state.json` and writes the website payload to `site/data.json`.
 - Deploys `site/` to GitHub Pages.
 

@@ -2,7 +2,7 @@ name: Update LoL Climb Race
 
 on:
   schedule:
-    - cron: '7,37 * * * *'
+    - cron: '4,14,24,34,44,54 * * * *'
   workflow_dispatch:
 
 permissions:

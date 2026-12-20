@@ -7,8 +7,8 @@
   <title>LoL Climb Race</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=2">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css?v=4">
 </head>
 <body>
   <div id="sample-bar" class="sample-bar hidden" role="region" aria-label="Sample data preview">
@@ -27,11 +27,15 @@
   <header class="page-header">
     <div class="container header-row">
       <div class="header-left">
-        <h1 id="headline" class="headline">Who climbs the most by January 5?</h1>
-        <p id="subhead" class="subhead">Solo/Duo queue, 7 players, 3 games to qualify, two winners.</p>
+        <h1 class="headline">
+          <span id="headline-days" class="headline-line">17 days.</span>
+          <span class="headline-line headline-gold">2 winners.</span>
+        </h1>
+        <p id="subhead" class="subhead">Solo/Duo queue on NA, main accounts only. One winner for most LP climbed, one for highest Carry Score. Play at least 3 games before the deadline to qualify.</p>
       </div>
       <div class="header-right">
         <div id="time-left" class="time-left tabular">--</div>
+        <div id="header-dates" class="header-dates tabular">--</div>
         <div id="last-updated" class="last-updated tabular">--</div>
       </div>
     </div>
@@ -43,7 +47,7 @@
         <h2 id="leaderboard-heading" class="sr-only">Leaderboard</h2>
         <div class="board-tabs" role="tablist" aria-label="Leaderboard mode">
           <button type="button" id="tab-lp" class="board-tab active" role="tab" aria-selected="true" data-board="lp_race">LP climbed</button>
-          <button type="button" id="tab-aa" class="board-tab" role="tab" aria-selected="false" data-board="all_around">All-around</button>
+          <button type="button" id="tab-aa" class="board-tab" role="tab" aria-selected="false" data-board="all_around">Carry Score</button>
         </div>
       </div>
 
@@ -55,12 +59,14 @@
               <th class="col-player">Player</th>
               <th class="col-rank">Rank</th>
               <th id="hdr-primary" class="col-primary">LP climbed</th>
-              <th id="hdr-trend" class="col-trend">Trend</th>
-              <th class="col-wl">Win / loss</th>
+              <th class="col-trend">Trend</th>
+              <th class="col-wl">W / L · Progress</th>
+              <th class="col-gains">LP gains</th>
+              <th class="col-valor">Valor</th>
               <th class="col-num">KDA</th>
-              <th class="col-num">GPM</th>
-              <th class="col-num">CSM</th>
-              <th class="col-champs">Champions</th>
+              <th class="col-num col-gpm">GPM</th>
+              <th class="col-num col-csm">CSM</th>
+              <th class="col-champs">Top champions</th>
             </tr>
           </thead>
           <tbody id="leaderboard-body"></tbody>
@@ -100,6 +106,6 @@
     </div>
   </footer>
 
-  <script src="./app.js?v=3"></script>
+  <script src="./app.js?v=5"></script>
 </body>
 </html>

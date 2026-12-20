@@ -11,6 +11,7 @@ import http.client
 import json
 import os
 import re
+import statistics
 import sys
 import tempfile
 import time
@@ -561,6 +562,54 @@ def _is_remake(info: dict[str, Any], participants: list[dict[str, Any]]) -> bool
     return any(p.get("gameEndedInEarlySurrender") is True for p in participants)
 
 
+_DETAIL_KEYS = (
+    "game_end_ms",
+    "items",
+    "summoner_spells",
+    "keystone_rune",
+    "primary_style",
+    "secondary_style",
+    "champ_level",
+    "opponent",
+)
+
+
+def _extract_participant_loadout(participant: dict[str, Any]) -> dict[str, Any]:
+    """Extract items 0..6, summoner spells, keystone/styles, and champion level."""
+    items = [int(participant.get(f"item{i}", 0) or 0) for i in range(7)]
+    summoner_spells = [
+        int(participant.get("summoner1Id", 0) or 0),
+        int(participant.get("summoner2Id", 0) or 0),
+    ]
+    primary_style = 0
+    keystone_rune = 0
+    secondary_style = 0
+    perks = participant.get("perks")
+    if isinstance(perks, dict):
+        styles = perks.get("styles")
+        if isinstance(styles, list):
+            if len(styles) >= 1 and isinstance(styles[0], dict):
+                primary_style = int(styles[0].get("style", 0) or 0)
+                selections = styles[0].get("selections")
+                if isinstance(selections, list) and len(selections) >= 1 and isinstance(selections[0], dict):
+                    keystone_rune = int(selections[0].get("perk", 0) or 0)
+            if len(styles) >= 2 and isinstance(styles[1], dict):
+                secondary_style = int(styles[1].get("style", 0) or 0)
+    return {
+        "items": items,
+        "summoner_spells": summoner_spells,
+        "keystone_rune": keystone_rune,
+        "primary_style": primary_style,
+        "secondary_style": secondary_style,
+        "champ_level": int(participant.get("champLevel", 0) or 0),
+    }
+
+
+def _game_needs_details_backfill(game_record: dict[str, Any]) -> bool:
+    """Return True if an older saved game is missing any rich match detail fields."""
+    return any(k not in game_record for k in _DETAIL_KEYS)
+
+
 def _extract_player_game(
     match_id: str,
     match_data: dict[str, Any],
@@ -580,14 +629,38 @@ def _extract_player_game(
     team_kills = sum(int(p.get("kills", 0) or 0) for p in participants if p.get("teamId") == team_id)
     game_start_ms = int(info.get("gameStartTimestamp") or info.get("gameCreation") or 0)
     duration = int(info.get("gameDuration", 0) or 0)
+    game_end_ms = int(info.get("gameEndTimestamp") or (game_start_ms + duration * 1000))
     raw_champ = str(target.get("championName") or "Unknown")
     team_pos = str(target.get("teamPosition") or target.get("individualPosition") or "").upper()
     if team_pos == "INVALID":
         team_pos = ""
 
+    loadout = _extract_participant_loadout(target)
+
+    opponent: dict[str, Any] | None = None
+    if team_pos:
+        for p in participants:
+            if p.get("teamId") == team_id:
+                continue
+            opp_pos = str(p.get("teamPosition") or p.get("individualPosition") or "").upper()
+            if opp_pos == team_pos:
+                opp_champ = str(p.get("championName") or "Unknown")
+                opp_loadout = _extract_participant_loadout(p)
+                opponent = {
+                    "champion": opp_champ,
+                    "ddragon_champion": normalize_ddragon_champion(opp_champ),
+                    "summoner_spells": opp_loadout["summoner_spells"],
+                    "keystone_rune": opp_loadout["keystone_rune"],
+                    "primary_style": opp_loadout["primary_style"],
+                    "secondary_style": opp_loadout["secondary_style"],
+                    "champ_level": opp_loadout["champ_level"],
+                }
+                break
+
     return {
         "match_id": match_id,
         "game_start_ms": game_start_ms,
+        "game_end_ms": game_end_ms,
         "game_duration": duration,
         "win": bool(target.get("win", False)),
         "kills": int(target.get("kills", 0) or 0),
@@ -602,6 +675,13 @@ def _extract_player_game(
         "champion": raw_champ,
         "ddragon_champion": normalize_ddragon_champion(raw_champ),
         "pentakills": int(target.get("pentaKills", 0) or 0),
+        "items": loadout["items"],
+        "summoner_spells": loadout["summoner_spells"],
+        "keystone_rune": loadout["keystone_rune"],
+        "primary_style": loadout["primary_style"],
+        "secondary_style": loadout["secondary_style"],
+        "champ_level": loadout["champ_level"],
+        "opponent": opponent,
     }
 
 
@@ -725,6 +805,81 @@ def _determine_start_and_peak(
     return start_rank, start_source, late_start, current_rank, peak_rank
 
 
+def _attach_lp_and_valor(
+    snapshots: list[dict[str, Any]],
+    games_chrono: list[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], float | None, float | None, int]:
+    """Compute per-game LP deltas from consecutive snapshots, Valor wins, and averages."""
+    enriched = [dict(g) for g in games_chrono]
+    for g in enriched:
+        g["lp_change"] = None
+        g["rank_after"] = None
+        g["is_valor"] = False
+
+    if not enriched or len(snapshots) < 2:
+        return enriched, None, None, 0
+
+    snaps_chrono = sorted(snapshots, key=lambda s: int(s.get("epoch", 0)))
+    claimed_ids: set[str] = set()
+
+    for prev_s, curr_s in zip(snaps_chrono, snaps_chrono[1:]):
+        if prev_s.get("score") is None or curr_s.get("score") is None:
+            continue
+        dw = int(curr_s.get("wins", 0)) - int(prev_s.get("wins", 0))
+        dl = int(curr_s.get("losses", 0)) - int(prev_s.get("losses", 0))
+        if dw < 0 or dl < 0 or (dw + dl) != 1:
+            continue
+
+        expected_win = dw == 1
+        lp_delta = int(curr_s["score"]) - int(prev_s["score"])
+        prev_ep = int(prev_s["epoch"])
+        curr_ep = int(curr_s["epoch"])
+
+        matched: dict[str, Any] | None = None
+        for g in reversed(enriched):
+            mid = str(g["match_id"])
+            if mid in claimed_ids:
+                continue
+            if bool(g["win"]) != expected_win:
+                continue
+            end_ms = g.get("game_end_ms")
+            if end_ms is not None:
+                game_end_ep = float(end_ms) / 1000.0
+            else:
+                game_end_ep = (float(g["game_start_ms"]) / 1000.0) + float(g.get("game_duration", 0))
+            if (prev_ep - 300) <= game_end_ep <= curr_ep:
+                matched = g
+                break
+
+        if matched is not None:
+            claimed_ids.add(str(matched["match_id"]))
+            matched["lp_change"] = lp_delta
+            matched["rank_after"] = _snap_to_rank_obj(curr_s)
+
+    measured_wins = [g for g in enriched if g["win"] and g["lp_change"] is not None]
+    if len(measured_wins) >= 4:
+        for g in measured_wins:
+            others = [int(o["lp_change"]) for o in measured_wins if o["match_id"] != g["match_id"]]
+            if len(others) >= 3:
+                med = statistics.median(others)
+                if med > 0 and int(g["lp_change"]) >= 1.7 * med:
+                    g["is_valor"] = True
+
+    non_valor_wins = [
+        int(g["lp_change"]) for g in enriched
+        if g["win"] and g["lp_change"] is not None and not g["is_valor"]
+    ]
+    losses = [
+        int(g["lp_change"]) for g in enriched
+        if (not g["win"]) and g["lp_change"] is not None
+    ]
+    avg_win_lp = round(sum(non_valor_wins) / len(non_valor_wins), 1) if non_valor_wins else None
+    avg_loss_lp = round(sum(losses) / len(losses), 1) if losses else None
+    valor_count = sum(1 for g in enriched if g["is_valor"])
+
+    return enriched, avg_win_lp, avg_loss_lp, valor_count
+
+
 def _compute_player_summary(
     player_key: str,
     player_cfg: dict[str, Any],
@@ -746,6 +901,10 @@ def _compute_player_summary(
 
     if phase == "warmup":
         games_chrono = []
+
+    enriched_games, avg_win_lp, avg_loss_lp, valor_count = _attach_lp_and_valor(
+        snapshots, games_chrono
+    )
 
     num_games = len(games_chrono)
     wins = sum(1 for g in games_chrono if g["win"])
@@ -863,7 +1022,7 @@ def _compute_player_summary(
     min_games = int(config["tournament"]["min_games"])
     eligible = num_games >= min_games
 
-    recent_games = list(reversed(games_chrono[-10:]))
+    recent_games = list(reversed(enriched_games))[:50]
 
     return {
         "key": player_key,
@@ -895,6 +1054,9 @@ def _compute_player_summary(
             "longest_loss_streak": longest_loss_streak,
             "main_role": main_role,
             "is_support": is_support,
+            "avg_win_lp": avg_win_lp,
+            "avg_loss_lp": avg_loss_lp,
+            "valor_count": valor_count,
         },
         "points": {
             "total": points_total,
@@ -1433,8 +1595,18 @@ def run_tracker(
                 skipped_list: list[str] = p_state.setdefault("skipped_match_ids", [])
                 skipped_set = set(skipped_list)
 
-                for match_id in match_ids:
-                    if match_id in known_games or match_id in skipped_set:
+                candidate_ids: list[str] = list(match_ids)
+                seen_candidates = set(candidate_ids)
+                for saved_id, saved_rec in known_games.items():
+                    if saved_id not in seen_candidates and _game_needs_details_backfill(saved_rec):
+                        candidate_ids.append(saved_id)
+                        seen_candidates.add(saved_id)
+
+                for match_id in candidate_ids:
+                    if match_id in skipped_set:
+                        continue
+                    is_backfill = match_id in known_games
+                    if is_backfill and not _game_needs_details_backfill(known_games[match_id]):
                         continue
 
                     try:
@@ -1451,6 +1623,15 @@ def run_tracker(
                         match_data = run_match_cache[match_id]
                         info = match_data["info"]
                         participants = info["participants"]
+
+                        if is_backfill:
+                            record = _extract_player_game(match_id, match_data, puuid)
+                            if record is not None:
+                                existing_rec = known_games[match_id]
+                                for dk in _DETAIL_KEYS:
+                                    if dk not in existing_rec:
+                                        existing_rec[dk] = record[dk]
+                            continue
 
                         if _is_remake(info, participants):
                             skipped_list.append(match_id)
