@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=14">
+  <link rel="stylesheet" href="./styles.css?v=15">
 </head>
 <body>
   <div id="sample-bar" class="sample-bar hidden" role="region" aria-label="Sample data preview">
@@ -37,6 +37,7 @@
   <div id="load-error" class="container load-error hidden" role="alert"></div>
 
   <header class="page-header">
+    <div id="header-backdrop" class="header-backdrop" aria-hidden="true"></div>
     <div class="container header-row">
       <div class="header-left">
         <h1 class="headline">
@@ -49,11 +50,14 @@
         <div id="time-left" class="time-left tabular">--</div>
         <div id="header-dates" class="header-dates tabular">--</div>
         <div id="last-updated" class="last-updated tabular">--</div>
+        <div id="leader-caption" class="leader-caption hidden"></div>
       </div>
     </div>
   </header>
 
-  <main id="main-content" class="container main-content">
+  <div id="content-shell" class="content-shell">
+    <aside id="ladder-left" class="rank-rail rank-rail-left" aria-label="Rank ladder, Iron to Platinum"></aside>
+    <main id="main-content" class="container main-content">
     <section class="board-section" aria-labelledby="leaderboard-heading">
       <div class="section-bar board-section-bar">
         <h2 id="leaderboard-heading" class="sr-only">Leaderboard</h2>
@@ -114,7 +118,9 @@
       </div>
       <div id="awards-list" class="awards-list"></div>
     </section>
-  </main>
+    </main>
+    <aside id="ladder-right" class="rank-rail rank-rail-right" aria-label="Rank ladder, Emerald to Challenger"></aside>
+  </div>
 
   <footer class="page-footer">
     <div class="container">
@@ -122,6 +128,6 @@
     </div>
   </footer>
 
-  <script src="./app.js?v=16"></script>
+  <script src="./app.js?v=17"></script>
 </body>
 </html>

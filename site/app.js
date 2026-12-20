@@ -59,6 +59,8 @@
     chartTooltipEntered: false,
     lastAwardTabIndex: 0,
     hoveredKey: null,
+    headerArtKey: null,
+    ladderAnimatedOnce: false,
     countdownTimer: null,
     chartRenderFn: null,
   };
@@ -474,6 +476,112 @@
     if (state.countdownTimer) clearInterval(state.countdownTimer);
     updateHeaderTimes(payload);
     state.countdownTimer = setInterval(() => updateHeaderTimes(payload), 1000);
+    renderHeaderArt(payload);
+  }
+
+  const CHAMP_SPLASH_RE = /^[A-Za-z0-9]+$/;
+
+  function renderHeaderArt(payload) {
+    const backdrop = document.getElementById("header-backdrop");
+    const captionEl = document.getElementById("leader-caption");
+    const headerEl = document.querySelector(".page-header");
+    if (!backdrop || !captionEl || !headerEl) return;
+
+    const players = payload.players || [];
+    const { lpLeaderKeys } = getWinnerKeys(players);
+    const lpSorted = sortPlayersForMode(players, "lp_race");
+    const leader = lpSorted.find((p) => lpLeaderKeys.has(p.key)) || null;
+
+    let highestRanked = null;
+    let bestScore = -Infinity;
+    players.forEach((p) => {
+      if (p.current_rank && p.current_rank.tier) {
+        const s = Number(p.current_rank.score || 0);
+        if (!highestRanked || s > bestScore) {
+          highestRanked = p;
+          bestScore = s;
+        }
+      }
+    });
+    const fallbackTier = highestRanked ? String(highestRanked.current_rank.tier).toLowerCase() : null;
+
+    const topChamp = leader && Array.isArray(leader.top_champions) && leader.top_champions[0] ? leader.top_champions[0] : null;
+    const rawSplash = topChamp && topChamp.ddragon_champion
+      ? (topChamp.ddragon_champion === "FiddleSticks" ? "Fiddlesticks" : String(topChamp.ddragon_champion))
+      : "";
+    const validSplash = CHAMP_SPLASH_RE.test(rawSplash) ? rawSplash : "";
+
+    const showCrestFallback = (tier) => {
+      clearNode(backdrop);
+      headerEl.classList.remove("has-leader-art");
+      captionEl.textContent = "";
+      captionEl.classList.add("hidden");
+      if (!tier) {
+        state.headerArtKey = "none";
+        return;
+      }
+      const key = `crest:${tier}`;
+      state.headerArtKey = key;
+      const img = document.createElement("img");
+      img.className = "header-crest-img";
+      img.alt = "";
+      img.setAttribute("aria-hidden", "true");
+      img.decoding = "async";
+      img.addEventListener("load", () => {
+        if (state.headerArtKey === key) img.classList.add("is-loaded");
+      });
+      img.addEventListener("error", () => img.remove());
+      img.src = `./img/${encodeURIComponent(tier)}.svg`;
+      backdrop.appendChild(img);
+      if (img.complete && img.naturalWidth > 0) img.classList.add("is-loaded");
+    };
+
+    if (leader && validSplash) {
+      const [leaderName] = splitRiotId(leader.riot_id);
+      const champLabel = topChamp.champion || validSplash;
+      captionEl.textContent = `${leaderName} leads on ${champLabel}`;
+      captionEl.classList.remove("hidden");
+      headerEl.classList.add("has-leader-art");
+
+      const desiredKey = `splash:${validSplash}`;
+      if (state.headerArtKey === desiredKey) return;
+
+      clearNode(backdrop);
+      state.headerArtKey = desiredKey;
+      const img = document.createElement("img");
+      img.className = "header-art-img";
+      img.alt = "";
+      img.setAttribute("aria-hidden", "true");
+      img.decoding = "async";
+      img.addEventListener("load", () => {
+        if (state.headerArtKey === desiredKey) img.classList.add("is-loaded");
+      });
+      img.addEventListener("error", () => {
+        if (state.headerArtKey === desiredKey) {
+          showCrestFallback(fallbackTier);
+        }
+      });
+      img.src = `https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${encodeURIComponent(validSplash)}_0.jpg`;
+      backdrop.appendChild(img);
+      if (img.complete && img.naturalWidth > 0) img.classList.add("is-loaded");
+    } else {
+      const desiredKey = fallbackTier ? `crest:${fallbackTier}` : "none";
+      if (state.headerArtKey === desiredKey) return;
+      showCrestFallback(fallbackTier);
+    }
+  }
+
+  function setHoveredPlayer(key) {
+    const nextKey = key || null;
+    if (state.hoveredKey === nextKey) return;
+    state.hoveredKey = nextKey;
+    document.querySelectorAll(".lb-row").forEach((row) => {
+      row.classList.toggle("is-rail-hovered", Boolean(nextKey && row.dataset.playerKey === nextKey));
+    });
+    document.querySelectorAll(".rail-player, .rail-unranked-btn").forEach((btn) => {
+      btn.classList.toggle("is-hovered", Boolean(nextKey && btn.dataset.playerKey === nextKey));
+    });
+    if (state.chartRenderFn) state.chartRenderFn();
   }
 
   function buildSparkline(player) {
@@ -1260,17 +1368,9 @@
           toggleExpand();
         }
       });
-      tr.addEventListener("mouseenter", () => {
-        if (state.hoveredKey !== p.key) {
-          state.hoveredKey = p.key;
-          if (state.chartRenderFn) state.chartRenderFn();
-        }
-      });
+      tr.addEventListener("mouseenter", () => setHoveredPlayer(p.key));
       tr.addEventListener("mouseleave", () => {
-        if (state.hoveredKey === p.key) {
-          state.hoveredKey = null;
-          if (state.chartRenderFn) state.chartRenderFn();
-        }
+        if (state.hoveredKey === p.key) setHoveredPlayer(null);
       });
 
       const isLpLeader = lpLeaderKeys.has(p.key);
@@ -1717,17 +1817,9 @@
         "stroke-linejoin": "round",
         "stroke-linecap": "round",
       });
-      pathEl.addEventListener("mouseenter", () => {
-        if (state.hoveredKey !== player.key) {
-          state.hoveredKey = player.key;
-          renderClimbChart(state.payload);
-        }
-      });
+      pathEl.addEventListener("mouseenter", () => setHoveredPlayer(player.key));
       pathEl.addEventListener("mouseleave", () => {
-        if (state.hoveredKey === player.key) {
-          state.hoveredKey = null;
-          renderClimbChart(state.payload);
-        }
+        if (state.hoveredKey === player.key) setHoveredPlayer(null);
       });
       svg.appendChild(pathEl);
 
@@ -1875,17 +1967,9 @@
       nameTxt.textContent = gName;
       grp.appendChild(nameTxt);
 
-      grp.addEventListener("mouseenter", () => {
-        if (state.hoveredKey !== lbl.player.key) {
-          state.hoveredKey = lbl.player.key;
-          renderClimbChart(state.payload);
-        }
-      });
+      grp.addEventListener("mouseenter", () => setHoveredPlayer(lbl.player.key));
       grp.addEventListener("mouseleave", () => {
-        if (state.hoveredKey === lbl.player.key) {
-          state.hoveredKey = null;
-          renderClimbChart(state.payload);
-        }
+        if (state.hoveredKey === lbl.player.key) setHoveredPlayer(null);
       });
       svg.appendChild(grp);
     });
@@ -2069,6 +2153,315 @@
     listEl.appendChild(listInner);
   }
 
+  const LEFT_TIERS = ["IRON", "BRONZE", "SILVER", "GOLD", "PLATINUM"];
+  const RIGHT_TIERS = ["EMERALD", "DIAMOND", "MASTER", "GRANDMASTER", "CHALLENGER"];
+  const TIER_DISPLAY_NAMES = {
+    IRON: "Iron",
+    BRONZE: "Bronze",
+    SILVER: "Silver",
+    GOLD: "Gold",
+    PLATINUM: "Platinum",
+    EMERALD: "Emerald",
+    DIAMOND: "Diamond",
+    MASTER: "Master",
+    GRANDMASTER: "Grandmaster",
+    CHALLENGER: "Challenger",
+  };
+
+  function clampNum(v, lo, hi) {
+    return Math.min(hi, Math.max(lo, v));
+  }
+
+  function rankToRailPos(rankObj) {
+    if (!rankObj) return null;
+    const tierUpper = String(rankObj.tier || "").toUpperCase();
+    const lp = Number(rankObj.lp || 0);
+    if (tierUpper === "MASTER") {
+      return { rail: "right", yNorm: 0.40 + clampNum(lp / 500, 0.08, 0.92) * 0.20 };
+    }
+    if (tierUpper === "GRANDMASTER") {
+      return { rail: "right", yNorm: 0.60 + clampNum((lp - 500) / 500, 0.08, 0.92) * 0.20 };
+    }
+    if (tierUpper === "CHALLENGER") {
+      return { rail: "right", yNorm: 0.80 + clampNum((lp - 800) / 800, 0.08, 0.92) * 0.20 };
+    }
+    const score = Number(rankObj.score || 0);
+    if (score < 2000) {
+      return { rail: "left", yNorm: clampNum(score / 2000, 0, 1) };
+    }
+    return { rail: "right", yNorm: clampNum((score - 2000) / 2000, 0, 0.40) };
+  }
+
+  function buildUnrankedBlock(unrankedPlayers, isSpacer) {
+    const box = el("div", `rail-unranked${isSpacer ? " rail-unranked-spacer" : ""}`);
+    if (isSpacer) box.setAttribute("aria-hidden", "true");
+    box.appendChild(el("div", "rail-unranked-label", "Unranked"));
+    const list = el("div", "rail-unranked-list");
+    unrankedPlayers.forEach((p) => {
+      const [gName] = splitRiotId(p.riot_id);
+      if (isSpacer) {
+        const ph = el("span", "rail-unranked-btn");
+        ph.appendChild(el("span", "rail-player-avatar", gName.slice(0, 1).toUpperCase()));
+        list.appendChild(ph);
+        return;
+      }
+      const btn = el("button", "rail-unranked-btn");
+      btn.type = "button";
+      btn.dataset.playerKey = p.key;
+      btn.setAttribute("aria-label", `${gName}, Unranked`);
+      btn.title = `${gName}, Unranked`;
+      btn.appendChild(
+        createAvatarImg(
+          profileIconUrl(p.profile_icon_id),
+          `${gName} avatar`,
+          gName.slice(0, 1).toUpperCase(),
+          "rail-player-avatar",
+          26
+        )
+      );
+      btn.addEventListener("click", () => setExpanded(p.key, { scrollAfterOpen: true }));
+      btn.addEventListener("mouseenter", () => setHoveredPlayer(p.key));
+      btn.addEventListener("mouseleave", () => {
+        if (state.hoveredKey === p.key) setHoveredPlayer(null);
+      });
+      list.appendChild(btn);
+    });
+    box.appendChild(list);
+    return box;
+  }
+
+  function renderRankLadders(payload) {
+    const leftRail = document.getElementById("ladder-left");
+    const rightRail = document.getElementById("ladder-right");
+    if (!leftRail || !rightRail) return;
+    clearNode(leftRail);
+    clearNode(rightRail);
+
+    if (window.innerWidth < 1640) return;
+
+    const players = payload.players || [];
+    const leftPlayers = [];
+    const rightPlayers = [];
+    const unrankedPlayers = [];
+
+    players.forEach((p) => {
+      if (!p.current_rank) {
+        unrankedPlayers.push(p);
+        return;
+      }
+      const pos = rankToRailPos(p.current_rank);
+      if (!pos) return;
+      if (pos.rail === "left") leftPlayers.push({ player: p, curPos: pos });
+      else rightPlayers.push({ player: p, curPos: pos });
+    });
+
+    const leftArea = el("div", "rail-track-area");
+    const leftTrack = el("div", "rail-track");
+    leftArea.appendChild(leftTrack);
+    leftRail.appendChild(leftArea);
+
+    const rightArea = el("div", "rail-track-area");
+    const rightTrack = el("div", "rail-track");
+    rightArea.appendChild(rightTrack);
+    rightRail.appendChild(rightArea);
+
+    if (unrankedPlayers.length > 0) {
+      leftRail.appendChild(buildUnrankedBlock(unrankedPlayers, false));
+      rightRail.appendChild(buildUnrankedBlock(unrankedPlayers, true));
+    }
+
+    const trackH = Math.max(200, leftTrack.clientHeight || rightTrack.clientHeight || 680);
+    const shouldAnimate = !state.ladderAnimatedOnce && !prefersReducedMotion();
+    const animatedAnchors = [];
+
+    const populateRail = (side, tiers, entries, trackEl) => {
+      trackEl.appendChild(el("div", "rail-line"));
+
+      tiers.forEach((tier, i) => {
+        const yPx = (1 - i * 0.20) * trackH;
+        const tTick = el("div", "rail-tier-tick");
+        tTick.style.top = `${yPx.toFixed(1)}px`;
+        trackEl.appendChild(tTick);
+
+        const mark = el("div", "rail-tier-mark");
+        mark.style.top = `${yPx.toFixed(1)}px`;
+        const crest = createRankCrest(tier, "rail-tier-crest", 20);
+        if (crest) mark.appendChild(crest);
+        mark.appendChild(el("span", "rail-tier-name", TIER_DISPLAY_NAMES[tier] || tier));
+        trackEl.appendChild(mark);
+
+        const hasDivisions = side === "left" || i <= 1;
+        if (hasDivisions) {
+          [0.05, 0.10, 0.15].forEach((offset) => {
+            const dy = (1 - (i * 0.20 + offset)) * trackH;
+            const dTick = el("div", "rail-div-tick");
+            dTick.style.top = `${dy.toFixed(1)}px`;
+            trackEl.appendChild(dTick);
+          });
+        }
+      });
+
+      const items = entries.map(({ player, curPos }) => {
+        const startPos = player.start_rank ? rankToRailPos(player.start_rank) : null;
+        const trueY = (1 - curPos.yNorm) * trackH;
+        let startY = trueY;
+        let trailStartNorm = null;
+
+        if (player.start_rank && startPos && Number(player.start_rank.score) !== Number(player.current_rank.score)) {
+          if (startPos.rail === side) {
+            trailStartNorm = startPos.yNorm;
+            startY = (1 - startPos.yNorm) * trackH;
+          } else if (side === "right" && startPos.rail === "left") {
+            trailStartNorm = 0;
+            startY = trackH;
+          } else if (side === "left" && startPos.rail === "right") {
+            trailStartNorm = 1;
+            startY = 0;
+          }
+        }
+
+        if (trailStartNorm !== null) {
+          const trailY = (1 - trailStartNorm) * trackH;
+          const topPx = Math.min(trueY, trailY);
+          const hPx = Math.abs(trueY - trailY);
+          if (hPx >= 1) {
+            const isUp = Number(player.current_rank.score) > Number(player.start_rank.score);
+            const trail = el("div", `rail-trail ${isUp ? "rail-trail-up" : "rail-trail-down"}`);
+            trail.style.top = `${topPx.toFixed(1)}px`;
+            trail.style.height = `${hPx.toFixed(1)}px`;
+            trackEl.appendChild(trail);
+          }
+        }
+
+        return {
+          player,
+          curPos,
+          trueY,
+          y: trueY,
+          startY,
+        };
+      });
+
+      items.sort((a, b) => {
+        if (b.curPos.yNorm !== a.curPos.yNorm) return b.curPos.yNorm - a.curPos.yNorm;
+        const sa = Number((a.player.current_rank && a.player.current_rank.score) || 0);
+        const sb = Number((b.player.current_rank && b.player.current_rank.score) || 0);
+        if (sb !== sa) return sb - sa;
+        return String(a.player.key || "").localeCompare(String(b.player.key || ""));
+      });
+
+      const minGap = 30;
+      if (items.length > 1) {
+        for (let i = 1; i < items.length; i++) {
+          if (items[i].y - items[i - 1].y < minGap) {
+            items[i].y = items[i - 1].y + minGap;
+          }
+        }
+        if (items[items.length - 1].y > trackH) {
+          items[items.length - 1].y = trackH;
+          for (let i = items.length - 2; i >= 0; i--) {
+            if (items[i + 1].y - items[i].y < minGap) {
+              items[i].y = items[i + 1].y - minGap;
+            }
+          }
+        }
+        if (items[0].y < 0) {
+          items[0].y = 0;
+          for (let i = 1; i < items.length; i++) {
+            if (items[i].y - items[i - 1].y < minGap) {
+              items[i].y = Math.min(trackH, items[i - 1].y + minGap);
+            }
+          }
+        }
+      }
+
+      const trackW = trackEl.clientWidth || 120;
+      const lineX = side === "left" ? trackW - 16 : 16;
+      const outOffset = side === "left" ? -16 : 16;
+      const svgNS = "http://www.w3.org/2000/svg";
+      const nudgeSvg = document.createElementNS(svgNS, "svg");
+      nudgeSvg.setAttribute("class", "rail-nudge-svg");
+      nudgeSvg.setAttribute("aria-hidden", "true");
+      let hasNudge = false;
+
+      items.forEach((item) => {
+        if (Math.abs(item.y - item.trueY) > 2) {
+          hasNudge = true;
+          const path = document.createElementNS(svgNS, "path");
+          path.setAttribute(
+            "d",
+            `M${lineX.toFixed(1)},${item.y.toFixed(1)} L${(lineX + outOffset).toFixed(1)},${item.trueY.toFixed(1)} L${lineX.toFixed(1)},${item.trueY.toFixed(1)}`
+          );
+          path.setAttribute("fill", "none");
+          path.setAttribute("stroke", "#4a4a52");
+          path.setAttribute("stroke-width", "1");
+          nudgeSvg.appendChild(path);
+        }
+      });
+      if (hasNudge) trackEl.appendChild(nudgeSvg);
+
+      items.forEach((item) => {
+        const p = item.player;
+        const [gName] = splitRiotId(p.riot_id);
+        const anchor = el("div", "rail-player-anchor");
+        anchor.style.top = `${item.y.toFixed(1)}px`;
+
+        const btn = el("button", `rail-player${state.hoveredKey === p.key ? " is-hovered" : ""}`);
+        btn.type = "button";
+        btn.dataset.playerKey = p.key;
+        const labelText = `${gName}, ${p.current_rank.display}`;
+        btn.setAttribute("aria-label", labelText);
+        btn.title = labelText;
+
+        const avatar = createAvatarImg(
+          profileIconUrl(p.profile_icon_id),
+          `${gName} avatar`,
+          gName.slice(0, 1).toUpperCase(),
+          "rail-player-avatar",
+          26
+        );
+        avatar.style.setProperty("--tier-ring", tierColorHex(p.current_rank.tier));
+        btn.appendChild(avatar);
+        btn.appendChild(el("span", "rail-player-name", gName));
+
+        btn.addEventListener("click", () => setExpanded(p.key, { scrollAfterOpen: true }));
+        btn.addEventListener("mouseenter", () => setHoveredPlayer(p.key));
+        btn.addEventListener("mouseleave", () => {
+          if (state.hoveredKey === p.key) setHoveredPlayer(null);
+        });
+
+        anchor.appendChild(btn);
+        trackEl.appendChild(anchor);
+
+        const deltaY = item.startY - item.y;
+        if (shouldAnimate && Math.abs(deltaY) > 1) {
+          anchor.style.transform = `translateY(${deltaY.toFixed(1)}px)`;
+          animatedAnchors.push(anchor);
+        }
+      });
+    };
+
+    populateRail("left", LEFT_TIERS, leftPlayers, leftTrack);
+    populateRail("right", RIGHT_TIERS, rightPlayers, rightTrack);
+
+    if (!state.ladderAnimatedOnce) {
+      state.ladderAnimatedOnce = true;
+      if (animatedAnchors.length > 0) {
+        void leftRail.offsetHeight;
+        animatedAnchors.forEach((anchor) => {
+          anchor.style.transition = "transform 700ms cubic-bezier(0.22, 1, 0.36, 1)";
+          anchor.style.transform = "translateY(0)";
+        });
+        setTimeout(() => {
+          animatedAnchors.forEach((anchor) => {
+            anchor.style.transition = "";
+            anchor.style.transform = "";
+          });
+        }, 760);
+      }
+    }
+  }
+
   function renderAll(payload) {
     state.payload = payload;
     state.expandedKey = null;
@@ -2086,12 +2479,15 @@
     state.chartRenderFn = () => renderClimbChart(state.payload);
     renderClimbChart(payload);
     renderAwards(payload);
+    renderRankLadders(payload);
   }
 
   function showLoadError(message, onRetry) {
+    const shellEl = document.getElementById("content-shell");
     const mainEl = document.getElementById("main-content");
     const sampleBar = document.getElementById("sample-bar");
     const errBox = document.getElementById("load-error");
+    if (shellEl) shellEl.classList.add("hidden");
     if (mainEl) mainEl.classList.add("hidden");
     if (sampleBar) sampleBar.classList.add("hidden");
     clearNode(errBox);
@@ -2104,8 +2500,10 @@
   }
 
   function hideLoadError() {
+    const shellEl = document.getElementById("content-shell");
     const mainEl = document.getElementById("main-content");
     const errBox = document.getElementById("load-error");
+    if (shellEl) shellEl.classList.remove("hidden");
     if (mainEl) mainEl.classList.remove("hidden");
     if (errBox) errBox.classList.add("hidden");
   }
@@ -2263,7 +2661,10 @@
         document.querySelectorAll(".lb-row > .cell-no-games").forEach((td) => {
           td.colSpan = Math.max(1, cols - 5);
         });
-        if (state.payload) renderClimbChart(state.payload);
+        if (state.payload) {
+          renderClimbChart(state.payload);
+          renderRankLadders(state.payload);
+        }
       }, 120);
     });
 
