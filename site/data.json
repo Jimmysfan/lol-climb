@@ -17,7 +17,7 @@
   "phase": "active",
   "frozen": false,
   "frozen_at": null,
-  "last_updated": "2026-12-19T23:35:39.572351-06:00",
+  "last_updated": "2026-12-19T23:51:53.392895-06:00",
   "leaders": {
     "lp_race": null,
     "all_around": null
@@ -156,7 +156,10 @@
         "longest_win_streak": 0,
         "longest_loss_streak": 0,
         "main_role": null,
-        "is_support": false
+        "is_support": false,
+        "avg_win_lp": null,
+        "avg_loss_lp": null,
+        "valor_count": 0
       },
       "points": {
         "total": 0.0,
@@ -280,7 +283,10 @@
         "longest_win_streak": 0,
         "longest_loss_streak": 0,
         "main_role": null,
-        "is_support": false
+        "is_support": false,
+        "avg_win_lp": null,
+        "avg_loss_lp": null,
+        "valor_count": 0
       },
       "points": {
         "total": 4.0,
@@ -404,7 +410,10 @@
         "longest_win_streak": 0,
         "longest_loss_streak": 0,
         "main_role": null,
-        "is_support": false
+        "is_support": false,
+        "avg_win_lp": null,
+        "avg_loss_lp": null,
+        "valor_count": 0
       },
       "points": {
         "total": 4.0,
@@ -528,7 +537,10 @@
         "longest_win_streak": 0,
         "longest_loss_streak": 0,
         "main_role": null,
-        "is_support": false
+        "is_support": false,
+        "avg_win_lp": null,
+        "avg_loss_lp": null,
+        "valor_count": 0
       },
       "points": {
         "total": 4.0,
@@ -634,7 +646,10 @@
         "longest_win_streak": 0,
         "longest_loss_streak": 0,
         "main_role": null,
-        "is_support": false
+        "is_support": false,
+        "avg_win_lp": null,
+        "avg_loss_lp": null,
+        "valor_count": 0
       },
       "points": {
         "total": 0.0,
@@ -758,7 +773,10 @@
         "longest_win_streak": 0,
         "longest_loss_streak": 0,
         "main_role": null,
-        "is_support": false
+        "is_support": false,
+        "avg_win_lp": null,
+        "avg_loss_lp": null,
+        "valor_count": 0
       },
       "points": {
         "total": 4.0,
@@ -882,7 +900,10 @@
         "longest_win_streak": 0,
         "longest_loss_streak": 0,
         "main_role": null,
-        "is_support": false
+        "is_support": false,
+        "avg_win_lp": null,
+        "avg_loss_lp": null,
+        "valor_count": 0
       },
       "points": {
         "total": 4.0,
