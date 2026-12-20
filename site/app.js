@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const FALLBACK_DDRAGON = "14.24.1";
+  const FALLBACK_DDRAGON = "16.24.1";
   const TIER_BANDS = [
     { name: "Iron", min: 0, max: 400, color: "#7a7572" },
     { name: "Bronze", min: 400, max: 800, color: "#b0744f" },
@@ -1272,7 +1272,7 @@
 
   async function fetchLatestDdragonVersion() {
     try {
-      const res = await fetch("https://ddragon.leagueoflegends.com/api/versions.json");
+      const res = await fetch("https://ddragon.leagueoflegends.com/api/versions.json", { signal: AbortSignal.timeout(3000) });
       if (!res.ok) return;
       const versions = await res.json();
       if (Array.isArray(versions) && typeof versions[0] === "string" && versions[0]) {
@@ -1364,7 +1364,9 @@
       }, 120);
     });
 
-    await Promise.all([fetchLatestDdragonVersion(), loadData(useSample)]);
+    // Get the current patch first, so new icons and champions are found
+    await fetchLatestDdragonVersion();
+    await loadData(useSample);
   }
 
   document.addEventListener("DOMContentLoaded", init);
