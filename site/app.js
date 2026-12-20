@@ -480,6 +480,8 @@
   }
 
   const CHAMP_SPLASH_RE = /^[A-Za-z0-9]+$/;
+  // Shown until someone is in first place with a champion to show
+  const PLACEHOLDER_CHAMP = "Sona";
 
   function renderHeaderArt(payload) {
     const backdrop = document.getElementById("header-backdrop");
@@ -536,14 +538,9 @@
       if (img.complete && img.naturalWidth > 0) img.classList.add("is-loaded");
     };
 
-    if (leader && validSplash) {
-      const [leaderName] = splitRiotId(leader.riot_id);
-      const champLabel = topChamp.champion || validSplash;
-      captionEl.textContent = `${leaderName} leads on ${champLabel}`;
-      captionEl.classList.remove("hidden");
+    const showSplash = (champId) => {
       headerEl.classList.add("has-leader-art");
-
-      const desiredKey = `splash:${validSplash}`;
+      const desiredKey = `splash:${champId}`;
       if (state.headerArtKey === desiredKey) return;
 
       clearNode(backdrop);
@@ -557,17 +554,26 @@
         if (state.headerArtKey === desiredKey) img.classList.add("is-loaded");
       });
       img.addEventListener("error", () => {
-        if (state.headerArtKey === desiredKey) {
-          showCrestFallback(fallbackTier);
-        }
+        if (state.headerArtKey !== desiredKey) return;
+        captionEl.textContent = "";
+        captionEl.classList.add("hidden");
+        if (champId !== PLACEHOLDER_CHAMP) showSplash(PLACEHOLDER_CHAMP);
+        else showCrestFallback(fallbackTier);
       });
-      img.src = `https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${encodeURIComponent(validSplash)}_0.jpg`;
+      img.src = `https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${encodeURIComponent(champId)}_0.jpg`;
       backdrop.appendChild(img);
       if (img.complete && img.naturalWidth > 0) img.classList.add("is-loaded");
+    };
+
+    if (leader && validSplash) {
+      const [leaderName] = splitRiotId(leader.riot_id);
+      captionEl.textContent = `${leaderName} leads on ${topChamp.champion || validSplash}`;
+      captionEl.classList.remove("hidden");
+      showSplash(validSplash);
     } else {
-      const desiredKey = fallbackTier ? `crest:${fallbackTier}` : "none";
-      if (state.headerArtKey === desiredKey) return;
-      showCrestFallback(fallbackTier);
+      captionEl.textContent = "";
+      captionEl.classList.add("hidden");
+      showSplash(PLACEHOLDER_CHAMP);
     }
   }
 
