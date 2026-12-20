@@ -214,11 +214,12 @@ def make_participant(
     shields: int = 0,
     cc_time: int = 20,
     self_mitigated: int = 12000,
+    role_bound_item: int | None = 0,
 ) -> dict:
     item_list = list(items) if items is not None else [6655, 3020, 4645, 3089, 3157, 0, 3363]
     while len(item_list) < 7:
         item_list.append(0)
-    return {
+    part = {
         "puuid": puuid,
         "teamId": team_id,
         "win": win,
@@ -256,6 +257,9 @@ def make_participant(
             ]
         },
     }
+    if role_bound_item is not None:
+        part["roleBoundItem"] = role_bound_item
+    return part
 
 
 def base_config(players: list[dict], start: str = "2026-12-21 00:00", end: str = "2027-01-03 23:59") -> dict:
@@ -1523,6 +1527,131 @@ class TrackerTests(unittest.TestCase):
         api.match_detail_calls.clear()
         tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: now_dt + tracker.timedelta(minutes=10))
         self.assertEqual(api.match_detail_calls, {})
+
+    def test_true_ties_share_places_lp_and_carry_score(self) -> None:
+        players = [
+            {"key": "a#1", "riot_id": "Alpha#1", "eligible": True, "net_lp": 100, "carry_score": 7.5, "stats": {"win_rate": 0.6, "games": 5, "mvp_count": 2}},
+            {"key": "b#2", "riot_id": "Beta#2", "eligible": True, "net_lp": 100, "carry_score": 7.5, "stats": {"win_rate": 0.6, "games": 5, "mvp_count": 2}},
+            {"key": "c#3", "riot_id": "Gamma#3", "eligible": True, "net_lp": 100, "carry_score": 7.5, "stats": {"win_rate": 0.5, "games": 6, "mvp_count": 1}},
+            {"key": "d#4", "riot_id": "Delta#4", "eligible": False, "net_lp": 200, "carry_score": 9.0, "stats": {"win_rate": 1.0, "games": 2, "mvp_count": 2}},
+        ]
+        lp_board, aa_board, _ = tracker._rank_boards(players)
+        # Alpha & Beta are truly tied for 1st (same LP, win_rate, games); Gamma has lower win_rate -> 3rd
+        self.assertEqual([(e["riot_id"], e["place"]) for e in lp_board], [
+            ("Alpha#1", 1),
+            ("Beta#2", 1),
+            ("Gamma#3", 3),
+            ("Delta#4", None),
+        ])
+        # Alpha & Beta are truly tied for 1st (same Carry Score, mvp_count, games); Gamma has fewer MVPs -> 3rd
+        self.assertEqual([(e["riot_id"], e["place"]) for e in aa_board], [
+            ("Alpha#1", 1),
+            ("Beta#2", 1),
+            ("Gamma#3", 3),
+            ("Delta#4", None),
+        ])
+
+    def test_role_bound_item_saved_zero_and_backfilled(self) -> None:
+        self._write_cfg(base_config([{"riot_id": "PlayerA#1"}]))
+        api = FakeRiotAPI()
+        puuid = "p-a"
+        api.register_player("PlayerA#1", puuid, make_rank_entry("GOLD", "II", 50, 12, 10))
+        ms1 = int(tracker.datetime(2026, 12, 21, 10, 0, tzinfo=self.tz).timestamp() * 1000)
+        ms2 = int(tracker.datetime(2026, 12, 21, 11, 0, tzinfo=self.tz).timestamp() * 1000)
+
+        api.add_match("NA1_RB_1", make_match("NA1_RB_1", ms1, 1800, [
+            make_participant(puuid, 100, True, 5, 2, 12, position="UTILITY", role_bound_item=3869),
+        ]), puuid)
+        api.add_match("NA1_RB_MISSING", make_match("NA1_RB_MISSING", ms2, 1800, [
+            make_participant(puuid, 100, True, 6, 2, 4, position="MIDDLE", role_bound_item=None),
+        ]), puuid)
+
+        # Seed NA1_RB_1 in state without role_bound_item -> loads cleanly, then backfills once
+        with open(self.state_path, "w", encoding="utf-8") as f:
+            json.dump({
+                "version": 1, "frozen": False, "frozen_at": None,
+                "players": {
+                    "playera#1": {
+                        "riot_id": "PlayerA#1", "profile_icon_id": None, "snapshots": [],
+                        "games": {
+                            "NA1_RB_1": {
+                                "match_id": "NA1_RB_1", "game_start_ms": ms1, "game_end_ms": ms1 + 1800_000,
+                                "game_duration": 1800, "win": True, "kills": 5, "deaths": 2, "assists": 12,
+                                "team_kills": 15, "cs": 35, "gold_earned": 9000, "damage_to_champions": 9000,
+                                "vision_score": 60, "team_position": "UTILITY", "champion": "Thresh",
+                                "ddragon_champion": "Thresh", "pentakills": 0,
+                                "items": [3869, 3117, 3190, 0, 0, 0, 3364], "summoner_spells": [4, 14],
+                                "keystone_rune": 8465, "primary_style": 8400, "secondary_style": 8300,
+                                "champ_level": 13, "opponent": None,
+                                "match_players": [{"t": 0, "w": 1, "r": "UTILITY", "me": 1, "k": 5, "d": 2, "a": 12, "dmg": 9000, "gold": 9000, "cs": 35, "vis": 60, "obj": 1000, "util": 12000}],
+                            }
+                        },
+                        "skipped_match_ids": [], "update_error": None, "finalized": False, "finalized_at": None,
+                    }
+                },
+            }, f)
+
+        cfg = tracker.load_json_file(self.cfg_path)
+        st = tracker.load_json_file(self.state_path)
+        tz = tracker.get_timezone(cfg["tournament"]["timezone"])
+        s_dt = tracker.parse_config_datetime(cfg["tournament"]["start"], tz)
+        e_dt = tracker.parse_config_datetime(cfg["tournament"]["end"], tz, is_end=True)
+        now_dt = tracker.datetime(2026, 12, 21, 12, 0, tzinfo=tz)
+
+        # Older game missing role_bound_item loads with zero errors
+        pre_payload = tracker.build_site_payload(cfg, st, now_dt, s_dt, e_dt, "active")
+        self.assertEqual(len(pre_payload["players"][0]["recent_games"]), 1)
+
+        # Run tracker: backfills role_bound_item=3869 for NA1_RB_1 and stores 0 for missing roleBoundItem
+        factory = self._make_client_factory(api)
+        p1 = tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: now_dt)
+        games = {g["match_id"]: g for g in p1["players"][0]["recent_games"]}
+        self.assertEqual(games["NA1_RB_1"]["role_bound_item"], 3869)
+        self.assertEqual(games["NA1_RB_MISSING"]["role_bound_item"], 0)
+
+        # Next run does not re-download either match
+        api.match_detail_calls.clear()
+        tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: now_dt + tracker.timedelta(minutes=5))
+        self.assertEqual(api.match_detail_calls, {})
+
+    def test_player_links_sanitization_blocks_unsafe_urls(self) -> None:
+        valid = tracker.sanitize_player_links({
+            "riot_id": "PlayerA#1",
+            "twitch": "https://www.twitch.tv/kaostanza",
+            "youtube": "https://youtube.com/@kaostanza",
+            "x": "https://x.com/kaostanza",
+        })
+        self.assertEqual(valid, {
+            "twitch": "https://www.twitch.tv/kaostanza",
+            "youtube": "https://youtube.com/@kaostanza",
+            "x": "https://x.com/kaostanza",
+        })
+
+        nested_twitter = tracker.sanitize_player_links({
+            "riot_id": "PlayerB#2",
+            "links": {
+                "twitch": "https://twitch.tv/streamer",
+                "youtube": "https://youtu.be/abc123",
+                "x": "https://twitter.com/streamer",
+            },
+        })
+        self.assertEqual(len(nested_twitter), 3)
+
+        unsafe = tracker.sanitize_player_links({
+            "riot_id": "Bad#1",
+            "twitch": "http://twitch.tv/insecure",
+            "youtube": "javascript:alert(1)",
+            "x": "https://twitch.tv/wrong_platform",
+        })
+        self.assertEqual(unsafe, {})
+
+        spoofed = tracker.sanitize_player_links({
+            "riot_id": "Spoof#1",
+            "twitch": "https://twitch.tv.evil.com/user",
+            "youtube": "https://youtube.com@evil.com/user",
+            "x": "https://x.com/bad url",
+        })
+        self.assertEqual(spoofed, {})
 
 
 if __name__ == "__main__":

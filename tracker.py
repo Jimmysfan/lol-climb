@@ -604,7 +604,41 @@ _DETAIL_KEYS = (
     "champ_level",
     "opponent",
     "match_players",
+    "role_bound_item",
 )
+
+ALLOWED_LINK_HOSTS: dict[str, set[str]] = {
+    "twitch": {"twitch.tv", "www.twitch.tv", "m.twitch.tv"},
+    "youtube": {"youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be"},
+    "x": {"x.com", "www.x.com", "twitter.com", "www.twitter.com", "mobile.twitter.com"},
+}
+
+
+def sanitize_player_links(player_cfg: dict[str, Any]) -> dict[str, str]:
+    """Return validated https social links for twitch, youtube, and x only."""
+    links_obj = player_cfg.get("links") if isinstance(player_cfg.get("links"), dict) else {}
+    out: dict[str, str] = {}
+    for platform, allowed_hosts in ALLOWED_LINK_HOSTS.items():
+        raw = player_cfg.get(platform)
+        if raw is None:
+            raw = links_obj.get(platform)
+        if not isinstance(raw, str):
+            continue
+        url = raw.strip()
+        if not url or any(ch.isspace() or ord(ch) < 32 for ch in url):
+            continue
+        try:
+            parsed = urllib.parse.urlparse(url)
+        except ValueError:
+            continue
+        if parsed.scheme.lower() != "https":
+            continue
+        if parsed.username is not None or parsed.password is not None:
+            continue
+        host = (parsed.hostname or "").lower()
+        if host in allowed_hosts:
+            out[platform] = url
+    return out
 
 
 def _extract_participant_loadout(participant: dict[str, Any]) -> dict[str, Any]:
@@ -630,6 +664,7 @@ def _extract_participant_loadout(participant: dict[str, Any]) -> dict[str, Any]:
                 secondary_style = int(styles[1].get("style", 0) or 0)
     return {
         "items": items,
+        "role_bound_item": int(participant.get("roleBoundItem", 0) or 0),
         "summoner_spells": summoner_spells,
         "keystone_rune": keystone_rune,
         "primary_style": primary_style,
@@ -737,6 +772,7 @@ def _extract_player_game(
         "ddragon_champion": normalize_ddragon_champion(raw_champ),
         "pentakills": int(target.get("pentaKills", 0) or 0),
         "items": loadout["items"],
+        "role_bound_item": loadout["role_bound_item"],
         "summoner_spells": loadout["summoner_spells"],
         "keystone_rune": loadout["keystone_rune"],
         "primary_style": loadout["primary_style"],
@@ -1230,6 +1266,7 @@ def _compute_player_summary(
         "key": player_key,
         "riot_id": player_state.get("riot_id") or player_cfg["riot_id"],
         "profile_icon_id": player_state.get("profile_icon_id"),
+        "links": sanitize_player_links(player_cfg),
         "update_error": player_state.get("update_error"),
         "eligible": eligible,
         "eligibility_progress": f"{num_games} of {min_games} games",
@@ -1595,22 +1632,44 @@ def _rank_boards(players_data: list[dict[str, Any]]) -> tuple[list[dict[str, Any
     aa_sorted = sorted(players_data, key=aa_sort_key)
 
     lp_board = []
+    prev_lp_sig: Any = None
+    prev_lp_place: int | None = None
     for idx, p in enumerate(lp_sorted, start=1):
+        place: int | None = None
+        if p["eligible"]:
+            sig = (p["net_lp"], p["stats"]["win_rate"], p["stats"]["games"])
+            if sig == prev_lp_sig and prev_lp_place is not None:
+                place = prev_lp_place
+            else:
+                place = idx
+                prev_lp_sig = sig
+                prev_lp_place = place
         lp_board.append({
             "key": p["key"],
             "riot_id": p["riot_id"],
-            "place": idx if p["eligible"] else None,
+            "place": place,
             "eligible": p["eligible"],
             "net_lp": p["net_lp"],
         })
 
     aa_board = []
+    prev_aa_sig: Any = None
+    prev_aa_place: int | None = None
     for idx, p in enumerate(aa_sorted, start=1):
         cs = p.get("carry_score")
+        place = None
+        if p["eligible"] and cs is not None:
+            sig = (cs, int(p["stats"].get("mvp_count", 0)), int(p["stats"].get("games", 0)))
+            if sig == prev_aa_sig and prev_aa_place is not None:
+                place = prev_aa_place
+            else:
+                place = idx
+                prev_aa_sig = sig
+                prev_aa_place = place
         aa_board.append({
             "key": p["key"],
             "riot_id": p["riot_id"],
-            "place": idx if (p["eligible"] and cs is not None) else None,
+            "place": place,
             "eligible": p["eligible"],
             "carry_score": cs,
         })

@@ -41,7 +41,6 @@
     sampleBundle: null,
     samplePhase: "active",
     sampleLoadedAt: 0,
-    hoveredKey: null,
     sortMode: "lp_race",
     lastIsPhone: window.innerWidth <= 768,
     chartMode: "lp",
@@ -179,25 +178,133 @@
     return wrap;
   }
 
-  function createValorShieldSvg() {
+  function createAegisImg(sizePx) {
+    const sz = sizePx || 20;
+    const img = document.createElement("img");
+    img.src = "./img/aegis.png";
+    img.alt = "Aegis of Valor";
+    img.className = "aegis-icon";
+    img.width = sz;
+    img.height = sz;
+    return img;
+  }
+
+  function createLockSvg() {
     const svgNS = "http://www.w3.org/2000/svg";
     const svg = document.createElementNS(svgNS, "svg");
-    svg.setAttribute("class", "valor-icon");
+    svg.setAttribute("class", "rank-lock-icon");
     svg.setAttribute("viewBox", "0 0 16 16");
+    svg.setAttribute("width", "12");
+    svg.setAttribute("height", "12");
+    svg.setAttribute("aria-label", "Rank locked");
+    const title = document.createElementNS(svgNS, "title");
+    title.textContent = "Final rank locked";
+    svg.appendChild(title);
+
+    const body = document.createElementNS(svgNS, "rect");
+    body.setAttribute("x", "3");
+    body.setAttribute("y", "7");
+    body.setAttribute("width", "10");
+    body.setAttribute("height", "7");
+    body.setAttribute("rx", "1.5");
+    body.setAttribute("fill", "currentColor");
+    svg.appendChild(body);
+
+    const shackle = document.createElementNS(svgNS, "path");
+    shackle.setAttribute("d", "M5.2 7V5a2.8 2.8 0 0 1 5.6 0v2");
+    shackle.setAttribute("fill", "none");
+    shackle.setAttribute("stroke", "currentColor");
+    shackle.setAttribute("stroke-width", "1.5");
+    svg.appendChild(shackle);
+    return svg;
+  }
+
+  const ALLOWED_LINK_HOSTS = {
+    twitch: new Set(["twitch.tv", "www.twitch.tv", "m.twitch.tv"]),
+    youtube: new Set(["youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be"]),
+    x: new Set(["x.com", "www.x.com", "twitter.com", "www.twitter.com", "mobile.twitter.com"]),
+  };
+
+  function sanitizePlayerLinks(rawLinks) {
+    if (!rawLinks || typeof rawLinks !== "object") return {};
+    const out = {};
+    Object.keys(ALLOWED_LINK_HOSTS).forEach((platform) => {
+      const raw = rawLinks[platform];
+      if (typeof raw !== "string") return;
+      const trimmed = raw.trim();
+      if (!trimmed || /\s/.test(trimmed)) return;
+      try {
+        const u = new URL(trimmed);
+        if (u.protocol !== "https:" || u.username || u.password) return;
+        if (ALLOWED_LINK_HOSTS[platform].has(u.hostname.toLowerCase())) {
+          out[platform] = trimmed;
+        }
+      } catch (_) {
+        // Ignore invalid URLs
+      }
+    });
+    return out;
+  }
+
+  function createSocialIconSvg(platform) {
+    const svgNS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("class", "player-link-icon");
+    svg.setAttribute("viewBox", "0 0 16 16");
+    svg.setAttribute("width", "13");
+    svg.setAttribute("height", "13");
     svg.setAttribute("aria-hidden", "true");
     const path = document.createElementNS(svgNS, "path");
-    path.setAttribute("d", "M8 1.2L2.5 3.4v4.1c0 3.3 2.3 6.1 5.5 7.2 3.2-1.1 5.5-3.9 5.5-7.2V3.4L8 1.2z");
-    path.setAttribute("fill", "none");
-    path.setAttribute("stroke", "#d4a84f");
-    path.setAttribute("stroke-width", "1.4");
-    const inner = document.createElementNS(svgNS, "path");
-    inner.setAttribute("d", "M8 3.6v8.2");
-    inner.setAttribute("stroke", "#d4a84f");
-    inner.setAttribute("stroke-width", "1.2");
-    inner.setAttribute("stroke-linecap", "round");
+    path.setAttribute("fill", "currentColor");
+    if (platform === "twitch") {
+      path.setAttribute("d", "M2.5 1L1 4v9.5h3.5V15h2l1.5-1.5H10.5L14 10V1H2.5zm10 8.5l-2 2H7.5L6 13v-1.5H3.5V2.5h9v7zM10.2 4.5h1.3v3.8h-1.3V4.5zm-3.2 0h1.3v3.8H7V4.5z");
+    } else if (platform === "youtube") {
+      path.setAttribute("d", "M14.7 4.4a1.8 1.8 0 0 0-1.3-1.3C12.2 2.8 8 2.8 8 2.8s-4.2 0-5.4.3A1.8 1.8 0 0 0 1.3 4.4C1 5.6 1 8 1 8s0 2.4.3 3.6a1.8 1.8 0 0 0 1.3 1.3c1.2.3 5.4.3 5.4.3s4.2 0 5.4-.3a1.8 1.8 0 0 0 1.3-1.3C15 10.4 15 8 15 8s0-2.4-.3-3.6zM6.5 10.2V5.8L10.3 8l-3.8 2.2z");
+    } else {
+      path.setAttribute("d", "M12.2 1.8h2.2l-4.8 5.5 5.6 6.9h-4.4L7.3 9.7l-3.9 4.5H1.2l5.1-5.8L1 1.8h4.5l3.1 4.1 3.6-4.1zm-.8 11.1h1.2L4.9 3H3.6l7.8 9.9z");
+    }
     svg.appendChild(path);
-    svg.appendChild(inner);
     return svg;
+  }
+
+  function buildPlayerLinksNode(player) {
+    const links = sanitizePlayerLinks(player && player.links);
+    const entries = Object.entries(links);
+    if (entries.length === 0) return null;
+    const wrap = el("span", "player-links");
+    const labels = { twitch: "Twitch", youtube: "YouTube", x: "X" };
+    entries.forEach(([platform, url]) => {
+      const a = document.createElement("a");
+      a.href = url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.className = "player-link-a";
+      a.setAttribute("aria-label", `${player.riot_id} on ${labels[platform] || platform}`);
+      a.title = labels[platform] || platform;
+      a.addEventListener("click", (ev) => ev.stopPropagation());
+      a.appendChild(createSocialIconSvg(platform));
+      wrap.appendChild(a);
+    });
+    return wrap;
+  }
+
+  function appendSignedLpParts(container, val, numClass) {
+    const n = val === null || val === undefined ? 0 : Math.round(Number(val));
+    const numTxt = n > 0 ? `+${n}` : `${n}`;
+    container.appendChild(el("span", numClass, numTxt));
+    container.appendChild(el("span", "lp-unit", "LP"));
+  }
+
+  function appendRankDisplayParts(container, displayStr, tierClass) {
+    const text = String(displayStr || "");
+    if (text.endsWith(" LP")) {
+      const wrap = el("span", "metric-inline");
+      wrap.appendChild(el("span", tierClass, text.slice(0, -3)));
+      wrap.appendChild(el("span", "lp-unit", "LP"));
+      container.appendChild(wrap);
+    } else {
+      container.appendChild(el("span", tierClass, text));
+    }
   }
 
   function tierClassName(tier) {
@@ -346,10 +453,10 @@
       return svg;
     }
 
-    const minD = Math.min(0, ...deltas);
-    const maxD = Math.max(0, ...deltas);
-    const span = Math.max(20, maxD - minD);
-    const padX = 4;
+    const minD = Math.min(...deltas);
+    const maxD = Math.max(...deltas);
+    const span = Math.max(10, maxD - minD);
+    const padX = 3;
     const padY = 4;
     const w = 62 - padX * 2;
     const h = 22 - padY * 2;
@@ -370,16 +477,16 @@
     );
     path.setAttribute("fill", "none");
     path.setAttribute("stroke", strokeColor);
-    path.setAttribute("stroke-width", "1.75");
-    path.setAttribute("stroke-linecap", "round");
-    path.setAttribute("stroke-linejoin", "round");
+    path.setAttribute("stroke-width", "1.25");
+    path.setAttribute("stroke-linecap", "butt");
+    path.setAttribute("stroke-linejoin", "miter");
     svg.appendChild(path);
 
     const [lx, ly] = coords[coords.length - 1];
     const dot = document.createElementNS(svgNS, "circle");
     dot.setAttribute("cx", lx.toFixed(1));
     dot.setAttribute("cy", ly.toFixed(1));
-    dot.setAttribute("r", "2.1");
+    dot.setAttribute("r", "2");
     dot.setAttribute("fill", strokeColor);
     svg.appendChild(dot);
 
@@ -417,44 +524,36 @@
     return wrap;
   }
 
-  function buildItemsBlock(items) {
+  function buildItemsBlock(items, roleBoundItem) {
     const list = Array.isArray(items) ? items : [0, 0, 0, 0, 0, 0, 0];
-    const wrap = el("div", "items-wrap");
-    const grid = el("div", "items-grid");
+    const orderedIds = [
+      Number(list[0] || 0),
+      Number(list[1] || 0),
+      Number(list[2] || 0),
+      Number(list[6] || 0),
+      Number(list[3] || 0),
+      Number(list[4] || 0),
+      Number(list[5] || 0),
+      Number(roleBoundItem || 0),
+    ];
+    const grid = el("div", "items-grid-4x2");
 
-    for (let i = 0; i < 6; i++) {
-      const id = Number(list[i] || 0);
+    orderedIds.forEach((id, idx) => {
       const slot = el("div", "item-slot");
       const url = itemIconUrl(id);
       if (url) {
         const img = document.createElement("img");
         img.src = url;
-        img.alt = `Item ${id}`;
-        img.width = 21;
-        img.height = 21;
+        img.alt = idx === 3 ? `Trinket ${id}` : (idx === 7 ? `Role quest item ${id}` : `Item ${id}`);
+        img.width = 22;
+        img.height = 22;
         img.loading = "lazy";
         img.addEventListener("error", () => img.remove());
         slot.appendChild(img);
       }
       grid.appendChild(slot);
-    }
-    wrap.appendChild(grid);
-
-    const trinketId = Number(list[6] || 0);
-    const trinket = el("div", "trinket-slot");
-    const tUrl = itemIconUrl(trinketId);
-    if (tUrl) {
-      const img = document.createElement("img");
-      img.src = tUrl;
-      img.alt = `Trinket ${trinketId}`;
-      img.width = 21;
-      img.height = 21;
-      img.loading = "lazy";
-      img.addEventListener("error", () => img.remove());
-      trinket.appendChild(img);
-    }
-    wrap.appendChild(trinket);
-    return wrap;
+    });
+    return grid;
   }
 
   function buildLpCellNode(g, player) {
@@ -471,12 +570,14 @@
       const crest = createRankCrest(tierForCrest, "match-lp-crest", 18);
       if (crest) lpWrap.appendChild(crest);
     }
-    lpWrap.appendChild(el("span", lpClass(g.lp_change), formatSignedLp(g.lp_change)));
+
+    const numClass = g.is_valor ? "lp-aegis" : lpClass(g.lp_change);
     if (g.is_valor) {
-      const shield = createValorShieldSvg();
-      shield.setAttribute("title", "Aegis of Valor win");
-      lpWrap.appendChild(shield);
+      lpWrap.title = "Aegis of Valor win, estimated from LP gained";
     }
+    const valSpan = el("span", "metric-inline");
+    appendSignedLpParts(valSpan, g.lp_change, numClass);
+    lpWrap.appendChild(valSpan);
     return lpWrap;
   }
 
@@ -540,7 +641,7 @@
   function buildLpValueNode(player, isLeader) {
     const wrap = el("span", "metric-inline");
     if (!player.current_rank) return wrap;
-    wrap.appendChild(el("span", `lp-val ${lpClass(player.net_lp)}`, formatSignedLp(player.net_lp)));
+    appendSignedLpParts(wrap, player.net_lp, `lp-val ${lpClass(player.net_lp)}`);
     if (isLeader) {
       wrap.appendChild(createCrownSvg("LP climbed leader"));
     }
@@ -599,15 +700,58 @@
     return copy;
   }
 
+  function computePlacesForSorted(sortedPlayers, mode) {
+    const places = [];
+    let prevSig = null;
+    let prevPlace = null;
+    sortedPlayers.forEach((p, idx) => {
+      let place = null;
+      if (p.eligible) {
+        let sig = null;
+        if (mode === "carry_score") {
+          const cs = getPlayerCarryScore(p);
+          if (cs !== null) {
+            sig = `${cs}|${Number((p.stats && p.stats.mvp_count) || 0)}|${Number((p.stats && p.stats.games) || 0)}`;
+          }
+        } else {
+          const lp = p.net_lp !== null && p.net_lp !== undefined ? Number(p.net_lp) : "none";
+          sig = `${lp}|${Number((p.stats && p.stats.win_rate) || 0)}|${Number((p.stats && p.stats.games) || 0)}`;
+        }
+        if (sig !== null) {
+          if (sig === prevSig && prevPlace !== null) {
+            place = prevPlace;
+          } else {
+            place = idx + 1;
+            prevSig = sig;
+            prevPlace = place;
+          }
+        }
+      }
+      places.push(place);
+    });
+    return places;
+  }
+
   function getWinnerKeys(playersList) {
     const lpSorted = sortPlayersForMode(playersList, "lp_race");
-    const lpLeader = lpSorted.find((p) => p.eligible && p.net_lp !== null && p.net_lp !== undefined);
+    const lpPlaces = computePlacesForSorted(lpSorted, "lp_race");
+    const lpLeaderKeys = new Set();
+    lpSorted.forEach((p, idx) => {
+      if (lpPlaces[idx] === 1 && p.net_lp !== null && p.net_lp !== undefined) {
+        lpLeaderKeys.add(p.key);
+      }
+    });
+
     const csSorted = sortPlayersForMode(playersList, "carry_score");
-    const csLeader = csSorted.find((p) => p.eligible && getPlayerCarryScore(p) !== null);
-    return {
-      lpLeaderKey: lpLeader ? lpLeader.key : null,
-      carryLeaderKey: csLeader ? csLeader.key : null,
-    };
+    const csPlaces = computePlacesForSorted(csSorted, "carry_score");
+    const carryLeaderKeys = new Set();
+    csSorted.forEach((p, idx) => {
+      if (csPlaces[idx] === 1 && getPlayerCarryScore(p) !== null) {
+        carryLeaderKeys.add(p.key);
+      }
+    });
+
+    return { lpLeaderKeys, carryLeaderKeys };
   }
 
   function buildExpandedRow(player, colCount, payload) {
@@ -645,7 +789,7 @@
       const peakWrap = el("span", "strip-val");
       const crest = createRankCrest(player.peak_rank.tier, "fact-crest", 16);
       if (crest) peakWrap.appendChild(crest);
-      peakWrap.appendChild(el("span", tierClassName(player.peak_rank.tier), player.peak_rank.display));
+      appendRankDisplayParts(peakWrap, player.peak_rank.display, tierClassName(player.peak_rank.tier));
       addStripItem("Peak rank", peakWrap);
     } else {
       addStripItem("Peak rank", "Unranked");
@@ -657,7 +801,10 @@
     addStripItem("MVPs", String(player.stats.mvp_count || 0));
     addStripItem("ACEs", String(player.stats.ace_count || 0));
     if (player.stats.valor_count > 0) {
-      addStripItem("Valor wins", `x${player.stats.valor_count}`);
+      const vWrap = el("span", "valor-badge");
+      vWrap.appendChild(createAegisImg(20));
+      vWrap.appendChild(el("span", "", `x${player.stats.valor_count}`));
+      addStripItem("Valor wins", vWrap);
     }
     inner.appendChild(strip);
 
@@ -688,21 +835,22 @@
           line1.appendChild(l1Left);
 
           const kdaStack = el("div", "match-kda-stack");
-          kdaStack.appendChild(el("span", "match-kda-raw", `${g.kills}/${g.deaths}/${g.assists}`));
+          kdaStack.appendChild(el("span", "match-kda-raw", `${g.kills} / ${g.deaths} / ${g.assists}`));
           kdaStack.appendChild(el("span", "match-kda-sub", `${kdaVal.toFixed(1)} KDA`));
           line1.appendChild(kdaStack);
           line1.appendChild(buildMatchScoreNode(g));
           line1.appendChild(buildLpCellNode(g, player));
 
           const line2 = el("div", "match-line2");
-          line2.appendChild(buildItemsBlock(g.items));
-          line2.appendChild(el("span", "match-muted", `${formatTimeAgo(g.game_start_ms, nowMs)} (${formatDuration(g.game_duration)})`));
+          line2.appendChild(buildItemsBlock(g.items, g.role_bound_item));
+          const timeSpan = el("span", "match-time", `${formatTimeAgo(g.game_start_ms, nowMs)} (${formatDuration(g.game_duration)})`);
+          line2.appendChild(timeSpan);
 
           row.appendChild(line1);
           row.appendChild(line2);
         } else {
-          row.appendChild(el("span", "match-muted", formatTimeAgo(g.game_start_ms, nowMs)));
-          row.appendChild(el("span", "match-muted", formatDuration(g.game_duration)));
+          row.appendChild(el("span", "match-time", formatTimeAgo(g.game_start_ms, nowMs)));
+          row.appendChild(el("span", "match-dur", formatDuration(g.game_duration)));
           row.appendChild(buildLoadoutSide(cName, g.summoner_spells, g.keystone_rune, g.secondary_style, false));
           row.appendChild(el("span", "match-vs", g.opponent ? "vs" : ""));
           if (g.opponent && g.opponent.champion) {
@@ -716,11 +864,11 @@
 
           const kdaStack = el("div", "match-kda-stack");
           kdaStack.appendChild(el("span", "match-kda-raw", `${g.kills} / ${g.deaths} / ${g.assists}`));
-          kdaStack.appendChild(el("span", "match-kda-sub", `${kdaVal.toFixed(1)} KDA, ${formatPct(kpVal)} KP`));
+          kdaStack.appendChild(el("span", "match-kda-sub", `${kdaVal.toFixed(1)} KDA · ${formatPct(kpVal)} KP`));
           row.appendChild(kdaStack);
 
           row.appendChild(buildMatchScoreNode(g));
-          row.appendChild(buildItemsBlock(g.items));
+          row.appendChild(buildItemsBlock(g.items, g.role_bound_item));
           row.appendChild(buildLpCellNode(g, player));
         }
 
@@ -788,8 +936,10 @@
 
     const playersList = payload.players || [];
     const sortedPlayers = sortPlayersForMode(playersList, state.sortMode);
-    const { lpLeaderKey, carryLeaderKey } = getWinnerKeys(playersList);
+    const places = computePlacesForSorted(sortedPlayers, state.sortMode);
+    const { lpLeaderKeys, carryLeaderKeys } = getWinnerKeys(playersList);
     const anyQualified = playersList.some((p) => p.eligible);
+    const isFinalLocked = payload.phase === "finished" || Boolean(payload.frozen);
     const maxGames = Math.max(1, ...playersList.map((p) => Number(p.stats.games || 0)));
     const minGames = Number((payload.tournament && payload.tournament.min_games) || 3);
     const colCount = 13;
@@ -824,17 +974,21 @@
         }
       });
 
-      const isLpLeader = p.key === lpLeaderKey;
-      const isCarryLeader = p.key === carryLeaderKey;
+      const isLpLeader = lpLeaderKeys.has(p.key);
+      const isCarryLeader = carryLeaderKeys.has(p.key);
       const carryScore = getPlayerCarryScore(p);
 
-      // 1. Place (follows active sort for eligible players)
-      const placeNum = anyQualified && p.eligible ? idx + 1 : null;
+      // 1. Place (follows active sort; true ties share a place with soft top-3 glow)
+      const placeNum = anyQualified ? places[idx] : null;
       const placeText = placeNum ? String(placeNum) : "";
       const placeClass = placeNum && placeNum <= 3 ? `place-${placeNum}` : "";
-      tr.appendChild(el("td", `cell-place ${placeClass}`, placeText));
+      const tdPlace = el("td", "cell-place");
+      if (placeText) {
+        tdPlace.appendChild(el("span", `place-badge ${placeClass}`, placeText));
+      }
+      tr.appendChild(tdPlace);
 
-      // 2. Player (+ mobile 2-line layout with both LP climbed and Carry Score)
+      // 2. Player (+ optional links + mobile 2-line layout with both LP climbed and Carry Score)
       const tdPlayer = el("td", "cell-player");
       const [gameName, tagPart] = splitRiotId(p.riot_id);
       const avatar = createAvatarImg(
@@ -849,6 +1003,8 @@
       const nameLine = el("div", "player-name-line");
       nameLine.appendChild(el("span", "player-game-name", gameName));
       if (tagPart) nameLine.appendChild(el("span", "player-tag", tagPart));
+      const linksNode = buildPlayerLinksNode(p);
+      if (linksNode) nameLine.appendChild(linksNode);
       pText.appendChild(nameLine);
 
       const notes = [];
@@ -877,7 +1033,8 @@
       if (p.current_rank) {
         const crest = createRankCrest(p.current_rank.tier, "rank-crest", 18);
         if (crest) mRankWrap.appendChild(crest);
-        mRankWrap.appendChild(el("span", tierClassName(p.current_rank.tier), p.current_rank.display));
+        if (isFinalLocked) mRankWrap.appendChild(createLockSvg());
+        appendRankDisplayParts(mRankWrap, p.current_rank.display, tierClassName(p.current_rank.tier));
       } else {
         mRankWrap.appendChild(el("span", "rank-sub", "Unranked"));
       }
@@ -907,7 +1064,10 @@
         const crest = createRankCrest(p.current_rank.tier, "rank-crest", 24);
         if (crest) rankWrap.appendChild(crest);
         const rText = el("div");
-        rText.appendChild(el("div", `rank-main ${tierClassName(p.current_rank.tier)}`, p.current_rank.display));
+        const rMain = el("div", `rank-main ${tierClassName(p.current_rank.tier)}`);
+        if (isFinalLocked) rMain.appendChild(createLockSvg());
+        appendRankDisplayParts(rMain, p.current_rank.display, "");
+        rText.appendChild(rMain);
         const subText =
           p.start_rank && p.start_rank.display !== p.current_rank.display
             ? `from ${p.start_rank.display}`
@@ -954,8 +1114,12 @@
         wlLeft.appendChild(el("span", "wl-l", `${p.stats.losses}L`));
         wlLeft.appendChild(el("span", "wl-wr", formatPct(p.stats.win_rate)));
         wlTop.appendChild(wlLeft);
-        const totalRight = p.stats.games < minGames ? `${p.stats.games}/${minGames}` : String(p.stats.games);
-        wlTop.appendChild(el("span", "wl-total", totalRight));
+        const totalSpan = el("span", "wl-total");
+        totalSpan.appendChild(el("span", "wl-count-gold", String(p.stats.games)));
+        if (p.stats.games < minGames) {
+          totalSpan.appendChild(el("span", "wl-count-denom", `/${minGames}`));
+        }
+        wlTop.appendChild(totalSpan);
         tdWl.appendChild(wlTop);
 
         const track = el("div", "wl-track");
@@ -987,8 +1151,8 @@
         const tdValor = el("td", "cell-valor");
         if (p.stats.valor_count > 0) {
           const badge = el("span", "valor-badge");
-          badge.title = "Wins where Aegis of Valor doubled the LP. Estimated from LP gained.";
-          badge.appendChild(createValorShieldSvg());
+          badge.title = "Aegis of Valor win, estimated from LP gained";
+          badge.appendChild(createAegisImg(20));
           badge.appendChild(el("span", "", `x${p.stats.valor_count}`));
           tdValor.appendChild(badge);
         }

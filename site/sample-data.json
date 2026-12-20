@@ -133,6 +133,7 @@
         "key": "firebird#bravo",
         "riot_id": "Firebird#bravo",
         "profile_icon_id": 588,
+        "links": {},
         "update_error": null,
         "eligible": false,
         "eligibility_progress": "0 of 3 games",
@@ -245,6 +246,7 @@
         "key": "agented15#1501",
         "riot_id": "AgentED15#1501",
         "profile_icon_id": 685,
+        "links": {},
         "update_error": null,
         "eligible": false,
         "eligibility_progress": "0 of 3 games",
@@ -357,6 +359,7 @@
         "key": "ibg emperor#7600",
         "riot_id": "IBG Emperor#7600",
         "profile_icon_id": 1114,
+        "links": {},
         "update_error": null,
         "eligible": false,
         "eligibility_progress": "0 of 3 games",
@@ -469,6 +472,7 @@
         "key": "wyattcool#2013",
         "riot_id": "Wyattcool#2013",
         "profile_icon_id": 29,
+        "links": {},
         "update_error": null,
         "eligible": false,
         "eligibility_progress": "0 of 3 games",
@@ -563,6 +567,7 @@
         "key": "theseatbelt#five2",
         "riot_id": "TheSeatbelt#Five2",
         "profile_icon_id": 508,
+        "links": {},
         "update_error": null,
         "eligible": false,
         "eligibility_progress": "0 of 3 games",
@@ -675,6 +680,7 @@
         "key": "danielzbozz#lol",
         "riot_id": "Danielzbozz#LoL",
         "profile_icon_id": 785,
+        "links": {},
         "update_error": null,
         "eligible": false,
         "eligibility_progress": "0 of 3 games",
@@ -787,6 +793,7 @@
         "key": "cn adking#ruki",
         "riot_id": "CN ADKING#ruki",
         "profile_icon_id": 937,
+        "links": {},
         "update_error": null,
         "eligible": false,
         "eligibility_progress": "0 of 3 games",
@@ -973,18 +980,18 @@
           "net_lp": 95
         },
         {
-          "key": "theseatbelt#five2",
-          "riot_id": "TheSeatbelt#Five2",
+          "key": "ibg emperor#7600",
+          "riot_id": "IBG Emperor#7600",
           "place": 3,
           "eligible": true,
           "net_lp": 82
         },
         {
-          "key": "ibg emperor#7600",
-          "riot_id": "IBG Emperor#7600",
-          "place": 4,
+          "key": "theseatbelt#five2",
+          "riot_id": "TheSeatbelt#Five2",
+          "place": 3,
           "eligible": true,
-          "net_lp": 48
+          "net_lp": 82
         },
         {
           "key": "agented15#1501",
@@ -1065,6 +1072,7 @@
         "key": "firebird#bravo",
         "riot_id": "Firebird#bravo",
         "profile_icon_id": 588,
+        "links": {},
         "update_error": null,
         "eligible": true,
         "eligibility_progress": "7 of 3 games",
@@ -1206,6 +1214,7 @@
               0,
               3363
             ],
+            "role_bound_item": 0,
             "summoner_spells": [
               4,
               14
@@ -1260,6 +1269,7 @@
               0,
               3363
             ],
+            "role_bound_item": 0,
             "summoner_spells": [
               4,
               14
@@ -1314,6 +1324,7 @@
               0,
               3363
             ],
+            "role_bound_item": 0,
             "summoner_spells": [
               4,
               14
@@ -1374,6 +1385,7 @@
               3135,
               3363
             ],
+            "role_bound_item": 3870,
             "summoner_spells": [
               4,
               14
@@ -1434,6 +1446,7 @@
               0,
               3363
             ],
+            "role_bound_item": 0,
             "summoner_spells": [
               4,
               14
@@ -1494,6 +1507,7 @@
               0,
               3363
             ],
+            "role_bound_item": 0,
             "summoner_spells": [
               4,
               14
@@ -1554,6 +1568,7 @@
               0,
               3363
             ],
+            "role_bound_item": 3869,
             "summoner_spells": [
               4,
               14
@@ -1651,6 +1666,7 @@
         "key": "agented15#1501",
         "riot_id": "AgentED15#1501",
         "profile_icon_id": 685,
+        "links": {},
         "update_error": null,
         "eligible": true,
         "eligibility_progress": "4 of 3 games",
@@ -1800,6 +1816,7 @@
               0,
               3363
             ],
+            "role_bound_item": 0,
             "summoner_spells": [
               4,
               14
@@ -1860,6 +1877,7 @@
               0,
               3363
             ],
+            "role_bound_item": 0,
             "summoner_spells": [
               4,
               14
@@ -1920,6 +1938,7 @@
               0,
               3363
             ],
+            "role_bound_item": 0,
             "summoner_spells": [
               4,
               14
@@ -1980,6 +1999,7 @@
               0,
               3363
             ],
+            "role_bound_item": 0,
             "summoner_spells": [
               4,
               14
@@ -2061,6 +2081,7 @@
         "key": "ibg emperor#7600",
         "riot_id": "IBG Emperor#7600",
         "profile_icon_id": 1114,
+        "links": {},
         "update_error": null,
         "eligible": true,
         "eligibility_progress": "4 of 3 games",
@@ -2075,20 +2096,20 @@
         "late_start": false,
         "current_rank": {
           "tier": "EMERALD",
-          "division": "II",
-          "lp": 93,
-          "score": 2293,
-          "display": "Emerald II 93 LP"
+          "division": "I",
+          "lp": 27,
+          "score": 2327,
+          "display": "Emerald I 27 LP"
         },
         "peak_rank": {
           "tier": "EMERALD",
-          "division": "II",
-          "lp": 93,
-          "score": 2293,
-          "display": "Emerald II 93 LP"
+          "division": "I",
+          "lp": 27,
+          "score": 2327,
+          "display": "Emerald I 27 LP"
         },
-        "net_lp": 48,
-        "lp_per_game": 12.0,
+        "net_lp": 82,
+        "lp_per_game": 20.5,
         "carry_score": 5.7,
         "carry_breakdown": [
           {
@@ -2150,7 +2171,7 @@
           "longest_loss_streak": 1,
           "main_role": "TOP",
           "is_support": false,
-          "avg_win_lp": 22.3,
+          "avg_win_lp": 33.7,
           "avg_loss_lp": -19.0,
           "valor_count": 0,
           "mvp_count": 3,
@@ -2210,6 +2231,7 @@
               0,
               3363
             ],
+            "role_bound_item": 0,
             "summoner_spells": [
               4,
               14
@@ -2230,13 +2252,13 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
-            "lp_change": 20,
+            "lp_change": 34,
             "rank_after": {
               "tier": "EMERALD",
-              "division": "II",
-              "lp": 93,
-              "score": 2293,
-              "display": "Emerald II 93 LP"
+              "division": "I",
+              "lp": 27,
+              "score": 2327,
+              "display": "Emerald I 27 LP"
             },
             "is_valor": false,
             "carry_score": 6.5,
@@ -2270,6 +2292,7 @@
               0,
               3363
             ],
+            "role_bound_item": 0,
             "summoner_spells": [
               4,
               14
@@ -2290,13 +2313,13 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
-            "lp_change": 23,
+            "lp_change": 43,
             "rank_after": {
               "tier": "EMERALD",
               "division": "II",
-              "lp": 73,
-              "score": 2273,
-              "display": "Emerald II 73 LP"
+              "lp": 93,
+              "score": 2293,
+              "display": "Emerald II 93 LP"
             },
             "is_valor": false,
             "carry_score": 6.5,
@@ -2330,6 +2353,7 @@
               0,
               3363
             ],
+            "role_bound_item": 0,
             "summoner_spells": [
               4,
               14
@@ -2390,6 +2414,7 @@
               0,
               3363
             ],
+            "role_bound_item": 0,
             "summoner_spells": [
               4,
               14
@@ -2452,16 +2477,16 @@
           {
             "timestamp": "2026-12-21T22:02:50-06:00",
             "epoch": 1797912170,
-            "score": 2273,
-            "display": "Emerald II 73 LP",
+            "score": 2293,
+            "display": "Emerald II 93 LP",
             "wins": 42,
             "losses": 41
           },
           {
             "timestamp": "2026-12-22T01:33:30-06:00",
             "epoch": 1797924810,
-            "score": 2293,
-            "display": "Emerald II 93 LP",
+            "score": 2327,
+            "display": "Emerald I 27 LP",
             "wins": 43,
             "losses": 41
           }
@@ -2471,6 +2496,7 @@
         "key": "wyattcool#2013",
         "riot_id": "Wyattcool#2013",
         "profile_icon_id": 29,
+        "links": {},
         "update_error": null,
         "eligible": false,
         "eligibility_progress": "0 of 3 games",
@@ -2583,6 +2609,7 @@
         "key": "theseatbelt#five2",
         "riot_id": "TheSeatbelt#Five2",
         "profile_icon_id": 508,
+        "links": {},
         "update_error": null,
         "eligible": true,
         "eligibility_progress": "4 of 3 games",
@@ -2726,6 +2753,7 @@
               0,
               3364
             ],
+            "role_bound_item": 3870,
             "summoner_spells": [
               4,
               14
@@ -2786,6 +2814,7 @@
               0,
               3364
             ],
+            "role_bound_item": 3869,
             "summoner_spells": [
               4,
               14
@@ -2846,6 +2875,7 @@
               0,
               3364
             ],
+            "role_bound_item": 3869,
             "summoner_spells": [
               4,
               14
@@ -2906,6 +2936,7 @@
               0,
               3364
             ],
+            "role_bound_item": 3869,
             "summoner_spells": [
               4,
               14
@@ -2987,6 +3018,7 @@
         "key": "danielzbozz#lol",
         "riot_id": "Danielzbozz#LoL",
         "profile_icon_id": 785,
+        "links": {},
         "update_error": null,
         "eligible": false,
         "eligibility_progress": "2 of 3 games",
@@ -3120,6 +3152,7 @@
               0,
               3363
             ],
+            "role_bound_item": 0,
             "summoner_spells": [
               4,
               14
@@ -3180,6 +3213,7 @@
               0,
               3363
             ],
+            "role_bound_item": 0,
             "summoner_spells": [
               4,
               14
@@ -3245,6 +3279,7 @@
         "key": "cn adking#ruki",
         "riot_id": "CN ADKING#ruki",
         "profile_icon_id": 937,
+        "links": {},
         "update_error": null,
         "eligible": true,
         "eligibility_progress": "5 of 3 games",
@@ -3394,6 +3429,7 @@
               0,
               3363
             ],
+            "role_bound_item": 0,
             "summoner_spells": [
               4,
               14
@@ -3454,6 +3490,7 @@
               3072,
               3363
             ],
+            "role_bound_item": 0,
             "summoner_spells": [
               4,
               14
@@ -3514,6 +3551,7 @@
               0,
               3363
             ],
+            "role_bound_item": 0,
             "summoner_spells": [
               4,
               14
@@ -3574,6 +3612,7 @@
               0,
               3363
             ],
+            "role_bound_item": 0,
             "summoner_spells": [
               4,
               14
@@ -3634,6 +3673,7 @@
               0,
               3363
             ],
+            "role_bound_item": 0,
             "summoner_spells": [
               4,
               14
@@ -3890,6 +3930,13 @@
           "net_lp": 95
         },
         {
+          "key": "ibg emperor#7600",
+          "riot_id": "IBG Emperor#7600",
+          "place": 3,
+          "eligible": true,
+          "net_lp": 82
+        },
+        {
           "key": "theseatbelt#five2",
           "riot_id": "TheSeatbelt#Five2",
           "place": 3,
@@ -3899,16 +3946,9 @@
         {
           "key": "danielzbozz#lol",
           "riot_id": "Danielzbozz#LoL",
-          "place": 4,
-          "eligible": true,
-          "net_lp": 71
-        },
-        {
-          "key": "ibg emperor#7600",
-          "riot_id": "IBG Emperor#7600",
           "place": 5,
           "eligible": true,
-          "net_lp": 48
+          "net_lp": 71
         },
         {
           "key": "wyattcool#2013",
@@ -3982,6 +4022,7 @@
         "key": "firebird#bravo",
         "riot_id": "Firebird#bravo",
         "profile_icon_id": 588,
+        "links": {},
         "update_error": null,
         "eligible": true,
         "eligibility_progress": "7 of 3 games",
@@ -4123,6 +4164,7 @@
               0,
               3363
             ],
+            "role_bound_item": 0,
             "summoner_spells": [
               4,
               14
@@ -4177,6 +4219,7 @@
               0,
               3363
             ],
+            "role_bound_item": 0,
             "summoner_spells": [
               4,
               14
@@ -4231,6 +4274,7 @@
               0,
               3363
             ],
+            "role_bound_item": 0,
             "summoner_spells": [
               4,
               14
@@ -4291,6 +4335,7 @@
               3135,
               3363
             ],
+            "role_bound_item": 3870,
             "summoner_spells": [
               4,
               14
@@ -4351,6 +4396,7 @@
               0,
               3363
             ],
+            "role_bound_item": 0,
             "summoner_spells": [
               4,
               14
@@ -4411,6 +4457,7 @@
               0,
               3363
             ],
+            "role_bound_item": 0,
             "summoner_spells": [
               4,
               14
@@ -4471,6 +4518,7 @@
               0,
               3363
             ],
+            "role_bound_item": 3869,
             "summoner_spells": [
               4,
               14
@@ -4568,6 +4616,7 @@
         "key": "agented15#1501",
         "riot_id": "AgentED15#1501",
         "profile_icon_id": 685,
+        "links": {},
         "update_error": null,
         "eligible": true,
         "eligibility_progress": "4 of 3 games",
@@ -4717,6 +4766,7 @@
               0,
               3363
             ],
+            "role_bound_item": 0,
             "summoner_spells": [
               4,
               14
@@ -4777,6 +4827,7 @@
               0,
               3363
             ],
+            "role_bound_item": 0,
             "summoner_spells": [
               4,
               14
@@ -4837,6 +4888,7 @@
               0,
               3363
             ],
+            "role_bound_item": 0,
             "summoner_spells": [
               4,
               14
@@ -4897,6 +4949,7 @@
               0,
               3363
             ],
+            "role_bound_item": 0,
             "summoner_spells": [
               4,
               14
@@ -4978,6 +5031,7 @@
         "key": "ibg emperor#7600",
         "riot_id": "IBG Emperor#7600",
         "profile_icon_id": 1114,
+        "links": {},
         "update_error": null,
         "eligible": true,
         "eligibility_progress": "4 of 3 games",
@@ -4992,20 +5046,20 @@
         "late_start": false,
         "current_rank": {
           "tier": "EMERALD",
-          "division": "II",
-          "lp": 93,
-          "score": 2293,
-          "display": "Emerald II 93 LP"
+          "division": "I",
+          "lp": 27,
+          "score": 2327,
+          "display": "Emerald I 27 LP"
         },
         "peak_rank": {
           "tier": "EMERALD",
-          "division": "II",
-          "lp": 93,
-          "score": 2293,
-          "display": "Emerald II 93 LP"
+          "division": "I",
+          "lp": 27,
+          "score": 2327,
+          "display": "Emerald I 27 LP"
         },
-        "net_lp": 48,
-        "lp_per_game": 12.0,
+        "net_lp": 82,
+        "lp_per_game": 20.5,
         "carry_score": 5.7,
         "carry_breakdown": [
           {
@@ -5067,7 +5121,7 @@
           "longest_loss_streak": 1,
           "main_role": "TOP",
           "is_support": false,
-          "avg_win_lp": 22.3,
+          "avg_win_lp": 33.7,
           "avg_loss_lp": -19.0,
           "valor_count": 0,
           "mvp_count": 3,
@@ -5127,6 +5181,7 @@
               0,
               3363
             ],
+            "role_bound_item": 0,
             "summoner_spells": [
               4,
               14
@@ -5147,13 +5202,13 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
-            "lp_change": 20,
+            "lp_change": 34,
             "rank_after": {
               "tier": "EMERALD",
-              "division": "II",
-              "lp": 93,
-              "score": 2293,
-              "display": "Emerald II 93 LP"
+              "division": "I",
+              "lp": 27,
+              "score": 2327,
+              "display": "Emerald I 27 LP"
             },
             "is_valor": false,
             "carry_score": 6.5,
@@ -5187,6 +5242,7 @@
               0,
               3363
             ],
+            "role_bound_item": 0,
             "summoner_spells": [
               4,
               14
@@ -5207,13 +5263,13 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
-            "lp_change": 23,
+            "lp_change": 43,
             "rank_after": {
               "tier": "EMERALD",
               "division": "II",
-              "lp": 73,
-              "score": 2273,
-              "display": "Emerald II 73 LP"
+              "lp": 93,
+              "score": 2293,
+              "display": "Emerald II 93 LP"
             },
             "is_valor": false,
             "carry_score": 6.5,
@@ -5247,6 +5303,7 @@
               0,
               3363
             ],
+            "role_bound_item": 0,
             "summoner_spells": [
               4,
               14
@@ -5307,6 +5364,7 @@
               0,
               3363
             ],
+            "role_bound_item": 0,
             "summoner_spells": [
               4,
               14
@@ -5369,16 +5427,16 @@
           {
             "timestamp": "2026-12-21T22:02:50-06:00",
             "epoch": 1797912170,
-            "score": 2273,
-            "display": "Emerald II 73 LP",
+            "score": 2293,
+            "display": "Emerald II 93 LP",
             "wins": 42,
             "losses": 41
           },
           {
             "timestamp": "2026-12-22T01:33:30-06:00",
             "epoch": 1797924810,
-            "score": 2293,
-            "display": "Emerald II 93 LP",
+            "score": 2327,
+            "display": "Emerald I 27 LP",
             "wins": 43,
             "losses": 41
           }
@@ -5388,6 +5446,7 @@
         "key": "wyattcool#2013",
         "riot_id": "Wyattcool#2013",
         "profile_icon_id": 29,
+        "links": {},
         "update_error": null,
         "eligible": true,
         "eligibility_progress": "3 of 3 games",
@@ -5529,6 +5588,7 @@
               0,
               3363
             ],
+            "role_bound_item": 0,
             "summoner_spells": [
               4,
               14
@@ -5589,6 +5649,7 @@
               0,
               3363
             ],
+            "role_bound_item": 0,
             "summoner_spells": [
               4,
               14
@@ -5649,6 +5710,7 @@
               0,
               3363
             ],
+            "role_bound_item": 0,
             "summoner_spells": [
               4,
               14
@@ -5722,6 +5784,7 @@
         "key": "theseatbelt#five2",
         "riot_id": "TheSeatbelt#Five2",
         "profile_icon_id": 508,
+        "links": {},
         "update_error": null,
         "eligible": true,
         "eligibility_progress": "4 of 3 games",
@@ -5865,6 +5928,7 @@
               0,
               3364
             ],
+            "role_bound_item": 3870,
             "summoner_spells": [
               4,
               14
@@ -5925,6 +5989,7 @@
               0,
               3364
             ],
+            "role_bound_item": 3869,
             "summoner_spells": [
               4,
               14
@@ -5985,6 +6050,7 @@
               0,
               3364
             ],
+            "role_bound_item": 3869,
             "summoner_spells": [
               4,
               14
@@ -6045,6 +6111,7 @@
               0,
               3364
             ],
+            "role_bound_item": 3869,
             "summoner_spells": [
               4,
               14
@@ -6126,6 +6193,7 @@
         "key": "danielzbozz#lol",
         "riot_id": "Danielzbozz#LoL",
         "profile_icon_id": 785,
+        "links": {},
         "update_error": null,
         "eligible": true,
         "eligibility_progress": "3 of 3 games",
@@ -6259,6 +6327,7 @@
               0,
               3363
             ],
+            "role_bound_item": 0,
             "summoner_spells": [
               4,
               14
@@ -6319,6 +6388,7 @@
               0,
               3363
             ],
+            "role_bound_item": 0,
             "summoner_spells": [
               4,
               14
@@ -6379,6 +6449,7 @@
               0,
               3363
             ],
+            "role_bound_item": 0,
             "summoner_spells": [
               4,
               14
@@ -6452,6 +6523,7 @@
         "key": "cn adking#ruki",
         "riot_id": "CN ADKING#ruki",
         "profile_icon_id": 937,
+        "links": {},
         "update_error": null,
         "eligible": true,
         "eligibility_progress": "5 of 3 games",
@@ -6601,6 +6673,7 @@
               0,
               3363
             ],
+            "role_bound_item": 0,
             "summoner_spells": [
               4,
               14
@@ -6661,6 +6734,7 @@
               3072,
               3363
             ],
+            "role_bound_item": 0,
             "summoner_spells": [
               4,
               14
@@ -6721,6 +6795,7 @@
               0,
               3363
             ],
+            "role_bound_item": 0,
             "summoner_spells": [
               4,
               14
@@ -6781,6 +6856,7 @@
               0,
               3363
             ],
+            "role_bound_item": 0,
             "summoner_spells": [
               4,
               14
@@ -6841,6 +6917,7 @@
               0,
               3363
             ],
+            "role_bound_item": 0,
             "summoner_spells": [
               4,
               14
