@@ -2,7 +2,8 @@
   "version": 1,
   "initialized": true,
   "posted_ids": [
-    "standout:danielzbozz#lol:NA1_5702409347"
+    "standout:danielzbozz#lol:NA1_5702409347",
+    "new_leader:carry:danielzbozz#lol:1797807036"
   ],
   "players": {
     "firebird#bravo": {
@@ -80,8 +81,8 @@
   },
   "leaders": {
     "lp_leader_key": null,
-    "carry_leader_key": null,
-    "last_carry_post_epoch": 0.0
+    "carry_leader_key": "danielzbozz#lol",
+    "last_carry_post_epoch": 1797807036.5468001
   },
   "last_recap_at": 1797761945.6324325,
   "last_recap_date": null,
