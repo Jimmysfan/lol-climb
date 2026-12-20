@@ -310,10 +310,12 @@
       `${queueLabel} on ${regionLabel}, main accounts only. One winner for most LP climbed, one for highest Carry Score. Play at least ${minGames} games before the deadline to qualify.`;
 
     const tzName = t.timezone || "America/Chicago";
-    const startTxt = formatExactTime(payload.start_iso, tzName);
+    const shownStart = t.display_start || payload.start_iso;
+    const startTxt = formatExactTime(shownStart, tzName);
+    const startWord = Date.parse(shownStart) > Date.now() ? "Starts" : "Started";
     const endTxt = formatExactTime(payload.end_iso, tzName);
     const tzShort = tzName === "America/Chicago" ? " CT" : "";
-    document.getElementById("header-dates").textContent = `Started ${startTxt}. Ends ${endTxt}${tzShort}.`;
+    document.getElementById("header-dates").textContent = `${startWord} ${startTxt}. Ends ${endTxt}${tzShort}.`;
 
     if (state.countdownTimer) clearInterval(state.countdownTimer);
     updateHeaderTimes(payload);
