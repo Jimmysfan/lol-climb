@@ -1,0 +1,88 @@
+{
+  "tournament": {
+    "name": "LoL Climb Race",
+    "timezone": "America/Chicago",
+    "start": "2026-12-19 23:59",
+    "end": "2027-01-05 23:59",
+    "platform": "na1",
+    "regional_route": "americas",
+    "queue_id": 420,
+    "queue_type": "RANKED_SOLO_5x5",
+    "min_games": 3,
+    "site_url": ""
+  },
+  "players": [
+    {
+      "riot_id": "Firebird#bravo"
+    },
+    {
+      "riot_id": "AgentED15#1501"
+    },
+    {
+      "riot_id": "IBG Emperor#7600"
+    },
+    {
+      "riot_id": "Wyattcool#2013"
+    },
+    {
+      "riot_id": "TheSeatbelt#Five2"
+    },
+    {
+      "riot_id": "Danielzbozz#LoL"
+    },
+    {
+      "riot_id": "CN ADKING#ruki"
+    }
+  ],
+  "scoring": {
+    "max_category_points": 10,
+    "shared": {
+      "net_lp": {
+        "label": "Net LP",
+        "floor": -100,
+        "ceiling": 400,
+        "weight": 2
+      },
+      "kda": {
+        "label": "KDA",
+        "floor": 1.0,
+        "ceiling": 5.0,
+        "weight": 1
+      },
+      "win_rate": {
+        "label": "Win rate",
+        "floor": 0.4,
+        "ceiling": 0.65,
+        "weight": 1
+      }
+    },
+    "non_support": {
+      "gpm": {
+        "label": "GPM",
+        "floor": 300,
+        "ceiling": 500,
+        "weight": 1
+      },
+      "csm": {
+        "label": "CSM",
+        "floor": 5.0,
+        "ceiling": 9.0,
+        "weight": 1
+      }
+    },
+    "support": {
+      "vision_per_min": {
+        "label": "Vision per minute",
+        "floor": 1.0,
+        "ceiling": 3.0,
+        "weight": 1
+      },
+      "kill_participation": {
+        "label": "Kill participation",
+        "floor": 0.4,
+        "ceiling": 0.7,
+        "weight": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>LoL Climb Race</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="sample-banner" class="sample-banner hidden" role="region" aria-label="Sample data mode">
+    <div class="container sample-banner-inner">
+      <div class="sample-banner-text">
+        <span class="sample-pill">SAMPLE DATA</span>
+        <span>Previewing with sample data (real <code>data/state.json</code> is untouched).</span>
+      </div>
+      <div class="phase-switcher" role="group" aria-label="Preview tournament phase">
+        <button type="button" class="phase-btn" data-phase="warmup">Warmup</button>
+        <button type="button" class="phase-btn active" data-phase="active">Active</button>
+        <button type="button" class="phase-btn" data-phase="finished">Finished</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="load-error" class="container load-error hidden" role="alert"></div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="header-title-group">
+        <div class="header-kicker">
+          <span id="phase-badge" class="phase-badge">ACTIVE</span>
+          <span id="queue-label" class="queue-label">NA · Ranked Solo/Duo</span>
+        </div>
+        <h1 id="tournament-name" class="tournament-name">LoL Climb Race</h1>
+      </div>
+      <div class="header-meta">
+        <div class="meta-block">
+          <span id="countdown-label" class="meta-label">Time Remaining</span>
+          <strong id="countdown-value" class="meta-value tabular">--</strong>
+        </div>
+        <div class="meta-block">
+          <span class="meta-label">Last Updated</span>
+          <strong id="last-updated" class="meta-value tabular">--</strong>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- 2. Both leaders, side by side -->
+    <section class="section" aria-labelledby="leaders-heading">
+      <h2 id="leaders-heading" class="sr-only">Current Leaders</h2>
+      <div class="leaders-grid">
+        <article id="leader-lp-card" class="leader-card leader-card-lp" tabindex="0" role="button" aria-label="LP Race Leader">
+          <div class="leader-header">
+            <span class="leader-board-tag">BOARD 1 · LP RACE</span>
+            <span class="leader-crown">1ST PLACE</span>
+          </div>
+          <div id="leader-lp-body" class="leader-body"></div>
+        </article>
+        <article id="leader-aa-card" class="leader-card leader-card-aa" tabindex="0" role="button" aria-label="All-Around Leader">
+          <div class="leader-header">
+            <span class="leader-board-tag">BOARD 2 · ALL-AROUND</span>
+            <span class="leader-crown">1ST PLACE</span>
+          </div>
+          <div id="leader-aa-body" class="leader-body"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 3. Leaderboard -->
+    <section class="section panel" aria-labelledby="leaderboard-heading">
+      <div class="panel-head">
+        <div>
+          <h2 id="leaderboard-heading" class="panel-title">Leaderboard</h2>
+          <p id="leaderboard-subtitle" class="panel-subtitle">Click a player for full stats, champions, and points breakdown.</p>
+        </div>
+        <div class="board-switch" role="tablist" aria-label="Leaderboard mode">
+          <button type="button" id="tab-lp" class="switch-btn active" role="tab" aria-selected="true" data-board="lp_race">LP race</button>
+          <button type="button" id="tab-aa" class="switch-btn" role="tab" aria-selected="false" data-board="all_around">All-around</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="leaderboard-table">
+          <thead>
+            <tr>
+              <th class="col-place">#</th>
+              <th class="col-player">Player</th>
+              <th class="col-desktop">Start Rank</th>
+              <th class="col-current">Current Rank</th>
+              <th class="col-net">Net LP</th>
+              <th id="col-points-hdr" class="col-desktop col-points hidden">Points</th>
+              <th class="col-desktop">Games</th>
+              <th class="col-desktop">Win Rate</th>
+              <th class="col-desktop">KDA</th>
+              <th class="col-desktop">GPM</th>
+              <th class="col-desktop">CSM</th>
+              <th class="col-expand-hdr" aria-label="Details"></th>
+            </tr>
+          </thead>
+          <tbody id="leaderboard-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. Rank over time -->
+    <section class="section panel" aria-labelledby="chart-heading">
+      <div class="panel-head">
+        <div>
+          <h2 id="chart-heading" class="panel-title">Rank Over Time</h2>
+          <p class="panel-subtitle">Hover or tap points for exact rank and time. Click a player name below to highlight their line.</p>
+        </div>
+      </div>
+      <div id="chart-legend" class="chart-legend" role="group" aria-label="Player line filter"></div>
+      <div class="chart-container" id="chart-container">
+        <svg id="rank-chart" class="rank-chart" role="img" aria-label="Rank over time line chart"></svg>
+        <div id="chart-tooltip" class="chart-tooltip hidden" role="status"></div>
+      </div>
+      <div id="chart-empty" class="empty-state hidden">No rank snapshots recorded yet.</div>
+    </section>
+
+    <!-- 5. Awards -->
+    <section class="section panel" aria-labelledby="awards-heading">
+      <div class="panel-head">
+        <div>
+          <h2 id="awards-heading" class="panel-title">Awards</h2>
+          <p class="panel-subtitle">Daily windows run midnight to midnight (America/Chicago).</p>
+        </div>
+        <div class="awards-tabs" role="tablist" aria-label="Award period">
+          <button type="button" class="switch-btn active" role="tab" aria-selected="true" data-award-tab="today">Today</button>
+          <button type="button" class="switch-btn" role="tab" aria-selected="false" data-award-tab="yesterday">Yesterday</button>
+          <button type="button" class="switch-btn" role="tab" aria-selected="false" data-award-tab="weekly">Weekly</button>
+        </div>
+      </div>
+      <div id="awards-content" class="awards-content"></div>
+    </section>
+  </main>
+
+  <!-- 6. Player detail modal -->
+  <div id="player-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-player-name">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div class="modal-title-wrap">
+          <span id="modal-player-dot" class="player-dot"></span>
+          <div>
+            <h2 id="modal-player-name" class="modal-player-name"></h2>
+            <p id="modal-player-sub" class="modal-player-sub"></p>
+          </div>
+        </div>
+        <button type="button" id="modal-close" class="modal-close" aria-label="Close player detail">&times;</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 7. Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <p>Not endorsed by Riot Games and does not reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties.</p>
+    </div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>

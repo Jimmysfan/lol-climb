@@ -1,0 +1,982 @@
+{
+  "is_sample": false,
+  "tournament": {
+    "name": "LoL Climb Race",
+    "timezone": "America/Chicago",
+    "start": "2026-12-19 23:59",
+    "end": "2027-01-05 23:59",
+    "platform": "na1",
+    "regional_route": "americas",
+    "queue_id": 420,
+    "queue_type": "RANKED_SOLO_5x5",
+    "min_games": 3,
+    "site_url": ""
+  },
+  "start_iso": "2026-12-19T23:59:00-06:00",
+  "end_iso": "2027-01-05T23:59:59-06:00",
+  "phase": "warmup",
+  "frozen": false,
+  "frozen_at": null,
+  "last_updated": "2026-12-19T22:41:14.911047-06:00",
+  "leaders": {
+    "lp_race": null,
+    "all_around": null
+  },
+  "leaderboards": {
+    "lp_race": [
+      {
+        "key": "agented15#1501",
+        "riot_id": "AgentED15#1501",
+        "place": null,
+        "eligible": false,
+        "net_lp": 0
+      },
+      {
+        "key": "cn adking#ruki",
+        "riot_id": "CN ADKING#ruki",
+        "place": null,
+        "eligible": false,
+        "net_lp": 0
+      },
+      {
+        "key": "danielzbozz#lol",
+        "riot_id": "Danielzbozz#LoL",
+        "place": null,
+        "eligible": false,
+        "net_lp": 0
+      },
+      {
+        "key": "ibg emperor#7600",
+        "riot_id": "IBG Emperor#7600",
+        "place": null,
+        "eligible": false,
+        "net_lp": 0
+      },
+      {
+        "key": "wyattcool#2013",
+        "riot_id": "Wyattcool#2013",
+        "place": null,
+        "eligible": false,
+        "net_lp": 0
+      },
+      {
+        "key": "firebird#bravo",
+        "riot_id": "Firebird#bravo",
+        "place": null,
+        "eligible": false,
+        "net_lp": null
+      },
+      {
+        "key": "theseatbelt#five2",
+        "riot_id": "TheSeatbelt#Five2",
+        "place": null,
+        "eligible": false,
+        "net_lp": null
+      }
+    ],
+    "all_around": [
+      {
+        "key": "agented15#1501",
+        "riot_id": "AgentED15#1501",
+        "place": null,
+        "eligible": false,
+        "points": 4.0
+      },
+      {
+        "key": "cn adking#ruki",
+        "riot_id": "CN ADKING#ruki",
+        "place": null,
+        "eligible": false,
+        "points": 4.0
+      },
+      {
+        "key": "danielzbozz#lol",
+        "riot_id": "Danielzbozz#LoL",
+        "place": null,
+        "eligible": false,
+        "points": 4.0
+      },
+      {
+        "key": "ibg emperor#7600",
+        "riot_id": "IBG Emperor#7600",
+        "place": null,
+        "eligible": false,
+        "points": 4.0
+      },
+      {
+        "key": "wyattcool#2013",
+        "riot_id": "Wyattcool#2013",
+        "place": null,
+        "eligible": false,
+        "points": 4.0
+      },
+      {
+        "key": "firebird#bravo",
+        "riot_id": "Firebird#bravo",
+        "place": null,
+        "eligible": false,
+        "points": 0.0
+      },
+      {
+        "key": "theseatbelt#five2",
+        "riot_id": "TheSeatbelt#Five2",
+        "place": null,
+        "eligible": false,
+        "points": 0.0
+      }
+    ]
+  },
+  "players": [
+    {
+      "key": "firebird#bravo",
+      "riot_id": "Firebird#bravo",
+      "update_error": null,
+      "eligible": false,
+      "eligibility_progress": "0 of 3 games",
+      "start_rank": null,
+      "start_source": null,
+      "late_start": false,
+      "current_rank": null,
+      "peak_rank": null,
+      "net_lp": null,
+      "lp_per_game": null,
+      "stats": {
+        "games": 0,
+        "wins": 0,
+        "losses": 0,
+        "win_rate": 0.0,
+        "kda": 0.0,
+        "gpm": 0.0,
+        "csm": 0.0,
+        "dpm": 0.0,
+        "vision_per_min": 0.0,
+        "kill_participation": 0.0,
+        "current_streak": 0,
+        "longest_win_streak": 0,
+        "longest_loss_streak": 0,
+        "main_role": null,
+        "is_support": false
+      },
+      "points": {
+        "total": 0.0,
+        "max_total": 60.0,
+        "role_track": "non_support",
+        "breakdown": [
+          {
+            "label": "Net LP",
+            "value": null,
+            "floor": -100.0,
+            "ceiling": 400.0,
+            "weight": 2.0,
+            "raw_points": 0.0,
+            "weighted_points": 0.0,
+            "max_points": 20.0,
+            "key": "net_lp"
+          },
+          {
+            "label": "KDA",
+            "value": null,
+            "floor": 1.0,
+            "ceiling": 5.0,
+            "weight": 1.0,
+            "raw_points": 0.0,
+            "weighted_points": 0.0,
+            "max_points": 10.0,
+            "key": "kda"
+          },
+          {
+            "label": "Win rate",
+            "value": null,
+            "floor": 0.4,
+            "ceiling": 0.65,
+            "weight": 1.0,
+            "raw_points": 0.0,
+            "weighted_points": 0.0,
+            "max_points": 10.0,
+            "key": "win_rate"
+          },
+          {
+            "label": "GPM",
+            "value": null,
+            "floor": 300.0,
+            "ceiling": 500.0,
+            "weight": 1.0,
+            "raw_points": 0.0,
+            "weighted_points": 0.0,
+            "max_points": 10.0,
+            "key": "gpm"
+          },
+          {
+            "label": "CSM",
+            "value": null,
+            "floor": 5.0,
+            "ceiling": 9.0,
+            "weight": 1.0,
+            "raw_points": 0.0,
+            "weighted_points": 0.0,
+            "max_points": 10.0,
+            "key": "csm"
+          }
+        ]
+      },
+      "top_champions": [],
+      "recent_games": [],
+      "snapshots": [
+        {
+          "timestamp": "2026-12-19T22:21:22.257066-06:00",
+          "epoch": 1797740482,
+          "score": null,
+          "display": "Unranked",
+          "wins": 0,
+          "losses": 0
+        }
+      ]
+    },
+    {
+      "key": "agented15#1501",
+      "riot_id": "AgentED15#1501",
+      "update_error": null,
+      "eligible": false,
+      "eligibility_progress": "0 of 3 games",
+      "start_rank": {
+        "tier": "BRONZE",
+        "division": "IV",
+        "lp": 28,
+        "score": 428,
+        "display": "Bronze IV 28 LP"
+      },
+      "start_source": "warmup",
+      "late_start": false,
+      "current_rank": {
+        "tier": "BRONZE",
+        "division": "IV",
+        "lp": 28,
+        "score": 428,
+        "display": "Bronze IV 28 LP"
+      },
+      "peak_rank": {
+        "tier": "BRONZE",
+        "division": "IV",
+        "lp": 28,
+        "score": 428,
+        "display": "Bronze IV 28 LP"
+      },
+      "net_lp": 0,
+      "lp_per_game": null,
+      "stats": {
+        "games": 0,
+        "wins": 0,
+        "losses": 0,
+        "win_rate": 0.0,
+        "kda": 0.0,
+        "gpm": 0.0,
+        "csm": 0.0,
+        "dpm": 0.0,
+        "vision_per_min": 0.0,
+        "kill_participation": 0.0,
+        "current_streak": 0,
+        "longest_win_streak": 0,
+        "longest_loss_streak": 0,
+        "main_role": null,
+        "is_support": false
+      },
+      "points": {
+        "total": 4.0,
+        "max_total": 60.0,
+        "role_track": "non_support",
+        "breakdown": [
+          {
+            "label": "Net LP",
+            "value": 0.0,
+            "floor": -100.0,
+            "ceiling": 400.0,
+            "weight": 2.0,
+            "raw_points": 2.0,
+            "weighted_points": 4.0,
+            "max_points": 20.0,
+            "key": "net_lp"
+          },
+          {
+            "label": "KDA",
+            "value": null,
+            "floor": 1.0,
+            "ceiling": 5.0,
+            "weight": 1.0,
+            "raw_points": 0.0,
+            "weighted_points": 0.0,
+            "max_points": 10.0,
+            "key": "kda"
+          },
+          {
+            "label": "Win rate",
+            "value": null,
+            "floor": 0.4,
+            "ceiling": 0.65,
+            "weight": 1.0,
+            "raw_points": 0.0,
+            "weighted_points": 0.0,
+            "max_points": 10.0,
+            "key": "win_rate"
+          },
+          {
+            "label": "GPM",
+            "value": null,
+            "floor": 300.0,
+            "ceiling": 500.0,
+            "weight": 1.0,
+            "raw_points": 0.0,
+            "weighted_points": 0.0,
+            "max_points": 10.0,
+            "key": "gpm"
+          },
+          {
+            "label": "CSM",
+            "value": null,
+            "floor": 5.0,
+            "ceiling": 9.0,
+            "weight": 1.0,
+            "raw_points": 0.0,
+            "weighted_points": 0.0,
+            "max_points": 10.0,
+            "key": "csm"
+          }
+        ]
+      },
+      "top_champions": [],
+      "recent_games": [],
+      "snapshots": [
+        {
+          "timestamp": "2026-12-19T22:21:22.257066-06:00",
+          "epoch": 1797740482,
+          "score": 428,
+          "display": "Bronze IV 28 LP",
+          "wins": 21,
+          "losses": 34
+        }
+      ]
+    },
+    {
+      "key": "ibg emperor#7600",
+      "riot_id": "IBG Emperor#7600",
+      "update_error": null,
+      "eligible": false,
+      "eligibility_progress": "0 of 3 games",
+      "start_rank": {
+        "tier": "BRONZE",
+        "division": "II",
+        "lp": 72,
+        "score": 672,
+        "display": "Bronze II 72 LP"
+      },
+      "start_source": "warmup",
+      "late_start": false,
+      "current_rank": {
+        "tier": "BRONZE",
+        "division": "II",
+        "lp": 72,
+        "score": 672,
+        "display": "Bronze II 72 LP"
+      },
+      "peak_rank": {
+        "tier": "BRONZE",
+        "division": "II",
+        "lp": 72,
+        "score": 672,
+        "display": "Bronze II 72 LP"
+      },
+      "net_lp": 0,
+      "lp_per_game": null,
+      "stats": {
+        "games": 0,
+        "wins": 0,
+        "losses": 0,
+        "win_rate": 0.0,
+        "kda": 0.0,
+        "gpm": 0.0,
+        "csm": 0.0,
+        "dpm": 0.0,
+        "vision_per_min": 0.0,
+        "kill_participation": 0.0,
+        "current_streak": 0,
+        "longest_win_streak": 0,
+        "longest_loss_streak": 0,
+        "main_role": null,
+        "is_support": false
+      },
+      "points": {
+        "total": 4.0,
+        "max_total": 60.0,
+        "role_track": "non_support",
+        "breakdown": [
+          {
+            "label": "Net LP",
+            "value": 0.0,
+            "floor": -100.0,
+            "ceiling": 400.0,
+            "weight": 2.0,
+            "raw_points": 2.0,
+            "weighted_points": 4.0,
+            "max_points": 20.0,
+            "key": "net_lp"
+          },
+          {
+            "label": "KDA",
+            "value": null,
+            "floor": 1.0,
+            "ceiling": 5.0,
+            "weight": 1.0,
+            "raw_points": 0.0,
+            "weighted_points": 0.0,
+            "max_points": 10.0,
+            "key": "kda"
+          },
+          {
+            "label": "Win rate",
+            "value": null,
+            "floor": 0.4,
+            "ceiling": 0.65,
+            "weight": 1.0,
+            "raw_points": 0.0,
+            "weighted_points": 0.0,
+            "max_points": 10.0,
+            "key": "win_rate"
+          },
+          {
+            "label": "GPM",
+            "value": null,
+            "floor": 300.0,
+            "ceiling": 500.0,
+            "weight": 1.0,
+            "raw_points": 0.0,
+            "weighted_points": 0.0,
+            "max_points": 10.0,
+            "key": "gpm"
+          },
+          {
+            "label": "CSM",
+            "value": null,
+            "floor": 5.0,
+            "ceiling": 9.0,
+            "weight": 1.0,
+            "raw_points": 0.0,
+            "weighted_points": 0.0,
+            "max_points": 10.0,
+            "key": "csm"
+          }
+        ]
+      },
+      "top_champions": [],
+      "recent_games": [],
+      "snapshots": [
+        {
+          "timestamp": "2026-12-19T22:21:22.257066-06:00",
+          "epoch": 1797740482,
+          "score": 672,
+          "display": "Bronze II 72 LP",
+          "wins": 503,
+          "losses": 542
+        }
+      ]
+    },
+    {
+      "key": "wyattcool#2013",
+      "riot_id": "Wyattcool#2013",
+      "update_error": null,
+      "eligible": false,
+      "eligibility_progress": "0 of 3 games",
+      "start_rank": {
+        "tier": "SILVER",
+        "division": "III",
+        "lp": 11,
+        "score": 911,
+        "display": "Silver III 11 LP"
+      },
+      "start_source": "warmup",
+      "late_start": false,
+      "current_rank": {
+        "tier": "SILVER",
+        "division": "III",
+        "lp": 11,
+        "score": 911,
+        "display": "Silver III 11 LP"
+      },
+      "peak_rank": {
+        "tier": "SILVER",
+        "division": "III",
+        "lp": 11,
+        "score": 911,
+        "display": "Silver III 11 LP"
+      },
+      "net_lp": 0,
+      "lp_per_game": null,
+      "stats": {
+        "games": 0,
+        "wins": 0,
+        "losses": 0,
+        "win_rate": 0.0,
+        "kda": 0.0,
+        "gpm": 0.0,
+        "csm": 0.0,
+        "dpm": 0.0,
+        "vision_per_min": 0.0,
+        "kill_participation": 0.0,
+        "current_streak": 0,
+        "longest_win_streak": 0,
+        "longest_loss_streak": 0,
+        "main_role": null,
+        "is_support": false
+      },
+      "points": {
+        "total": 4.0,
+        "max_total": 60.0,
+        "role_track": "non_support",
+        "breakdown": [
+          {
+            "label": "Net LP",
+            "value": 0.0,
+            "floor": -100.0,
+            "ceiling": 400.0,
+            "weight": 2.0,
+            "raw_points": 2.0,
+            "weighted_points": 4.0,
+            "max_points": 20.0,
+            "key": "net_lp"
+          },
+          {
+            "label": "KDA",
+            "value": null,
+            "floor": 1.0,
+            "ceiling": 5.0,
+            "weight": 1.0,
+            "raw_points": 0.0,
+            "weighted_points": 0.0,
+            "max_points": 10.0,
+            "key": "kda"
+          },
+          {
+            "label": "Win rate",
+            "value": null,
+            "floor": 0.4,
+            "ceiling": 0.65,
+            "weight": 1.0,
+            "raw_points": 0.0,
+            "weighted_points": 0.0,
+            "max_points": 10.0,
+            "key": "win_rate"
+          },
+          {
+            "label": "GPM",
+            "value": null,
+            "floor": 300.0,
+            "ceiling": 500.0,
+            "weight": 1.0,
+            "raw_points": 0.0,
+            "weighted_points": 0.0,
+            "max_points": 10.0,
+            "key": "gpm"
+          },
+          {
+            "label": "CSM",
+            "value": null,
+            "floor": 5.0,
+            "ceiling": 9.0,
+            "weight": 1.0,
+            "raw_points": 0.0,
+            "weighted_points": 0.0,
+            "max_points": 10.0,
+            "key": "csm"
+          }
+        ]
+      },
+      "top_champions": [],
+      "recent_games": [],
+      "snapshots": [
+        {
+          "timestamp": "2026-12-19T22:21:22.257066-06:00",
+          "epoch": 1797740482,
+          "score": 911,
+          "display": "Silver III 11 LP",
+          "wins": 10,
+          "losses": 22
+        }
+      ]
+    },
+    {
+      "key": "theseatbelt#five2",
+      "riot_id": "TheSeatbelt#Five2",
+      "update_error": null,
+      "eligible": false,
+      "eligibility_progress": "0 of 3 games",
+      "start_rank": null,
+      "start_source": null,
+      "late_start": false,
+      "current_rank": null,
+      "peak_rank": null,
+      "net_lp": null,
+      "lp_per_game": null,
+      "stats": {
+        "games": 0,
+        "wins": 0,
+        "losses": 0,
+        "win_rate": 0.0,
+        "kda": 0.0,
+        "gpm": 0.0,
+        "csm": 0.0,
+        "dpm": 0.0,
+        "vision_per_min": 0.0,
+        "kill_participation": 0.0,
+        "current_streak": 0,
+        "longest_win_streak": 0,
+        "longest_loss_streak": 0,
+        "main_role": null,
+        "is_support": false
+      },
+      "points": {
+        "total": 0.0,
+        "max_total": 60.0,
+        "role_track": "non_support",
+        "breakdown": [
+          {
+            "label": "Net LP",
+            "value": null,
+            "floor": -100.0,
+            "ceiling": 400.0,
+            "weight": 2.0,
+            "raw_points": 0.0,
+            "weighted_points": 0.0,
+            "max_points": 20.0,
+            "key": "net_lp"
+          },
+          {
+            "label": "KDA",
+            "value": null,
+            "floor": 1.0,
+            "ceiling": 5.0,
+            "weight": 1.0,
+            "raw_points": 0.0,
+            "weighted_points": 0.0,
+            "max_points": 10.0,
+            "key": "kda"
+          },
+          {
+            "label": "Win rate",
+            "value": null,
+            "floor": 0.4,
+            "ceiling": 0.65,
+            "weight": 1.0,
+            "raw_points": 0.0,
+            "weighted_points": 0.0,
+            "max_points": 10.0,
+            "key": "win_rate"
+          },
+          {
+            "label": "GPM",
+            "value": null,
+            "floor": 300.0,
+            "ceiling": 500.0,
+            "weight": 1.0,
+            "raw_points": 0.0,
+            "weighted_points": 0.0,
+            "max_points": 10.0,
+            "key": "gpm"
+          },
+          {
+            "label": "CSM",
+            "value": null,
+            "floor": 5.0,
+            "ceiling": 9.0,
+            "weight": 1.0,
+            "raw_points": 0.0,
+            "weighted_points": 0.0,
+            "max_points": 10.0,
+            "key": "csm"
+          }
+        ]
+      },
+      "top_champions": [],
+      "recent_games": [],
+      "snapshots": [
+        {
+          "timestamp": "2026-12-19T22:21:22.257066-06:00",
+          "epoch": 1797740482,
+          "score": null,
+          "display": "Unranked",
+          "wins": 0,
+          "losses": 0
+        }
+      ]
+    },
+    {
+      "key": "danielzbozz#lol",
+      "riot_id": "Danielzbozz#LoL",
+      "update_error": null,
+      "eligible": false,
+      "eligibility_progress": "0 of 3 games",
+      "start_rank": {
+        "tier": "IRON",
+        "division": "II",
+        "lp": 34,
+        "score": 234,
+        "display": "Iron II 34 LP"
+      },
+      "start_source": "warmup",
+      "late_start": false,
+      "current_rank": {
+        "tier": "IRON",
+        "division": "II",
+        "lp": 34,
+        "score": 234,
+        "display": "Iron II 34 LP"
+      },
+      "peak_rank": {
+        "tier": "IRON",
+        "division": "II",
+        "lp": 34,
+        "score": 234,
+        "display": "Iron II 34 LP"
+      },
+      "net_lp": 0,
+      "lp_per_game": null,
+      "stats": {
+        "games": 0,
+        "wins": 0,
+        "losses": 0,
+        "win_rate": 0.0,
+        "kda": 0.0,
+        "gpm": 0.0,
+        "csm": 0.0,
+        "dpm": 0.0,
+        "vision_per_min": 0.0,
+        "kill_participation": 0.0,
+        "current_streak": 0,
+        "longest_win_streak": 0,
+        "longest_loss_streak": 0,
+        "main_role": null,
+        "is_support": false
+      },
+      "points": {
+        "total": 4.0,
+        "max_total": 60.0,
+        "role_track": "non_support",
+        "breakdown": [
+          {
+            "label": "Net LP",
+            "value": 0.0,
+            "floor": -100.0,
+            "ceiling": 400.0,
+            "weight": 2.0,
+            "raw_points": 2.0,
+            "weighted_points": 4.0,
+            "max_points": 20.0,
+            "key": "net_lp"
+          },
+          {
+            "label": "KDA",
+            "value": null,
+            "floor": 1.0,
+            "ceiling": 5.0,
+            "weight": 1.0,
+            "raw_points": 0.0,
+            "weighted_points": 0.0,
+            "max_points": 10.0,
+            "key": "kda"
+          },
+          {
+            "label": "Win rate",
+            "value": null,
+            "floor": 0.4,
+            "ceiling": 0.65,
+            "weight": 1.0,
+            "raw_points": 0.0,
+            "weighted_points": 0.0,
+            "max_points": 10.0,
+            "key": "win_rate"
+          },
+          {
+            "label": "GPM",
+            "value": null,
+            "floor": 300.0,
+            "ceiling": 500.0,
+            "weight": 1.0,
+            "raw_points": 0.0,
+            "weighted_points": 0.0,
+            "max_points": 10.0,
+            "key": "gpm"
+          },
+          {
+            "label": "CSM",
+            "value": null,
+            "floor": 5.0,
+            "ceiling": 9.0,
+            "weight": 1.0,
+            "raw_points": 0.0,
+            "weighted_points": 0.0,
+            "max_points": 10.0,
+            "key": "csm"
+          }
+        ]
+      },
+      "top_champions": [],
+      "recent_games": [],
+      "snapshots": [
+        {
+          "timestamp": "2026-12-19T22:21:22.257066-06:00",
+          "epoch": 1797740482,
+          "score": 234,
+          "display": "Iron II 34 LP",
+          "wins": 2,
+          "losses": 10
+        }
+      ]
+    },
+    {
+      "key": "cn adking#ruki",
+      "riot_id": "CN ADKING#ruki",
+      "update_error": null,
+      "eligible": false,
+      "eligibility_progress": "0 of 3 games",
+      "start_rank": {
+        "tier": "MASTER",
+        "division": null,
+        "lp": 356,
+        "score": 3156,
+        "display": "Master 356 LP"
+      },
+      "start_source": "warmup",
+      "late_start": false,
+      "current_rank": {
+        "tier": "MASTER",
+        "division": null,
+        "lp": 356,
+        "score": 3156,
+        "display": "Master 356 LP"
+      },
+      "peak_rank": {
+        "tier": "MASTER",
+        "division": null,
+        "lp": 356,
+        "score": 3156,
+        "display": "Master 356 LP"
+      },
+      "net_lp": 0,
+      "lp_per_game": null,
+      "stats": {
+        "games": 0,
+        "wins": 0,
+        "losses": 0,
+        "win_rate": 0.0,
+        "kda": 0.0,
+        "gpm": 0.0,
+        "csm": 0.0,
+        "dpm": 0.0,
+        "vision_per_min": 0.0,
+        "kill_participation": 0.0,
+        "current_streak": 0,
+        "longest_win_streak": 0,
+        "longest_loss_streak": 0,
+        "main_role": null,
+        "is_support": false
+      },
+      "points": {
+        "total": 4.0,
+        "max_total": 60.0,
+        "role_track": "non_support",
+        "breakdown": [
+          {
+            "label": "Net LP",
+            "value": 0.0,
+            "floor": -100.0,
+            "ceiling": 400.0,
+            "weight": 2.0,
+            "raw_points": 2.0,
+            "weighted_points": 4.0,
+            "max_points": 20.0,
+            "key": "net_lp"
+          },
+          {
+            "label": "KDA",
+            "value": null,
+            "floor": 1.0,
+            "ceiling": 5.0,
+            "weight": 1.0,
+            "raw_points": 0.0,
+            "weighted_points": 0.0,
+            "max_points": 10.0,
+            "key": "kda"
+          },
+          {
+            "label": "Win rate",
+            "value": null,
+            "floor": 0.4,
+            "ceiling": 0.65,
+            "weight": 1.0,
+            "raw_points": 0.0,
+            "weighted_points": 0.0,
+            "max_points": 10.0,
+            "key": "win_rate"
+          },
+          {
+            "label": "GPM",
+            "value": null,
+            "floor": 300.0,
+            "ceiling": 500.0,
+            "weight": 1.0,
+            "raw_points": 0.0,
+            "weighted_points": 0.0,
+            "max_points": 10.0,
+            "key": "gpm"
+          },
+          {
+            "label": "CSM",
+            "value": null,
+            "floor": 5.0,
+            "ceiling": 9.0,
+            "weight": 1.0,
+            "raw_points": 0.0,
+            "weighted_points": 0.0,
+            "max_points": 10.0,
+            "key": "csm"
+          }
+        ]
+      },
+      "top_champions": [],
+      "recent_games": [],
+      "snapshots": [
+        {
+          "timestamp": "2026-12-19T22:21:22.257066-06:00",
+          "epoch": 1797740482,
+          "score": 3156,
+          "display": "Master 356 LP",
+          "wins": 292,
+          "losses": 280
+        }
+      ]
+    }
+  ],
+  "awards": {
+    "today_date": null,
+    "yesterday_date": null,
+    "daily": {},
+    "weekly": {},
+    "weekly_periods": [
+      {
+        "key": "week_1",
+        "label": "Week 1",
+        "start_date": "2026-12-20",
+        "end_date": "2026-12-26"
+      },
+      {
+        "key": "week_2",
+        "label": "Week 2",
+        "start_date": "2026-12-27",
+        "end_date": "2027-01-02"
+      },
+      {
+        "key": "final_days",
+        "label": "Final Days",
+        "start_date": "2027-01-03",
+        "end_date": "2027-01-05"
+      }
+    ]
+  }
+}

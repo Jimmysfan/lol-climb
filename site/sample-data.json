@@ -1,0 +1,5462 @@
+{
+  "warmup": {
+    "is_sample": true,
+    "tournament": {
+      "name": "LoL Climb Race",
+      "timezone": "America/Chicago",
+      "start": "2026-12-19 23:59",
+      "end": "2027-01-05 23:59",
+      "platform": "na1",
+      "regional_route": "americas",
+      "queue_id": 420,
+      "queue_type": "RANKED_SOLO_5x5",
+      "min_games": 3,
+      "site_url": ""
+    },
+    "start_iso": "2026-12-19T23:59:00-06:00",
+    "end_iso": "2027-01-05T23:59:59-06:00",
+    "phase": "warmup",
+    "frozen": false,
+    "frozen_at": null,
+    "last_updated": "2026-12-19T20:37:00-06:00",
+    "leaders": {
+      "lp_race": null,
+      "all_around": null
+    },
+    "leaderboards": {
+      "lp_race": [
+        {
+          "key": "agented15#1501",
+          "riot_id": "AgentED15#1501",
+          "place": null,
+          "eligible": false,
+          "net_lp": 0
+        },
+        {
+          "key": "cn adking#ruki",
+          "riot_id": "CN ADKING#ruki",
+          "place": null,
+          "eligible": false,
+          "net_lp": 0
+        },
+        {
+          "key": "danielzbozz#lol",
+          "riot_id": "Danielzbozz#LoL",
+          "place": null,
+          "eligible": false,
+          "net_lp": 0
+        },
+        {
+          "key": "firebird#bravo",
+          "riot_id": "Firebird#bravo",
+          "place": null,
+          "eligible": false,
+          "net_lp": 0
+        },
+        {
+          "key": "ibg emperor#7600",
+          "riot_id": "IBG Emperor#7600",
+          "place": null,
+          "eligible": false,
+          "net_lp": 0
+        },
+        {
+          "key": "theseatbelt#five2",
+          "riot_id": "TheSeatbelt#Five2",
+          "place": null,
+          "eligible": false,
+          "net_lp": 0
+        },
+        {
+          "key": "wyattcool#2013",
+          "riot_id": "Wyattcool#2013",
+          "place": null,
+          "eligible": false,
+          "net_lp": null
+        }
+      ],
+      "all_around": [
+        {
+          "key": "agented15#1501",
+          "riot_id": "AgentED15#1501",
+          "place": null,
+          "eligible": false,
+          "points": 4.0
+        },
+        {
+          "key": "cn adking#ruki",
+          "riot_id": "CN ADKING#ruki",
+          "place": null,
+          "eligible": false,
+          "points": 4.0
+        },
+        {
+          "key": "danielzbozz#lol",
+          "riot_id": "Danielzbozz#LoL",
+          "place": null,
+          "eligible": false,
+          "points": 4.0
+        },
+        {
+          "key": "firebird#bravo",
+          "riot_id": "Firebird#bravo",
+          "place": null,
+          "eligible": false,
+          "points": 4.0
+        },
+        {
+          "key": "ibg emperor#7600",
+          "riot_id": "IBG Emperor#7600",
+          "place": null,
+          "eligible": false,
+          "points": 4.0
+        },
+        {
+          "key": "theseatbelt#five2",
+          "riot_id": "TheSeatbelt#Five2",
+          "place": null,
+          "eligible": false,
+          "points": 4.0
+        },
+        {
+          "key": "wyattcool#2013",
+          "riot_id": "Wyattcool#2013",
+          "place": null,
+          "eligible": false,
+          "points": 0.0
+        }
+      ]
+    },
+    "players": [
+      {
+        "key": "firebird#bravo",
+        "riot_id": "Firebird#bravo",
+        "update_error": null,
+        "eligible": false,
+        "eligibility_progress": "0 of 3 games",
+        "start_rank": {
+          "tier": "GOLD",
+          "division": "I",
+          "lp": 65,
+          "score": 1565,
+          "display": "Gold I 65 LP"
+        },
+        "start_source": "warmup",
+        "late_start": false,
+        "current_rank": {
+          "tier": "GOLD",
+          "division": "I",
+          "lp": 65,
+          "score": 1565,
+          "display": "Gold I 65 LP"
+        },
+        "peak_rank": {
+          "tier": "GOLD",
+          "division": "I",
+          "lp": 65,
+          "score": 1565,
+          "display": "Gold I 65 LP"
+        },
+        "net_lp": 0,
+        "lp_per_game": null,
+        "stats": {
+          "games": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_rate": 0.0,
+          "kda": 0.0,
+          "gpm": 0.0,
+          "csm": 0.0,
+          "dpm": 0.0,
+          "vision_per_min": 0.0,
+          "kill_participation": 0.0,
+          "current_streak": 0,
+          "longest_win_streak": 0,
+          "longest_loss_streak": 0,
+          "main_role": null,
+          "is_support": false
+        },
+        "points": {
+          "total": 4.0,
+          "max_total": 60.0,
+          "role_track": "non_support",
+          "breakdown": [
+            {
+              "label": "Net LP",
+              "value": 0.0,
+              "floor": -100.0,
+              "ceiling": 400.0,
+              "weight": 2.0,
+              "raw_points": 2.0,
+              "weighted_points": 4.0,
+              "max_points": 20.0,
+              "key": "net_lp"
+            },
+            {
+              "label": "KDA",
+              "value": null,
+              "floor": 1.0,
+              "ceiling": 5.0,
+              "weight": 1.0,
+              "raw_points": 0.0,
+              "weighted_points": 0.0,
+              "max_points": 10.0,
+              "key": "kda"
+            },
+            {
+              "label": "Win rate",
+              "value": null,
+              "floor": 0.4,
+              "ceiling": 0.65,
+              "weight": 1.0,
+              "raw_points": 0.0,
+              "weighted_points": 0.0,
+              "max_points": 10.0,
+              "key": "win_rate"
+            },
+            {
+              "label": "GPM",
+              "value": null,
+              "floor": 300.0,
+              "ceiling": 500.0,
+              "weight": 1.0,
+              "raw_points": 0.0,
+              "weighted_points": 0.0,
+              "max_points": 10.0,
+              "key": "gpm"
+            },
+            {
+              "label": "CSM",
+              "value": null,
+              "floor": 5.0,
+              "ceiling": 9.0,
+              "weight": 1.0,
+              "raw_points": 0.0,
+              "weighted_points": 0.0,
+              "max_points": 10.0,
+              "key": "csm"
+            }
+          ]
+        },
+        "top_champions": [],
+        "recent_games": [],
+        "snapshots": [
+          {
+            "timestamp": "2026-12-19T20:37:00-06:00",
+            "epoch": 1797734220,
+            "score": 1565,
+            "display": "Gold I 65 LP",
+            "wins": 22,
+            "losses": 18
+          }
+        ]
+      },
+      {
+        "key": "agented15#1501",
+        "riot_id": "AgentED15#1501",
+        "update_error": null,
+        "eligible": false,
+        "eligibility_progress": "0 of 3 games",
+        "start_rank": {
+          "tier": "EMERALD",
+          "division": "IV",
+          "lp": 25,
+          "score": 2025,
+          "display": "Emerald IV 25 LP"
+        },
+        "start_source": "warmup",
+        "late_start": false,
+        "current_rank": {
+          "tier": "EMERALD",
+          "division": "IV",
+          "lp": 25,
+          "score": 2025,
+          "display": "Emerald IV 25 LP"
+        },
+        "peak_rank": {
+          "tier": "EMERALD",
+          "division": "IV",
+          "lp": 25,
+          "score": 2025,
+          "display": "Emerald IV 25 LP"
+        },
+        "net_lp": 0,
+        "lp_per_game": null,
+        "stats": {
+          "games": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_rate": 0.0,
+          "kda": 0.0,
+          "gpm": 0.0,
+          "csm": 0.0,
+          "dpm": 0.0,
+          "vision_per_min": 0.0,
+          "kill_participation": 0.0,
+          "current_streak": 0,
+          "longest_win_streak": 0,
+          "longest_loss_streak": 0,
+          "main_role": null,
+          "is_support": false
+        },
+        "points": {
+          "total": 4.0,
+          "max_total": 60.0,
+          "role_track": "non_support",
+          "breakdown": [
+            {
+              "label": "Net LP",
+              "value": 0.0,
+              "floor": -100.0,
+              "ceiling": 400.0,
+              "weight": 2.0,
+              "raw_points": 2.0,
+              "weighted_points": 4.0,
+              "max_points": 20.0,
+              "key": "net_lp"
+            },
+            {
+              "label": "KDA",
+              "value": null,
+              "floor": 1.0,
+              "ceiling": 5.0,
+              "weight": 1.0,
+              "raw_points": 0.0,
+              "weighted_points": 0.0,
+              "max_points": 10.0,
+              "key": "kda"
+            },
+            {
+              "label": "Win rate",
+              "value": null,
+              "floor": 0.4,
+              "ceiling": 0.65,
+              "weight": 1.0,
+              "raw_points": 0.0,
+              "weighted_points": 0.0,
+              "max_points": 10.0,
+              "key": "win_rate"
+            },
+            {
+              "label": "GPM",
+              "value": null,
+              "floor": 300.0,
+              "ceiling": 500.0,
+              "weight": 1.0,
+              "raw_points": 0.0,
+              "weighted_points": 0.0,
+              "max_points": 10.0,
+              "key": "gpm"
+            },
+            {
+              "label": "CSM",
+              "value": null,
+              "floor": 5.0,
+              "ceiling": 9.0,
+              "weight": 1.0,
+              "raw_points": 0.0,
+              "weighted_points": 0.0,
+              "max_points": 10.0,
+              "key": "csm"
+            }
+          ]
+        },
+        "top_champions": [],
+        "recent_games": [],
+        "snapshots": [
+          {
+            "timestamp": "2026-12-19T20:37:00-06:00",
+            "epoch": 1797734220,
+            "score": 2025,
+            "display": "Emerald IV 25 LP",
+            "wins": 30,
+            "losses": 28
+          }
+        ]
+      },
+      {
+        "key": "ibg emperor#7600",
+        "riot_id": "IBG Emperor#7600",
+        "update_error": null,
+        "eligible": false,
+        "eligibility_progress": "0 of 3 games",
+        "start_rank": {
+          "tier": "MASTER",
+          "division": null,
+          "lp": 120,
+          "score": 2920,
+          "display": "Master 120 LP"
+        },
+        "start_source": "warmup",
+        "late_start": false,
+        "current_rank": {
+          "tier": "MASTER",
+          "division": null,
+          "lp": 120,
+          "score": 2920,
+          "display": "Master 120 LP"
+        },
+        "peak_rank": {
+          "tier": "MASTER",
+          "division": null,
+          "lp": 120,
+          "score": 2920,
+          "display": "Master 120 LP"
+        },
+        "net_lp": 0,
+        "lp_per_game": null,
+        "stats": {
+          "games": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_rate": 0.0,
+          "kda": 0.0,
+          "gpm": 0.0,
+          "csm": 0.0,
+          "dpm": 0.0,
+          "vision_per_min": 0.0,
+          "kill_participation": 0.0,
+          "current_streak": 0,
+          "longest_win_streak": 0,
+          "longest_loss_streak": 0,
+          "main_role": null,
+          "is_support": false
+        },
+        "points": {
+          "total": 4.0,
+          "max_total": 60.0,
+          "role_track": "non_support",
+          "breakdown": [
+            {
+              "label": "Net LP",
+              "value": 0.0,
+              "floor": -100.0,
+              "ceiling": 400.0,
+              "weight": 2.0,
+              "raw_points": 2.0,
+              "weighted_points": 4.0,
+              "max_points": 20.0,
+              "key": "net_lp"
+            },
+            {
+              "label": "KDA",
+              "value": null,
+              "floor": 1.0,
+              "ceiling": 5.0,
+              "weight": 1.0,
+              "raw_points": 0.0,
+              "weighted_points": 0.0,
+              "max_points": 10.0,
+              "key": "kda"
+            },
+            {
+              "label": "Win rate",
+              "value": null,
+              "floor": 0.4,
+              "ceiling": 0.65,
+              "weight": 1.0,
+              "raw_points": 0.0,
+              "weighted_points": 0.0,
+              "max_points": 10.0,
+              "key": "win_rate"
+            },
+            {
+              "label": "GPM",
+              "value": null,
+              "floor": 300.0,
+              "ceiling": 500.0,
+              "weight": 1.0,
+              "raw_points": 0.0,
+              "weighted_points": 0.0,
+              "max_points": 10.0,
+              "key": "gpm"
+            },
+            {
+              "label": "CSM",
+              "value": null,
+              "floor": 5.0,
+              "ceiling": 9.0,
+              "weight": 1.0,
+              "raw_points": 0.0,
+              "weighted_points": 0.0,
+              "max_points": 10.0,
+              "key": "csm"
+            }
+          ]
+        },
+        "top_champions": [],
+        "recent_games": [],
+        "snapshots": [
+          {
+            "timestamp": "2026-12-19T20:37:00-06:00",
+            "epoch": 1797734220,
+            "score": 2920,
+            "display": "Master 120 LP",
+            "wins": 64,
+            "losses": 52
+          }
+        ]
+      },
+      {
+        "key": "wyattcool#2013",
+        "riot_id": "Wyattcool#2013",
+        "update_error": null,
+        "eligible": false,
+        "eligibility_progress": "0 of 3 games",
+        "start_rank": null,
+        "start_source": null,
+        "late_start": false,
+        "current_rank": null,
+        "peak_rank": null,
+        "net_lp": null,
+        "lp_per_game": null,
+        "stats": {
+          "games": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_rate": 0.0,
+          "kda": 0.0,
+          "gpm": 0.0,
+          "csm": 0.0,
+          "dpm": 0.0,
+          "vision_per_min": 0.0,
+          "kill_participation": 0.0,
+          "current_streak": 0,
+          "longest_win_streak": 0,
+          "longest_loss_streak": 0,
+          "main_role": null,
+          "is_support": false
+        },
+        "points": {
+          "total": 0.0,
+          "max_total": 60.0,
+          "role_track": "non_support",
+          "breakdown": [
+            {
+              "label": "Net LP",
+              "value": null,
+              "floor": -100.0,
+              "ceiling": 400.0,
+              "weight": 2.0,
+              "raw_points": 0.0,
+              "weighted_points": 0.0,
+              "max_points": 20.0,
+              "key": "net_lp"
+            },
+            {
+              "label": "KDA",
+              "value": null,
+              "floor": 1.0,
+              "ceiling": 5.0,
+              "weight": 1.0,
+              "raw_points": 0.0,
+              "weighted_points": 0.0,
+              "max_points": 10.0,
+              "key": "kda"
+            },
+            {
+              "label": "Win rate",
+              "value": null,
+              "floor": 0.4,
+              "ceiling": 0.65,
+              "weight": 1.0,
+              "raw_points": 0.0,
+              "weighted_points": 0.0,
+              "max_points": 10.0,
+              "key": "win_rate"
+            },
+            {
+              "label": "GPM",
+              "value": null,
+              "floor": 300.0,
+              "ceiling": 500.0,
+              "weight": 1.0,
+              "raw_points": 0.0,
+              "weighted_points": 0.0,
+              "max_points": 10.0,
+              "key": "gpm"
+            },
+            {
+              "label": "CSM",
+              "value": null,
+              "floor": 5.0,
+              "ceiling": 9.0,
+              "weight": 1.0,
+              "raw_points": 0.0,
+              "weighted_points": 0.0,
+              "max_points": 10.0,
+              "key": "csm"
+            }
+          ]
+        },
+        "top_champions": [],
+        "recent_games": [],
+        "snapshots": [
+          {
+            "timestamp": "2026-12-19T20:37:00-06:00",
+            "epoch": 1797734220,
+            "score": null,
+            "display": "Unranked",
+            "wins": 0,
+            "losses": 0
+          }
+        ]
+      },
+      {
+        "key": "theseatbelt#five2",
+        "riot_id": "TheSeatbelt#Five2",
+        "update_error": null,
+        "eligible": false,
+        "eligibility_progress": "0 of 3 games",
+        "start_rank": {
+          "tier": "PLATINUM",
+          "division": "II",
+          "lp": 40,
+          "score": 1840,
+          "display": "Platinum II 40 LP"
+        },
+        "start_source": "warmup",
+        "late_start": false,
+        "current_rank": {
+          "tier": "PLATINUM",
+          "division": "II",
+          "lp": 40,
+          "score": 1840,
+          "display": "Platinum II 40 LP"
+        },
+        "peak_rank": {
+          "tier": "PLATINUM",
+          "division": "II",
+          "lp": 40,
+          "score": 1840,
+          "display": "Platinum II 40 LP"
+        },
+        "net_lp": 0,
+        "lp_per_game": null,
+        "stats": {
+          "games": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_rate": 0.0,
+          "kda": 0.0,
+          "gpm": 0.0,
+          "csm": 0.0,
+          "dpm": 0.0,
+          "vision_per_min": 0.0,
+          "kill_participation": 0.0,
+          "current_streak": 0,
+          "longest_win_streak": 0,
+          "longest_loss_streak": 0,
+          "main_role": null,
+          "is_support": false
+        },
+        "points": {
+          "total": 4.0,
+          "max_total": 60.0,
+          "role_track": "non_support",
+          "breakdown": [
+            {
+              "label": "Net LP",
+              "value": 0.0,
+              "floor": -100.0,
+              "ceiling": 400.0,
+              "weight": 2.0,
+              "raw_points": 2.0,
+              "weighted_points": 4.0,
+              "max_points": 20.0,
+              "key": "net_lp"
+            },
+            {
+              "label": "KDA",
+              "value": null,
+              "floor": 1.0,
+              "ceiling": 5.0,
+              "weight": 1.0,
+              "raw_points": 0.0,
+              "weighted_points": 0.0,
+              "max_points": 10.0,
+              "key": "kda"
+            },
+            {
+              "label": "Win rate",
+              "value": null,
+              "floor": 0.4,
+              "ceiling": 0.65,
+              "weight": 1.0,
+              "raw_points": 0.0,
+              "weighted_points": 0.0,
+              "max_points": 10.0,
+              "key": "win_rate"
+            },
+            {
+              "label": "GPM",
+              "value": null,
+              "floor": 300.0,
+              "ceiling": 500.0,
+              "weight": 1.0,
+              "raw_points": 0.0,
+              "weighted_points": 0.0,
+              "max_points": 10.0,
+              "key": "gpm"
+            },
+            {
+              "label": "CSM",
+              "value": null,
+              "floor": 5.0,
+              "ceiling": 9.0,
+              "weight": 1.0,
+              "raw_points": 0.0,
+              "weighted_points": 0.0,
+              "max_points": 10.0,
+              "key": "csm"
+            }
+          ]
+        },
+        "top_champions": [],
+        "recent_games": [],
+        "snapshots": [
+          {
+            "timestamp": "2026-12-19T20:37:00-06:00",
+            "epoch": 1797734220,
+            "score": 1840,
+            "display": "Platinum II 40 LP",
+            "wins": 18,
+            "losses": 16
+          }
+        ]
+      },
+      {
+        "key": "danielzbozz#lol",
+        "riot_id": "Danielzbozz#LoL",
+        "update_error": null,
+        "eligible": false,
+        "eligibility_progress": "0 of 3 games",
+        "start_rank": {
+          "tier": "SILVER",
+          "division": "I",
+          "lp": 55,
+          "score": 1155,
+          "display": "Silver I 55 LP"
+        },
+        "start_source": "warmup",
+        "late_start": false,
+        "current_rank": {
+          "tier": "SILVER",
+          "division": "I",
+          "lp": 55,
+          "score": 1155,
+          "display": "Silver I 55 LP"
+        },
+        "peak_rank": {
+          "tier": "SILVER",
+          "division": "I",
+          "lp": 55,
+          "score": 1155,
+          "display": "Silver I 55 LP"
+        },
+        "net_lp": 0,
+        "lp_per_game": null,
+        "stats": {
+          "games": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_rate": 0.0,
+          "kda": 0.0,
+          "gpm": 0.0,
+          "csm": 0.0,
+          "dpm": 0.0,
+          "vision_per_min": 0.0,
+          "kill_participation": 0.0,
+          "current_streak": 0,
+          "longest_win_streak": 0,
+          "longest_loss_streak": 0,
+          "main_role": null,
+          "is_support": false
+        },
+        "points": {
+          "total": 4.0,
+          "max_total": 60.0,
+          "role_track": "non_support",
+          "breakdown": [
+            {
+              "label": "Net LP",
+              "value": 0.0,
+              "floor": -100.0,
+              "ceiling": 400.0,
+              "weight": 2.0,
+              "raw_points": 2.0,
+              "weighted_points": 4.0,
+              "max_points": 20.0,
+              "key": "net_lp"
+            },
+            {
+              "label": "KDA",
+              "value": null,
+              "floor": 1.0,
+              "ceiling": 5.0,
+              "weight": 1.0,
+              "raw_points": 0.0,
+              "weighted_points": 0.0,
+              "max_points": 10.0,
+              "key": "kda"
+            },
+            {
+              "label": "Win rate",
+              "value": null,
+              "floor": 0.4,
+              "ceiling": 0.65,
+              "weight": 1.0,
+              "raw_points": 0.0,
+              "weighted_points": 0.0,
+              "max_points": 10.0,
+              "key": "win_rate"
+            },
+            {
+              "label": "GPM",
+              "value": null,
+              "floor": 300.0,
+              "ceiling": 500.0,
+              "weight": 1.0,
+              "raw_points": 0.0,
+              "weighted_points": 0.0,
+              "max_points": 10.0,
+              "key": "gpm"
+            },
+            {
+              "label": "CSM",
+              "value": null,
+              "floor": 5.0,
+              "ceiling": 9.0,
+              "weight": 1.0,
+              "raw_points": 0.0,
+              "weighted_points": 0.0,
+              "max_points": 10.0,
+              "key": "csm"
+            }
+          ]
+        },
+        "top_champions": [],
+        "recent_games": [],
+        "snapshots": [
+          {
+            "timestamp": "2026-12-19T20:37:00-06:00",
+            "epoch": 1797734220,
+            "score": 1155,
+            "display": "Silver I 55 LP",
+            "wins": 14,
+            "losses": 15
+          }
+        ]
+      },
+      {
+        "key": "cn adking#ruki",
+        "riot_id": "CN ADKING#ruki",
+        "update_error": null,
+        "eligible": false,
+        "eligibility_progress": "0 of 3 games",
+        "start_rank": {
+          "tier": "DIAMOND",
+          "division": "IV",
+          "lp": 30,
+          "score": 2430,
+          "display": "Diamond IV 30 LP"
+        },
+        "start_source": "warmup",
+        "late_start": false,
+        "current_rank": {
+          "tier": "DIAMOND",
+          "division": "IV",
+          "lp": 30,
+          "score": 2430,
+          "display": "Diamond IV 30 LP"
+        },
+        "peak_rank": {
+          "tier": "DIAMOND",
+          "division": "IV",
+          "lp": 30,
+          "score": 2430,
+          "display": "Diamond IV 30 LP"
+        },
+        "net_lp": 0,
+        "lp_per_game": null,
+        "stats": {
+          "games": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_rate": 0.0,
+          "kda": 0.0,
+          "gpm": 0.0,
+          "csm": 0.0,
+          "dpm": 0.0,
+          "vision_per_min": 0.0,
+          "kill_participation": 0.0,
+          "current_streak": 0,
+          "longest_win_streak": 0,
+          "longest_loss_streak": 0,
+          "main_role": null,
+          "is_support": false
+        },
+        "points": {
+          "total": 4.0,
+          "max_total": 60.0,
+          "role_track": "non_support",
+          "breakdown": [
+            {
+              "label": "Net LP",
+              "value": 0.0,
+              "floor": -100.0,
+              "ceiling": 400.0,
+              "weight": 2.0,
+              "raw_points": 2.0,
+              "weighted_points": 4.0,
+              "max_points": 20.0,
+              "key": "net_lp"
+            },
+            {
+              "label": "KDA",
+              "value": null,
+              "floor": 1.0,
+              "ceiling": 5.0,
+              "weight": 1.0,
+              "raw_points": 0.0,
+              "weighted_points": 0.0,
+              "max_points": 10.0,
+              "key": "kda"
+            },
+            {
+              "label": "Win rate",
+              "value": null,
+              "floor": 0.4,
+              "ceiling": 0.65,
+              "weight": 1.0,
+              "raw_points": 0.0,
+              "weighted_points": 0.0,
+              "max_points": 10.0,
+              "key": "win_rate"
+            },
+            {
+              "label": "GPM",
+              "value": null,
+              "floor": 300.0,
+              "ceiling": 500.0,
+              "weight": 1.0,
+              "raw_points": 0.0,
+              "weighted_points": 0.0,
+              "max_points": 10.0,
+              "key": "gpm"
+            },
+            {
+              "label": "CSM",
+              "value": null,
+              "floor": 5.0,
+              "ceiling": 9.0,
+              "weight": 1.0,
+              "raw_points": 0.0,
+              "weighted_points": 0.0,
+              "max_points": 10.0,
+              "key": "csm"
+            }
+          ]
+        },
+        "top_champions": [],
+        "recent_games": [],
+        "snapshots": [
+          {
+            "timestamp": "2026-12-19T20:37:00-06:00",
+            "epoch": 1797734220,
+            "score": 2430,
+            "display": "Diamond IV 30 LP",
+            "wins": 41,
+            "losses": 35
+          }
+        ]
+      }
+    ],
+    "awards": {
+      "today_date": null,
+      "yesterday_date": null,
+      "daily": {},
+      "weekly": {},
+      "weekly_periods": [
+        {
+          "key": "week_1",
+          "label": "Week 1",
+          "start_date": "2026-12-20",
+          "end_date": "2026-12-26"
+        },
+        {
+          "key": "week_2",
+          "label": "Week 2",
+          "start_date": "2026-12-27",
+          "end_date": "2027-01-02"
+        },
+        {
+          "key": "final_days",
+          "label": "Final Days",
+          "start_date": "2027-01-03",
+          "end_date": "2027-01-05"
+        }
+      ]
+    }
+  },
+  "active": {
+    "is_sample": true,
+    "tournament": {
+      "name": "LoL Climb Race",
+      "timezone": "America/Chicago",
+      "start": "2026-12-19 23:59",
+      "end": "2027-01-05 23:59",
+      "platform": "na1",
+      "regional_route": "americas",
+      "queue_id": 420,
+      "queue_type": "RANKED_SOLO_5x5",
+      "min_games": 3,
+      "site_url": ""
+    },
+    "start_iso": "2026-12-19T23:59:00-06:00",
+    "end_iso": "2027-01-05T23:59:59-06:00",
+    "phase": "active",
+    "frozen": false,
+    "frozen_at": null,
+    "last_updated": "2026-12-28T16:37:00-06:00",
+    "leaders": {
+      "lp_race": {
+        "key": "firebird#bravo",
+        "riot_id": "Firebird#bravo",
+        "net_lp": 250
+      },
+      "all_around": {
+        "key": "ibg emperor#7600",
+        "riot_id": "IBG Emperor#7600",
+        "points": 48.0886
+      }
+    },
+    "leaderboards": {
+      "lp_race": [
+        {
+          "key": "firebird#bravo",
+          "riot_id": "Firebird#bravo",
+          "place": 1,
+          "eligible": true,
+          "net_lp": 250
+        },
+        {
+          "key": "ibg emperor#7600",
+          "riot_id": "IBG Emperor#7600",
+          "place": 2,
+          "eligible": true,
+          "net_lp": 190
+        },
+        {
+          "key": "wyattcool#2013",
+          "riot_id": "Wyattcool#2013",
+          "place": 3,
+          "eligible": true,
+          "net_lp": 190
+        },
+        {
+          "key": "theseatbelt#five2",
+          "riot_id": "TheSeatbelt#Five2",
+          "place": 4,
+          "eligible": true,
+          "net_lp": 122
+        },
+        {
+          "key": "cn adking#ruki",
+          "riot_id": "CN ADKING#ruki",
+          "place": 5,
+          "eligible": true,
+          "net_lp": 85
+        },
+        {
+          "key": "agented15#1501",
+          "riot_id": "AgentED15#1501",
+          "place": 6,
+          "eligible": true,
+          "net_lp": -83
+        },
+        {
+          "key": "danielzbozz#lol",
+          "riot_id": "Danielzbozz#LoL",
+          "place": null,
+          "eligible": false,
+          "net_lp": 37
+        }
+      ],
+      "all_around": [
+        {
+          "key": "ibg emperor#7600",
+          "riot_id": "IBG Emperor#7600",
+          "place": 1,
+          "eligible": true,
+          "points": 48.0886
+        },
+        {
+          "key": "theseatbelt#five2",
+          "riot_id": "TheSeatbelt#Five2",
+          "place": 2,
+          "eligible": true,
+          "points": 47.2036
+        },
+        {
+          "key": "firebird#bravo",
+          "riot_id": "Firebird#bravo",
+          "place": 3,
+          "eligible": true,
+          "points": 46.7229
+        },
+        {
+          "key": "wyattcool#2013",
+          "riot_id": "Wyattcool#2013",
+          "place": 4,
+          "eligible": true,
+          "points": 45.1659
+        },
+        {
+          "key": "cn adking#ruki",
+          "riot_id": "CN ADKING#ruki",
+          "place": 5,
+          "eligible": true,
+          "points": 42.7543
+        },
+        {
+          "key": "agented15#1501",
+          "riot_id": "AgentED15#1501",
+          "place": 6,
+          "eligible": true,
+          "points": 6.9733
+        },
+        {
+          "key": "danielzbozz#lol",
+          "riot_id": "Danielzbozz#LoL",
+          "place": null,
+          "eligible": false,
+          "points": 28.2409
+        }
+      ]
+    },
+    "players": [
+      {
+        "key": "firebird#bravo",
+        "riot_id": "Firebird#bravo",
+        "update_error": null,
+        "eligible": true,
+        "eligibility_progress": "6 of 3 games",
+        "start_rank": {
+          "tier": "GOLD",
+          "division": "I",
+          "lp": 65,
+          "score": 1565,
+          "display": "Gold I 65 LP"
+        },
+        "start_source": "pre_start",
+        "late_start": false,
+        "current_rank": {
+          "tier": "PLATINUM",
+          "division": "II",
+          "lp": 15,
+          "score": 1815,
+          "display": "Platinum II 15 LP"
+        },
+        "peak_rank": {
+          "tier": "PLATINUM",
+          "division": "II",
+          "lp": 15,
+          "score": 1815,
+          "display": "Platinum II 15 LP"
+        },
+        "net_lp": 250,
+        "lp_per_game": 41.67,
+        "stats": {
+          "games": 6,
+          "wins": 5,
+          "losses": 1,
+          "win_rate": 0.8333,
+          "kda": 6.43,
+          "gpm": 442.2,
+          "csm": 7.24,
+          "dpm": 853.3,
+          "vision_per_min": 0.75,
+          "kill_participation": 0.6716,
+          "current_streak": 2,
+          "longest_win_streak": 3,
+          "longest_loss_streak": 1,
+          "main_role": "MIDDLE",
+          "is_support": false
+        },
+        "points": {
+          "total": 46.7229,
+          "max_total": 60.0,
+          "role_track": "non_support",
+          "breakdown": [
+            {
+              "label": "Net LP",
+              "value": 250.0,
+              "floor": -100.0,
+              "ceiling": 400.0,
+              "weight": 2.0,
+              "raw_points": 7.0,
+              "weighted_points": 14.0,
+              "max_points": 20.0,
+              "key": "net_lp"
+            },
+            {
+              "label": "KDA",
+              "value": 6.428571428571429,
+              "floor": 1.0,
+              "ceiling": 5.0,
+              "weight": 1.0,
+              "raw_points": 10.0,
+              "weighted_points": 10.0,
+              "max_points": 10.0,
+              "key": "kda"
+            },
+            {
+              "label": "Win rate",
+              "value": 0.8333333333333334,
+              "floor": 0.4,
+              "ceiling": 0.65,
+              "weight": 1.0,
+              "raw_points": 10.0,
+              "weighted_points": 10.0,
+              "max_points": 10.0,
+              "key": "win_rate"
+            },
+            {
+              "label": "GPM",
+              "value": 442.22020018198367,
+              "floor": 300.0,
+              "ceiling": 500.0,
+              "weight": 1.0,
+              "raw_points": 7.111,
+              "weighted_points": 7.111,
+              "max_points": 10.0,
+              "key": "gpm"
+            },
+            {
+              "label": "CSM",
+              "value": 7.244767970882621,
+              "floor": 5.0,
+              "ceiling": 9.0,
+              "weight": 1.0,
+              "raw_points": 5.6119,
+              "weighted_points": 5.6119,
+              "max_points": 10.0,
+              "key": "csm"
+            }
+          ]
+        },
+        "top_champions": [
+          {
+            "champion": "Ahri",
+            "ddragon_champion": "Ahri",
+            "games": 4,
+            "wins": 4,
+            "win_rate": 1.0,
+            "kda": 11.0
+          },
+          {
+            "champion": "Orianna",
+            "ddragon_champion": "Orianna",
+            "games": 1,
+            "wins": 1,
+            "win_rate": 1.0,
+            "kda": 5.0
+          },
+          {
+            "champion": "Syndra",
+            "ddragon_champion": "Syndra",
+            "games": 1,
+            "wins": 0,
+            "win_rate": 0.0,
+            "kda": 1.8
+          }
+        ],
+        "recent_games": [
+          {
+            "match_id": "NA1_D8_1",
+            "game_start_ms": 1798477200000,
+            "game_duration": 1820,
+            "win": true,
+            "kills": 10,
+            "deaths": 1,
+            "assists": 8,
+            "team_kills": 29,
+            "cs": 237,
+            "gold_earned": 14700,
+            "damage_to_champions": 31200,
+            "vision_score": 26,
+            "team_position": "MIDDLE",
+            "champion": "Ahri",
+            "ddragon_champion": "Ahri",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D7_1",
+            "game_start_ms": 1798412400000,
+            "game_duration": 1800,
+            "win": true,
+            "kills": 7,
+            "deaths": 2,
+            "assists": 8,
+            "team_kills": 21,
+            "cs": 220,
+            "gold_earned": 13600,
+            "damage_to_champions": 25400,
+            "vision_score": 22,
+            "team_position": "MIDDLE",
+            "champion": "Ahri",
+            "ddragon_champion": "Ahri",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D4_2",
+            "game_start_ms": 1798146000000,
+            "game_duration": 1800,
+            "win": false,
+            "kills": 4,
+            "deaths": 5,
+            "assists": 5,
+            "team_kills": 13,
+            "cs": 197,
+            "gold_earned": 11400,
+            "damage_to_champions": 21200,
+            "vision_score": 19,
+            "team_position": "MIDDLE",
+            "champion": "Syndra",
+            "ddragon_champion": "Syndra",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D4_1",
+            "game_start_ms": 1798142400000,
+            "game_duration": 1800,
+            "win": true,
+            "kills": 8,
+            "deaths": 1,
+            "assists": 9,
+            "team_kills": 24,
+            "cs": 223,
+            "gold_earned": 14100,
+            "damage_to_champions": 27800,
+            "vision_score": 25,
+            "team_position": "MIDDLE",
+            "champion": "Ahri",
+            "ddragon_champion": "Ahri",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D1_2",
+            "game_start_ms": 1797890400000,
+            "game_duration": 1920,
+            "win": true,
+            "kills": 7,
+            "deaths": 3,
+            "assists": 8,
+            "team_kills": 21,
+            "cs": 230,
+            "gold_earned": 13800,
+            "damage_to_champions": 24200,
+            "vision_score": 24,
+            "team_position": "MIDDLE",
+            "champion": "Orianna",
+            "ddragon_champion": "Orianna",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D1_1",
+            "game_start_ms": 1797746370000,
+            "game_duration": 1850,
+            "win": true,
+            "kills": 9,
+            "deaths": 2,
+            "assists": 7,
+            "team_kills": 26,
+            "cs": 220,
+            "gold_earned": 13400,
+            "damage_to_champions": 26500,
+            "vision_score": 22,
+            "team_position": "MIDDLE",
+            "champion": "Ahri",
+            "ddragon_champion": "Ahri",
+            "pentakills": 0
+          }
+        ],
+        "snapshots": [
+          {
+            "timestamp": "2026-12-19T20:37:00-06:00",
+            "epoch": 1797734220,
+            "score": 1565,
+            "display": "Gold I 65 LP",
+            "wins": 22,
+            "losses": 18
+          },
+          {
+            "timestamp": "2026-12-21T21:37:00-06:00",
+            "epoch": 1797910620,
+            "score": 1618,
+            "display": "Platinum IV 18 LP",
+            "wins": 25,
+            "losses": 19
+          },
+          {
+            "timestamp": "2026-12-24T20:37:00-06:00",
+            "epoch": 1798166220,
+            "score": 1740,
+            "display": "Platinum III 40 LP",
+            "wins": 29,
+            "losses": 21
+          },
+          {
+            "timestamp": "2026-12-27T22:37:00-06:00",
+            "epoch": 1798432620,
+            "score": 1768,
+            "display": "Platinum III 68 LP",
+            "wins": 31,
+            "losses": 22
+          },
+          {
+            "timestamp": "2026-12-28T16:37:00-06:00",
+            "epoch": 1798497420,
+            "score": 1815,
+            "display": "Platinum II 15 LP",
+            "wins": 33,
+            "losses": 22
+          }
+        ]
+      },
+      {
+        "key": "agented15#1501",
+        "riot_id": "AgentED15#1501",
+        "update_error": null,
+        "eligible": true,
+        "eligibility_progress": "5 of 3 games",
+        "start_rank": {
+          "tier": "EMERALD",
+          "division": "IV",
+          "lp": 25,
+          "score": 2025,
+          "display": "Emerald IV 25 LP"
+        },
+        "start_source": "pre_start",
+        "late_start": false,
+        "current_rank": {
+          "tier": "PLATINUM",
+          "division": "I",
+          "lp": 42,
+          "score": 1942,
+          "display": "Platinum I 42 LP"
+        },
+        "peak_rank": {
+          "tier": "EMERALD",
+          "division": "IV",
+          "lp": 25,
+          "score": 2025,
+          "display": "Emerald IV 25 LP"
+        },
+        "net_lp": -83,
+        "lp_per_game": -16.6,
+        "stats": {
+          "games": 5,
+          "wins": 1,
+          "losses": 4,
+          "win_rate": 0.2,
+          "kda": 1.15,
+          "gpm": 362.2,
+          "csm": 6.12,
+          "dpm": 619.0,
+          "vision_per_min": 0.57,
+          "kill_participation": 0.5205,
+          "current_streak": -2,
+          "longest_win_streak": 1,
+          "longest_loss_streak": 2,
+          "main_role": "TOP",
+          "is_support": false
+        },
+        "points": {
+          "total": 6.9733,
+          "max_total": 60.0,
+          "role_track": "non_support",
+          "breakdown": [
+            {
+              "label": "Net LP",
+              "value": -83.0,
+              "floor": -100.0,
+              "ceiling": 400.0,
+              "weight": 2.0,
+              "raw_points": 0.34,
+              "weighted_points": 0.68,
+              "max_points": 20.0,
+              "key": "net_lp"
+            },
+            {
+              "label": "KDA",
+              "value": 1.1515151515151516,
+              "floor": 1.0,
+              "ceiling": 5.0,
+              "weight": 1.0,
+              "raw_points": 0.3788,
+              "weighted_points": 0.3788,
+              "max_points": 10.0,
+              "key": "kda"
+            },
+            {
+              "label": "Win rate",
+              "value": 0.2,
+              "floor": 0.4,
+              "ceiling": 0.65,
+              "weight": 1.0,
+              "raw_points": 0.0,
+              "weighted_points": 0.0,
+              "max_points": 10.0,
+              "key": "win_rate"
+            },
+            {
+              "label": "GPM",
+              "value": 362.1744054360136,
+              "floor": 300.0,
+              "ceiling": 500.0,
+              "weight": 1.0,
+              "raw_points": 3.1087,
+              "weighted_points": 3.1087,
+              "max_points": 10.0,
+              "key": "gpm"
+            },
+            {
+              "label": "CSM",
+              "value": 6.122310305775764,
+              "floor": 5.0,
+              "ceiling": 9.0,
+              "weight": 1.0,
+              "raw_points": 2.8058,
+              "weighted_points": 2.8058,
+              "max_points": 10.0,
+              "key": "csm"
+            }
+          ]
+        },
+        "top_champions": [
+          {
+            "champion": "Aatrox",
+            "ddragon_champion": "Aatrox",
+            "games": 4,
+            "wins": 1,
+            "win_rate": 0.25,
+            "kda": 1.32
+          },
+          {
+            "champion": "Renekton",
+            "ddragon_champion": "Renekton",
+            "games": 1,
+            "wins": 0,
+            "win_rate": 0.0,
+            "kda": 0.62
+          }
+        ],
+        "recent_games": [
+          {
+            "match_id": "NA1_D8_2",
+            "game_start_ms": 1798484400000,
+            "game_duration": 1740,
+            "win": false,
+            "kills": 2,
+            "deaths": 9,
+            "assists": 4,
+            "team_kills": 8,
+            "cs": 170,
+            "gold_earned": 9900,
+            "damage_to_champions": 15800,
+            "vision_score": 14,
+            "team_position": "TOP",
+            "champion": "Aatrox",
+            "ddragon_champion": "Aatrox",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D7_2",
+            "game_start_ms": 1798416000000,
+            "game_duration": 1800,
+            "win": false,
+            "kills": 3,
+            "deaths": 6,
+            "assists": 5,
+            "team_kills": 11,
+            "cs": 185,
+            "gold_earned": 10800,
+            "damage_to_champions": 18200,
+            "vision_score": 17,
+            "team_position": "TOP",
+            "champion": "Aatrox",
+            "ddragon_champion": "Aatrox",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D4_4",
+            "game_start_ms": 1798153200000,
+            "game_duration": 1750,
+            "win": true,
+            "kills": 6,
+            "deaths": 3,
+            "assists": 6,
+            "team_kills": 17,
+            "cs": 204,
+            "gold_earned": 12600,
+            "damage_to_champions": 23500,
+            "vision_score": 20,
+            "team_position": "TOP",
+            "champion": "Aatrox",
+            "ddragon_champion": "Aatrox",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D4_3",
+            "game_start_ms": 1798149600000,
+            "game_duration": 1800,
+            "win": false,
+            "kills": 2,
+            "deaths": 8,
+            "assists": 3,
+            "team_kills": 27,
+            "cs": 165,
+            "gold_earned": 9800,
+            "damage_to_champions": 16200,
+            "vision_score": 15,
+            "team_position": "TOP",
+            "champion": "Renekton",
+            "ddragon_champion": "Renekton",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D1_3",
+            "game_start_ms": 1797897600000,
+            "game_duration": 1740,
+            "win": false,
+            "kills": 3,
+            "deaths": 7,
+            "assists": 4,
+            "team_kills": 10,
+            "cs": 177,
+            "gold_earned": 10200,
+            "damage_to_champions": 17400,
+            "vision_score": 18,
+            "team_position": "TOP",
+            "champion": "Aatrox",
+            "ddragon_champion": "Aatrox",
+            "pentakills": 0
+          }
+        ],
+        "snapshots": [
+          {
+            "timestamp": "2026-12-19T20:37:00-06:00",
+            "epoch": 1797734220,
+            "score": 2025,
+            "display": "Emerald IV 25 LP",
+            "wins": 30,
+            "losses": 28
+          },
+          {
+            "timestamp": "2026-12-21T21:37:00-06:00",
+            "epoch": 1797910620,
+            "score": 2005,
+            "display": "Emerald IV 5 LP",
+            "wins": 31,
+            "losses": 30
+          },
+          {
+            "timestamp": "2026-12-24T20:37:00-06:00",
+            "epoch": 1798166220,
+            "score": 1978,
+            "display": "Platinum I 78 LP",
+            "wins": 32,
+            "losses": 33
+          },
+          {
+            "timestamp": "2026-12-27T22:37:00-06:00",
+            "epoch": 1798432620,
+            "score": 1960,
+            "display": "Platinum I 60 LP",
+            "wins": 33,
+            "losses": 35
+          },
+          {
+            "timestamp": "2026-12-28T16:37:00-06:00",
+            "epoch": 1798497420,
+            "score": 1942,
+            "display": "Platinum I 42 LP",
+            "wins": 33,
+            "losses": 36
+          }
+        ]
+      },
+      {
+        "key": "ibg emperor#7600",
+        "riot_id": "IBG Emperor#7600",
+        "update_error": null,
+        "eligible": true,
+        "eligibility_progress": "5 of 3 games",
+        "start_rank": {
+          "tier": "MASTER",
+          "division": null,
+          "lp": 120,
+          "score": 2920,
+          "display": "Master 120 LP"
+        },
+        "start_source": "pre_start",
+        "late_start": false,
+        "current_rank": {
+          "tier": "MASTER",
+          "division": null,
+          "lp": 310,
+          "score": 3110,
+          "display": "Master 310 LP"
+        },
+        "peak_rank": {
+          "tier": "MASTER",
+          "division": null,
+          "lp": 310,
+          "score": 3110,
+          "display": "Master 310 LP"
+        },
+        "net_lp": 190,
+        "lp_per_game": 38.0,
+        "stats": {
+          "games": 5,
+          "wins": 5,
+          "losses": 0,
+          "win_rate": 1.0,
+          "kda": 11.62,
+          "gpm": 498.5,
+          "csm": 7.63,
+          "dpm": 1020.3,
+          "vision_per_min": 0.95,
+          "kill_participation": 0.7045,
+          "current_streak": 5,
+          "longest_win_streak": 5,
+          "longest_loss_streak": 0,
+          "main_role": "JUNGLE",
+          "is_support": false
+        },
+        "points": {
+          "total": 48.0886,
+          "max_total": 60.0,
+          "role_track": "non_support",
+          "breakdown": [
+            {
+              "label": "Net LP",
+              "value": 190.0,
+              "floor": -100.0,
+              "ceiling": 400.0,
+              "weight": 2.0,
+              "raw_points": 5.8,
+              "weighted_points": 11.6,
+              "max_points": 20.0,
+              "key": "net_lp"
+            },
+            {
+              "label": "KDA",
+              "value": 11.625,
+              "floor": 1.0,
+              "ceiling": 5.0,
+              "weight": 1.0,
+              "raw_points": 10.0,
+              "weighted_points": 10.0,
+              "max_points": 10.0,
+              "key": "kda"
+            },
+            {
+              "label": "Win rate",
+              "value": 1.0,
+              "floor": 0.4,
+              "ceiling": 0.65,
+              "weight": 1.0,
+              "raw_points": 10.0,
+              "weighted_points": 10.0,
+              "max_points": 10.0,
+              "key": "win_rate"
+            },
+            {
+              "label": "GPM",
+              "value": 498.5142857142857,
+              "floor": 300.0,
+              "ceiling": 500.0,
+              "weight": 1.0,
+              "raw_points": 9.9257,
+              "weighted_points": 9.9257,
+              "max_points": 10.0,
+              "key": "gpm"
+            },
+            {
+              "label": "CSM",
+              "value": 7.625142857142857,
+              "floor": 5.0,
+              "ceiling": 9.0,
+              "weight": 1.0,
+              "raw_points": 6.5629,
+              "weighted_points": 6.5629,
+              "max_points": 10.0,
+              "key": "csm"
+            }
+          ]
+        },
+        "top_champions": [
+          {
+            "champion": "Viego",
+            "ddragon_champion": "Viego",
+            "games": 3,
+            "wins": 3,
+            "win_rate": 1.0,
+            "kda": 9.17
+          },
+          {
+            "champion": "LeeSin",
+            "ddragon_champion": "LeeSin",
+            "games": 2,
+            "wins": 2,
+            "win_rate": 1.0,
+            "kda": 19.0
+          }
+        ],
+        "recent_games": [
+          {
+            "match_id": "NA1_D8_3",
+            "game_start_ms": 1798489800000,
+            "game_duration": 1760,
+            "win": true,
+            "kills": 8,
+            "deaths": 1,
+            "assists": 11,
+            "team_kills": 27,
+            "cs": 222,
+            "gold_earned": 14300,
+            "damage_to_champions": 27600,
+            "vision_score": 30,
+            "team_position": "JUNGLE",
+            "champion": "LeeSin",
+            "ddragon_champion": "LeeSin",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D7_3",
+            "game_start_ms": 1798419600000,
+            "game_duration": 1780,
+            "win": true,
+            "kills": 10,
+            "deaths": 2,
+            "assists": 9,
+            "team_kills": 27,
+            "cs": 218,
+            "gold_earned": 14600,
+            "damage_to_champions": 29500,
+            "vision_score": 29,
+            "team_position": "JUNGLE",
+            "champion": "Viego",
+            "ddragon_champion": "Viego",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D4_6",
+            "game_start_ms": 1798158600000,
+            "game_duration": 1820,
+            "win": true,
+            "kills": 12,
+            "deaths": 2,
+            "assists": 7,
+            "team_kills": 27,
+            "cs": 232,
+            "gold_earned": 15100,
+            "damage_to_champions": 34200,
+            "vision_score": 26,
+            "team_position": "JUNGLE",
+            "champion": "Viego",
+            "ddragon_champion": "Viego",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D4_5",
+            "game_start_ms": 1798156800000,
+            "game_duration": 1710,
+            "win": true,
+            "kills": 9,
+            "deaths": 1,
+            "assists": 10,
+            "team_kills": 27,
+            "cs": 220,
+            "gold_earned": 14500,
+            "damage_to_champions": 28100,
+            "vision_score": 28,
+            "team_position": "JUNGLE",
+            "champion": "LeeSin",
+            "ddragon_champion": "LeeSin",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D1_4",
+            "game_start_ms": 1797903000000,
+            "game_duration": 1680,
+            "win": true,
+            "kills": 11,
+            "deaths": 2,
+            "assists": 6,
+            "team_kills": 24,
+            "cs": 220,
+            "gold_earned": 14200,
+            "damage_to_champions": 29400,
+            "vision_score": 25,
+            "team_position": "JUNGLE",
+            "champion": "Viego",
+            "ddragon_champion": "Viego",
+            "pentakills": 0
+          }
+        ],
+        "snapshots": [
+          {
+            "timestamp": "2026-12-19T20:37:00-06:00",
+            "epoch": 1797734220,
+            "score": 2920,
+            "display": "Master 120 LP",
+            "wins": 64,
+            "losses": 52
+          },
+          {
+            "timestamp": "2026-12-21T21:37:00-06:00",
+            "epoch": 1797910620,
+            "score": 2965,
+            "display": "Master 165 LP",
+            "wins": 67,
+            "losses": 53
+          },
+          {
+            "timestamp": "2026-12-24T20:37:00-06:00",
+            "epoch": 1798166220,
+            "score": 3035,
+            "display": "Master 235 LP",
+            "wins": 72,
+            "losses": 55
+          },
+          {
+            "timestamp": "2026-12-27T22:37:00-06:00",
+            "epoch": 1798432620,
+            "score": 3078,
+            "display": "Master 278 LP",
+            "wins": 75,
+            "losses": 56
+          },
+          {
+            "timestamp": "2026-12-28T16:37:00-06:00",
+            "epoch": 1798497420,
+            "score": 3110,
+            "display": "Master 310 LP",
+            "wins": 77,
+            "losses": 56
+          }
+        ]
+      },
+      {
+        "key": "wyattcool#2013",
+        "riot_id": "Wyattcool#2013",
+        "update_error": null,
+        "eligible": true,
+        "eligibility_progress": "4 of 3 games",
+        "start_rank": {
+          "tier": "GOLD",
+          "division": "III",
+          "lp": 20,
+          "score": 1320,
+          "display": "Gold III 20 LP"
+        },
+        "start_source": "post_placements",
+        "late_start": false,
+        "current_rank": {
+          "tier": "GOLD",
+          "division": "I",
+          "lp": 10,
+          "score": 1510,
+          "display": "Gold I 10 LP"
+        },
+        "peak_rank": {
+          "tier": "GOLD",
+          "division": "I",
+          "lp": 10,
+          "score": 1510,
+          "display": "Gold I 10 LP"
+        },
+        "net_lp": 190,
+        "lp_per_game": 47.5,
+        "stats": {
+          "games": 4,
+          "wins": 4,
+          "losses": 0,
+          "win_rate": 1.0,
+          "kda": 6.11,
+          "gpm": 453.6,
+          "csm": 7.35,
+          "dpm": 832.3,
+          "vision_per_min": 0.66,
+          "kill_participation": 0.7143,
+          "current_streak": 4,
+          "longest_win_streak": 4,
+          "longest_loss_streak": 0,
+          "main_role": "BOTTOM",
+          "is_support": false
+        },
+        "points": {
+          "total": 45.1659,
+          "max_total": 60.0,
+          "role_track": "non_support",
+          "breakdown": [
+            {
+              "label": "Net LP",
+              "value": 190.0,
+              "floor": -100.0,
+              "ceiling": 400.0,
+              "weight": 2.0,
+              "raw_points": 5.8,
+              "weighted_points": 11.6,
+              "max_points": 20.0,
+              "key": "net_lp"
+            },
+            {
+              "label": "KDA",
+              "value": 6.111111111111111,
+              "floor": 1.0,
+              "ceiling": 5.0,
+              "weight": 1.0,
+              "raw_points": 10.0,
+              "weighted_points": 10.0,
+              "max_points": 10.0,
+              "key": "kda"
+            },
+            {
+              "label": "Win rate",
+              "value": 1.0,
+              "floor": 0.4,
+              "ceiling": 0.65,
+              "weight": 1.0,
+              "raw_points": 10.0,
+              "weighted_points": 10.0,
+              "max_points": 10.0,
+              "key": "win_rate"
+            },
+            {
+              "label": "GPM",
+              "value": 453.5764375876578,
+              "floor": 300.0,
+              "ceiling": 500.0,
+              "weight": 1.0,
+              "raw_points": 7.6788,
+              "weighted_points": 7.6788,
+              "max_points": 10.0,
+              "key": "gpm"
+            },
+            {
+              "label": "CSM",
+              "value": 7.35483870967742,
+              "floor": 5.0,
+              "ceiling": 9.0,
+              "weight": 1.0,
+              "raw_points": 5.8871,
+              "weighted_points": 5.8871,
+              "max_points": 10.0,
+              "key": "csm"
+            }
+          ]
+        },
+        "top_champions": [
+          {
+            "champion": "Jinx",
+            "ddragon_champion": "Jinx",
+            "games": 3,
+            "wins": 3,
+            "win_rate": 1.0,
+            "kda": 6.0
+          },
+          {
+            "champion": "Caitlyn",
+            "ddragon_champion": "Caitlyn",
+            "games": 1,
+            "wins": 1,
+            "win_rate": 1.0,
+            "kda": 6.5
+          }
+        ],
+        "recent_games": [
+          {
+            "match_id": "NA1_D8_4",
+            "game_start_ms": 1798493400000,
+            "game_duration": 1800,
+            "win": true,
+            "kills": 9,
+            "deaths": 2,
+            "assists": 7,
+            "team_kills": 23,
+            "cs": 224,
+            "gold_earned": 13900,
+            "damage_to_champions": 26400,
+            "vision_score": 20,
+            "team_position": "BOTTOM",
+            "champion": "Jinx",
+            "ddragon_champion": "Jinx",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D4_8",
+            "game_start_ms": 1798163100000,
+            "game_duration": 1780,
+            "win": true,
+            "kills": 9,
+            "deaths": 2,
+            "assists": 4,
+            "team_kills": 18,
+            "cs": 226,
+            "gold_earned": 13900,
+            "damage_to_champions": 25600,
+            "vision_score": 21,
+            "team_position": "BOTTOM",
+            "champion": "Caitlyn",
+            "ddragon_champion": "Caitlyn",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D4_7",
+            "game_start_ms": 1798160400000,
+            "game_duration": 1760,
+            "win": true,
+            "kills": 7,
+            "deaths": 3,
+            "assists": 6,
+            "team_kills": 18,
+            "cs": 214,
+            "gold_earned": 13200,
+            "damage_to_champions": 24100,
+            "vision_score": 18,
+            "team_position": "BOTTOM",
+            "champion": "Jinx",
+            "ddragon_champion": "Jinx",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D1_5",
+            "game_start_ms": 1797905700000,
+            "game_duration": 1790,
+            "win": true,
+            "kills": 8,
+            "deaths": 2,
+            "assists": 5,
+            "team_kills": 18,
+            "cs": 210,
+            "gold_earned": 12900,
+            "damage_to_champions": 22800,
+            "vision_score": 19,
+            "team_position": "BOTTOM",
+            "champion": "Jinx",
+            "ddragon_champion": "Jinx",
+            "pentakills": 0
+          }
+        ],
+        "snapshots": [
+          {
+            "timestamp": "2026-12-19T20:37:00-06:00",
+            "epoch": 1797734220,
+            "score": null,
+            "display": "Unranked",
+            "wins": 0,
+            "losses": 0
+          },
+          {
+            "timestamp": "2026-12-21T21:37:00-06:00",
+            "epoch": 1797910620,
+            "score": 1320,
+            "display": "Gold III 20 LP",
+            "wins": 4,
+            "losses": 1
+          },
+          {
+            "timestamp": "2026-12-24T20:37:00-06:00",
+            "epoch": 1798166220,
+            "score": 1445,
+            "display": "Gold II 45 LP",
+            "wins": 7,
+            "losses": 2
+          },
+          {
+            "timestamp": "2026-12-27T22:37:00-06:00",
+            "epoch": 1798432620,
+            "score": 1472,
+            "display": "Gold II 72 LP",
+            "wins": 9,
+            "losses": 3
+          },
+          {
+            "timestamp": "2026-12-28T16:37:00-06:00",
+            "epoch": 1798497420,
+            "score": 1510,
+            "display": "Gold I 10 LP",
+            "wins": 11,
+            "losses": 3
+          }
+        ]
+      },
+      {
+        "key": "theseatbelt#five2",
+        "riot_id": "TheSeatbelt#Five2",
+        "update_error": null,
+        "eligible": true,
+        "eligibility_progress": "5 of 3 games",
+        "start_rank": {
+          "tier": "PLATINUM",
+          "division": "II",
+          "lp": 40,
+          "score": 1840,
+          "display": "Platinum II 40 LP"
+        },
+        "start_source": "pre_start",
+        "late_start": false,
+        "current_rank": {
+          "tier": "PLATINUM",
+          "division": "I",
+          "lp": 62,
+          "score": 1962,
+          "display": "Platinum I 62 LP"
+        },
+        "peak_rank": {
+          "tier": "PLATINUM",
+          "division": "I",
+          "lp": 62,
+          "score": 1962,
+          "display": "Platinum I 62 LP"
+        },
+        "net_lp": 122,
+        "lp_per_game": 24.4,
+        "stats": {
+          "games": 5,
+          "wins": 5,
+          "losses": 0,
+          "win_rate": 1.0,
+          "kda": 13.43,
+          "gpm": 302.0,
+          "csm": 1.02,
+          "dpm": 375.3,
+          "vision_per_min": 2.69,
+          "kill_participation": 0.6963,
+          "current_streak": 5,
+          "longest_win_streak": 5,
+          "longest_loss_streak": 0,
+          "main_role": "UTILITY",
+          "is_support": true
+        },
+        "points": {
+          "total": 47.2036,
+          "max_total": 60.0,
+          "role_track": "support",
+          "breakdown": [
+            {
+              "label": "Net LP",
+              "value": 122.0,
+              "floor": -100.0,
+              "ceiling": 400.0,
+              "weight": 2.0,
+              "raw_points": 4.44,
+              "weighted_points": 8.88,
+              "max_points": 20.0,
+              "key": "net_lp"
+            },
+            {
+              "label": "KDA",
+              "value": 13.428571428571429,
+              "floor": 1.0,
+              "ceiling": 5.0,
+              "weight": 1.0,
+              "raw_points": 10.0,
+              "weighted_points": 10.0,
+              "max_points": 10.0,
+              "key": "kda"
+            },
+            {
+              "label": "Win rate",
+              "value": 1.0,
+              "floor": 0.4,
+              "ceiling": 0.65,
+              "weight": 1.0,
+              "raw_points": 10.0,
+              "weighted_points": 10.0,
+              "max_points": 10.0,
+              "key": "win_rate"
+            },
+            {
+              "label": "Vision per minute",
+              "value": 2.6894273127753303,
+              "floor": 1.0,
+              "ceiling": 3.0,
+              "weight": 1.0,
+              "raw_points": 8.4471,
+              "weighted_points": 8.4471,
+              "max_points": 10.0,
+              "key": "vision_per_min"
+            },
+            {
+              "label": "Kill participation",
+              "value": 0.6962962962962963,
+              "floor": 0.4,
+              "ceiling": 0.7,
+              "weight": 1.0,
+              "raw_points": 9.8765,
+              "weighted_points": 9.8765,
+              "max_points": 10.0,
+              "key": "kill_participation"
+            }
+          ]
+        },
+        "top_champions": [
+          {
+            "champion": "FiddleSticks",
+            "ddragon_champion": "Fiddlesticks",
+            "games": 3,
+            "wins": 3,
+            "win_rate": 1.0,
+            "kda": 18.67
+          },
+          {
+            "champion": "Nautilus",
+            "ddragon_champion": "Nautilus",
+            "games": 1,
+            "wins": 1,
+            "win_rate": 1.0,
+            "kda": 9.5
+          },
+          {
+            "champion": "Thresh",
+            "ddragon_champion": "Thresh",
+            "games": 1,
+            "wins": 1,
+            "win_rate": 1.0,
+            "kda": 9.5
+          }
+        ],
+        "recent_games": [
+          {
+            "match_id": "NA1_D8_1",
+            "game_start_ms": 1798477200000,
+            "game_duration": 1820,
+            "win": true,
+            "kills": 1,
+            "deaths": 1,
+            "assists": 19,
+            "team_kills": 29,
+            "cs": 31,
+            "gold_earned": 9400,
+            "damage_to_champions": 10800,
+            "vision_score": 88,
+            "team_position": "UTILITY",
+            "champion": "FiddleSticks",
+            "ddragon_champion": "Fiddlesticks",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D7_4",
+            "game_start_ms": 1798423200000,
+            "game_duration": 1810,
+            "win": true,
+            "kills": 2,
+            "deaths": 2,
+            "assists": 17,
+            "team_kills": 27,
+            "cs": 30,
+            "gold_earned": 9000,
+            "damage_to_champions": 11800,
+            "vision_score": 84,
+            "team_position": "UTILITY",
+            "champion": "Nautilus",
+            "ddragon_champion": "Nautilus",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D4_9",
+            "game_start_ms": 1798164000000,
+            "game_duration": 1800,
+            "win": true,
+            "kills": 3,
+            "deaths": 1,
+            "assists": 15,
+            "team_kills": 26,
+            "cs": 34,
+            "gold_earned": 9300,
+            "damage_to_champions": 12600,
+            "vision_score": 79,
+            "team_position": "UTILITY",
+            "champion": "FiddleSticks",
+            "ddragon_champion": "Fiddlesticks",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D4_3",
+            "game_start_ms": 1798149600000,
+            "game_duration": 1800,
+            "win": true,
+            "kills": 1,
+            "deaths": 2,
+            "assists": 18,
+            "team_kills": 27,
+            "cs": 28,
+            "gold_earned": 9100,
+            "damage_to_champions": 10400,
+            "vision_score": 82,
+            "team_position": "UTILITY",
+            "champion": "Thresh",
+            "ddragon_champion": "Thresh",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D1_1",
+            "game_start_ms": 1797746370000,
+            "game_duration": 1850,
+            "win": true,
+            "kills": 2,
+            "deaths": 1,
+            "assists": 16,
+            "team_kills": 26,
+            "cs": 32,
+            "gold_earned": 8900,
+            "damage_to_champions": 11200,
+            "vision_score": 74,
+            "team_position": "UTILITY",
+            "champion": "FiddleSticks",
+            "ddragon_champion": "Fiddlesticks",
+            "pentakills": 0
+          }
+        ],
+        "snapshots": [
+          {
+            "timestamp": "2026-12-19T20:37:00-06:00",
+            "epoch": 1797734220,
+            "score": 1840,
+            "display": "Platinum II 40 LP",
+            "wins": 18,
+            "losses": 16
+          },
+          {
+            "timestamp": "2026-12-21T21:37:00-06:00",
+            "epoch": 1797910620,
+            "score": 1885,
+            "display": "Platinum II 85 LP",
+            "wins": 21,
+            "losses": 17
+          },
+          {
+            "timestamp": "2026-12-24T20:37:00-06:00",
+            "epoch": 1798166220,
+            "score": 1915,
+            "display": "Platinum I 15 LP",
+            "wins": 24,
+            "losses": 18
+          },
+          {
+            "timestamp": "2026-12-27T22:37:00-06:00",
+            "epoch": 1798432620,
+            "score": 1938,
+            "display": "Platinum I 38 LP",
+            "wins": 26,
+            "losses": 19
+          },
+          {
+            "timestamp": "2026-12-28T16:37:00-06:00",
+            "epoch": 1798497420,
+            "score": 1962,
+            "display": "Platinum I 62 LP",
+            "wins": 27,
+            "losses": 19
+          }
+        ]
+      },
+      {
+        "key": "danielzbozz#lol",
+        "riot_id": "Danielzbozz#LoL",
+        "update_error": null,
+        "eligible": false,
+        "eligibility_progress": "2 of 3 games",
+        "start_rank": {
+          "tier": "SILVER",
+          "division": "I",
+          "lp": 55,
+          "score": 1155,
+          "display": "Silver I 55 LP"
+        },
+        "start_source": "pre_start",
+        "late_start": false,
+        "current_rank": {
+          "tier": "SILVER",
+          "division": "I",
+          "lp": 92,
+          "score": 1192,
+          "display": "Silver I 92 LP"
+        },
+        "peak_rank": {
+          "tier": "SILVER",
+          "division": "I",
+          "lp": 92,
+          "score": 1192,
+          "display": "Silver I 92 LP"
+        },
+        "net_lp": 37,
+        "lp_per_game": 18.5,
+        "stats": {
+          "games": 2,
+          "wins": 2,
+          "losses": 0,
+          "win_rate": 1.0,
+          "kda": 3.14,
+          "gpm": 389.0,
+          "csm": 6.18,
+          "dpm": 647.8,
+          "vision_per_min": 0.71,
+          "kill_participation": 0.7333,
+          "current_streak": 2,
+          "longest_win_streak": 2,
+          "longest_loss_streak": 0,
+          "main_role": "TOP",
+          "is_support": false
+        },
+        "points": {
+          "total": 28.2409,
+          "max_total": 60.0,
+          "role_track": "non_support",
+          "breakdown": [
+            {
+              "label": "Net LP",
+              "value": 37.0,
+              "floor": -100.0,
+              "ceiling": 400.0,
+              "weight": 2.0,
+              "raw_points": 2.74,
+              "weighted_points": 5.48,
+              "max_points": 20.0,
+              "key": "net_lp"
+            },
+            {
+              "label": "KDA",
+              "value": 3.142857142857143,
+              "floor": 1.0,
+              "ceiling": 5.0,
+              "weight": 1.0,
+              "raw_points": 5.3571,
+              "weighted_points": 5.3571,
+              "max_points": 10.0,
+              "key": "kda"
+            },
+            {
+              "label": "Win rate",
+              "value": 1.0,
+              "floor": 0.4,
+              "ceiling": 0.65,
+              "weight": 1.0,
+              "raw_points": 10.0,
+              "weighted_points": 10.0,
+              "max_points": 10.0,
+              "key": "win_rate"
+            },
+            {
+              "label": "GPM",
+              "value": 389.010989010989,
+              "floor": 300.0,
+              "ceiling": 500.0,
+              "weight": 1.0,
+              "raw_points": 4.4505,
+              "weighted_points": 4.4505,
+              "max_points": 10.0,
+              "key": "gpm"
+            },
+            {
+              "label": "CSM",
+              "value": 6.181318681318682,
+              "floor": 5.0,
+              "ceiling": 9.0,
+              "weight": 1.0,
+              "raw_points": 2.9533,
+              "weighted_points": 2.9533,
+              "max_points": 10.0,
+              "key": "csm"
+            }
+          ]
+        },
+        "top_champions": [
+          {
+            "champion": "Garen",
+            "ddragon_champion": "Garen",
+            "games": 1,
+            "wins": 1,
+            "win_rate": 1.0,
+            "kda": 3.67
+          },
+          {
+            "champion": "Darius",
+            "ddragon_champion": "Darius",
+            "games": 1,
+            "wins": 1,
+            "win_rate": 1.0,
+            "kda": 2.75
+          }
+        ],
+        "recent_games": [
+          {
+            "match_id": "NA1_D4_10",
+            "game_start_ms": 1798164600000,
+            "game_duration": 1830,
+            "win": true,
+            "kills": 6,
+            "deaths": 4,
+            "assists": 5,
+            "team_kills": 15,
+            "cs": 190,
+            "gold_earned": 12100,
+            "damage_to_champions": 20400,
+            "vision_score": 22,
+            "team_position": "TOP",
+            "champion": "Darius",
+            "ddragon_champion": "Darius",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D1_6",
+            "game_start_ms": 1797908400000,
+            "game_duration": 1810,
+            "win": true,
+            "kills": 5,
+            "deaths": 3,
+            "assists": 6,
+            "team_kills": 15,
+            "cs": 185,
+            "gold_earned": 11500,
+            "damage_to_champions": 18900,
+            "vision_score": 21,
+            "team_position": "TOP",
+            "champion": "Garen",
+            "ddragon_champion": "Garen",
+            "pentakills": 0
+          }
+        ],
+        "snapshots": [
+          {
+            "timestamp": "2026-12-19T20:37:00-06:00",
+            "epoch": 1797734220,
+            "score": 1155,
+            "display": "Silver I 55 LP",
+            "wins": 14,
+            "losses": 15
+          },
+          {
+            "timestamp": "2026-12-21T21:37:00-06:00",
+            "epoch": 1797910620,
+            "score": 1175,
+            "display": "Silver I 75 LP",
+            "wins": 15,
+            "losses": 15
+          },
+          {
+            "timestamp": "2026-12-24T20:37:00-06:00",
+            "epoch": 1798166220,
+            "score": 1192,
+            "display": "Silver I 92 LP",
+            "wins": 16,
+            "losses": 15
+          }
+        ]
+      },
+      {
+        "key": "cn adking#ruki",
+        "riot_id": "CN ADKING#ruki",
+        "update_error": "Couldn't update (Riot API server error (HTTP 500))",
+        "eligible": true,
+        "eligibility_progress": "4 of 3 games",
+        "start_rank": {
+          "tier": "DIAMOND",
+          "division": "IV",
+          "lp": 30,
+          "score": 2430,
+          "display": "Diamond IV 30 LP"
+        },
+        "start_source": "pre_start",
+        "late_start": false,
+        "current_rank": {
+          "tier": "DIAMOND",
+          "division": "III",
+          "lp": 15,
+          "score": 2515,
+          "display": "Diamond III 15 LP"
+        },
+        "peak_rank": {
+          "tier": "DIAMOND",
+          "division": "III",
+          "lp": 15,
+          "score": 2515,
+          "display": "Diamond III 15 LP"
+        },
+        "net_lp": 85,
+        "lp_per_game": 21.25,
+        "stats": {
+          "games": 4,
+          "wins": 3,
+          "losses": 1,
+          "win_rate": 0.75,
+          "kda": 6.2,
+          "gpm": 470.0,
+          "csm": 7.74,
+          "dpm": 962.9,
+          "vision_per_min": 0.68,
+          "kill_participation": 0.7126,
+          "current_streak": 1,
+          "longest_win_streak": 2,
+          "longest_loss_streak": 1,
+          "main_role": "BOTTOM",
+          "is_support": false
+        },
+        "points": {
+          "total": 42.7543,
+          "max_total": 60.0,
+          "role_track": "non_support",
+          "breakdown": [
+            {
+              "label": "Net LP",
+              "value": 85.0,
+              "floor": -100.0,
+              "ceiling": 400.0,
+              "weight": 2.0,
+              "raw_points": 3.7,
+              "weighted_points": 7.4,
+              "max_points": 20.0,
+              "key": "net_lp"
+            },
+            {
+              "label": "KDA",
+              "value": 6.2,
+              "floor": 1.0,
+              "ceiling": 5.0,
+              "weight": 1.0,
+              "raw_points": 10.0,
+              "weighted_points": 10.0,
+              "max_points": 10.0,
+              "key": "kda"
+            },
+            {
+              "label": "Win rate",
+              "value": 0.75,
+              "floor": 0.4,
+              "ceiling": 0.65,
+              "weight": 1.0,
+              "raw_points": 10.0,
+              "weighted_points": 10.0,
+              "max_points": 10.0,
+              "key": "win_rate"
+            },
+            {
+              "label": "GPM",
+              "value": 470.0272479564033,
+              "floor": 300.0,
+              "ceiling": 500.0,
+              "weight": 1.0,
+              "raw_points": 8.5014,
+              "weighted_points": 8.5014,
+              "max_points": 10.0,
+              "key": "gpm"
+            },
+            {
+              "label": "CSM",
+              "value": 7.741144414168938,
+              "floor": 5.0,
+              "ceiling": 9.0,
+              "weight": 1.0,
+              "raw_points": 6.8529,
+              "weighted_points": 6.8529,
+              "max_points": 10.0,
+              "key": "csm"
+            }
+          ]
+        },
+        "top_champions": [
+          {
+            "champion": "Kaisa",
+            "ddragon_champion": "Kaisa",
+            "games": 3,
+            "wins": 2,
+            "win_rate": 0.6667,
+            "kda": 5.62
+          },
+          {
+            "champion": "Ezreal",
+            "ddragon_champion": "Ezreal",
+            "games": 1,
+            "wins": 1,
+            "win_rate": 1.0,
+            "kda": 8.5
+          }
+        ],
+        "recent_games": [
+          {
+            "match_id": "NA1_D7_5",
+            "game_start_ms": 1798426800000,
+            "game_duration": 1790,
+            "win": true,
+            "kills": 11,
+            "deaths": 1,
+            "assists": 6,
+            "team_kills": 24,
+            "cs": 246,
+            "gold_earned": 15400,
+            "damage_to_champions": 32900,
+            "vision_score": 22,
+            "team_position": "BOTTOM",
+            "champion": "Kaisa",
+            "ddragon_champion": "Kaisa",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D4_12",
+            "game_start_ms": 1798165500000,
+            "game_duration": 1850,
+            "win": false,
+            "kills": 5,
+            "deaths": 4,
+            "assists": 6,
+            "team_kills": 15,
+            "cs": 225,
+            "gold_earned": 12400,
+            "damage_to_champions": 24100,
+            "vision_score": 18,
+            "team_position": "BOTTOM",
+            "champion": "Kaisa",
+            "ddragon_champion": "Kaisa",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D4_11",
+            "game_start_ms": 1798165200000,
+            "game_duration": 1840,
+            "win": true,
+            "kills": 8,
+            "deaths": 2,
+            "assists": 9,
+            "team_kills": 24,
+            "cs": 244,
+            "gold_earned": 14900,
+            "damage_to_champions": 29800,
+            "vision_score": 23,
+            "team_position": "BOTTOM",
+            "champion": "Ezreal",
+            "ddragon_champion": "Ezreal",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D1_7",
+            "game_start_ms": 1797909000000,
+            "game_duration": 1860,
+            "win": true,
+            "kills": 10,
+            "deaths": 3,
+            "assists": 7,
+            "team_kills": 24,
+            "cs": 232,
+            "gold_earned": 14800,
+            "damage_to_champions": 31000,
+            "vision_score": 20,
+            "team_position": "BOTTOM",
+            "champion": "Kaisa",
+            "ddragon_champion": "Kaisa",
+            "pentakills": 0
+          }
+        ],
+        "snapshots": [
+          {
+            "timestamp": "2026-12-19T20:37:00-06:00",
+            "epoch": 1797734220,
+            "score": 2430,
+            "display": "Diamond IV 30 LP",
+            "wins": 41,
+            "losses": 35
+          },
+          {
+            "timestamp": "2026-12-21T21:37:00-06:00",
+            "epoch": 1797910620,
+            "score": 2455,
+            "display": "Diamond IV 55 LP",
+            "wins": 43,
+            "losses": 36
+          },
+          {
+            "timestamp": "2026-12-24T20:37:00-06:00",
+            "epoch": 1798166220,
+            "score": 2482,
+            "display": "Diamond IV 82 LP",
+            "wins": 46,
+            "losses": 37
+          },
+          {
+            "timestamp": "2026-12-27T22:37:00-06:00",
+            "epoch": 1798432620,
+            "score": 2515,
+            "display": "Diamond III 15 LP",
+            "wins": 48,
+            "losses": 38
+          }
+        ]
+      }
+    ],
+    "awards": {
+      "today_date": "2026-12-28",
+      "yesterday_date": "2026-12-27",
+      "daily": {
+        "2026-12-20": {
+          "best_kda_game": {
+            "key": "theseatbelt#five2",
+            "riot_id": "TheSeatbelt#Five2",
+            "value": 18.0,
+            "detail": "Fiddlesticks · 2/1/16"
+          },
+          "most_deaths_game": {
+            "key": "firebird#bravo",
+            "riot_id": "Firebird#bravo",
+            "value": 2,
+            "detail": "Ahri · 9/2/7"
+          },
+          "most_games": {
+            "key": "theseatbelt#five2",
+            "riot_id": "TheSeatbelt#Five2",
+            "value": 1
+          }
+        },
+        "2026-12-21": {
+          "biggest_climb": {
+            "key": "firebird#bravo",
+            "riot_id": "Firebird#bravo",
+            "value": 53
+          },
+          "biggest_drop": {
+            "key": "agented15#1501",
+            "riot_id": "AgentED15#1501",
+            "value": -20
+          },
+          "best_kda_game": {
+            "key": "ibg emperor#7600",
+            "riot_id": "IBG Emperor#7600",
+            "value": 8.5,
+            "detail": "Viego · 11/2/6"
+          },
+          "most_deaths_game": {
+            "key": "agented15#1501",
+            "riot_id": "AgentED15#1501",
+            "value": 7,
+            "detail": "Aatrox · 3/7/4"
+          },
+          "most_games": {
+            "key": "wyattcool#2013",
+            "riot_id": "Wyattcool#2013",
+            "value": 1
+          }
+        },
+        "2026-12-24": {
+          "biggest_climb": {
+            "key": "wyattcool#2013",
+            "riot_id": "Wyattcool#2013",
+            "value": 125
+          },
+          "biggest_drop": {
+            "key": "agented15#1501",
+            "riot_id": "AgentED15#1501",
+            "value": -27
+          },
+          "best_kda_game": {
+            "key": "ibg emperor#7600",
+            "riot_id": "IBG Emperor#7600",
+            "value": 19.0,
+            "detail": "LeeSin · 9/1/10"
+          },
+          "most_deaths_game": {
+            "key": "agented15#1501",
+            "riot_id": "AgentED15#1501",
+            "value": 8,
+            "detail": "Renekton · 2/8/3"
+          },
+          "most_games": {
+            "key": "wyattcool#2013",
+            "riot_id": "Wyattcool#2013",
+            "value": 2
+          }
+        },
+        "2026-12-27": {
+          "biggest_climb": {
+            "key": "ibg emperor#7600",
+            "riot_id": "IBG Emperor#7600",
+            "value": 43
+          },
+          "biggest_drop": {
+            "key": "agented15#1501",
+            "riot_id": "AgentED15#1501",
+            "value": -18
+          },
+          "best_kda_game": {
+            "key": "cn adking#ruki",
+            "riot_id": "CN ADKING#ruki",
+            "value": 17.0,
+            "detail": "Kaisa · 11/1/6"
+          },
+          "most_deaths_game": {
+            "key": "agented15#1501",
+            "riot_id": "AgentED15#1501",
+            "value": 6,
+            "detail": "Aatrox · 3/6/5"
+          },
+          "most_games": {
+            "key": "theseatbelt#five2",
+            "riot_id": "TheSeatbelt#Five2",
+            "value": 1
+          }
+        },
+        "2026-12-28": {
+          "biggest_climb": {
+            "key": "firebird#bravo",
+            "riot_id": "Firebird#bravo",
+            "value": 47
+          },
+          "biggest_drop": {
+            "key": "agented15#1501",
+            "riot_id": "AgentED15#1501",
+            "value": -18
+          },
+          "best_kda_game": {
+            "key": "theseatbelt#five2",
+            "riot_id": "TheSeatbelt#Five2",
+            "value": 20.0,
+            "detail": "Fiddlesticks · 1/1/19"
+          },
+          "most_deaths_game": {
+            "key": "agented15#1501",
+            "riot_id": "AgentED15#1501",
+            "value": 9,
+            "detail": "Aatrox · 2/9/4"
+          },
+          "most_games": {
+            "key": "wyattcool#2013",
+            "riot_id": "Wyattcool#2013",
+            "value": 1
+          }
+        }
+      },
+      "weekly": {
+        "week_1": {
+          "biggest_climb": {
+            "key": "firebird#bravo",
+            "riot_id": "Firebird#bravo",
+            "value": 175
+          },
+          "best_kda": {
+            "key": "theseatbelt#five2",
+            "riot_id": "TheSeatbelt#Five2",
+            "value": 13.75
+          },
+          "longest_win_streak": {
+            "key": "wyattcool#2013",
+            "riot_id": "Wyattcool#2013",
+            "value": 3
+          },
+          "worst_loss_streak": {
+            "key": "agented15#1501",
+            "riot_id": "AgentED15#1501",
+            "value": 2
+          },
+          "most_games": {
+            "key": "firebird#bravo",
+            "riot_id": "Firebird#bravo",
+            "value": 4
+          },
+          "highest_damage_game": {
+            "key": "ibg emperor#7600",
+            "riot_id": "IBG Emperor#7600",
+            "value": 34200,
+            "detail": "Viego · 34,200 dmg"
+          }
+        },
+        "week_2": {
+          "biggest_climb": {
+            "key": "ibg emperor#7600",
+            "riot_id": "IBG Emperor#7600",
+            "value": 75
+          },
+          "longest_win_streak": {
+            "key": "theseatbelt#five2",
+            "riot_id": "TheSeatbelt#Five2",
+            "value": 2
+          },
+          "worst_loss_streak": {
+            "key": "agented15#1501",
+            "riot_id": "AgentED15#1501",
+            "value": 2
+          },
+          "most_games": {
+            "key": "theseatbelt#five2",
+            "riot_id": "TheSeatbelt#Five2",
+            "value": 2
+          },
+          "highest_damage_game": {
+            "key": "cn adking#ruki",
+            "riot_id": "CN ADKING#ruki",
+            "value": 32900,
+            "detail": "Kaisa · 32,900 dmg"
+          }
+        }
+      },
+      "weekly_periods": [
+        {
+          "key": "week_1",
+          "label": "Week 1",
+          "start_date": "2026-12-20",
+          "end_date": "2026-12-26"
+        },
+        {
+          "key": "week_2",
+          "label": "Week 2",
+          "start_date": "2026-12-27",
+          "end_date": "2027-01-02"
+        },
+        {
+          "key": "final_days",
+          "label": "Final Days",
+          "start_date": "2027-01-03",
+          "end_date": "2027-01-05"
+        }
+      ]
+    }
+  },
+  "finished": {
+    "is_sample": true,
+    "tournament": {
+      "name": "LoL Climb Race",
+      "timezone": "America/Chicago",
+      "start": "2026-12-19 23:59",
+      "end": "2027-01-05 23:59",
+      "platform": "na1",
+      "regional_route": "americas",
+      "queue_id": 420,
+      "queue_type": "RANKED_SOLO_5x5",
+      "min_games": 3,
+      "site_url": ""
+    },
+    "start_iso": "2026-12-19T23:59:00-06:00",
+    "end_iso": "2027-01-05T23:59:59-06:00",
+    "phase": "finished",
+    "frozen": true,
+    "frozen_at": "2027-01-06T00:07:00-06:00",
+    "last_updated": "2027-01-06T00:07:00-06:00",
+    "leaders": {
+      "lp_race": {
+        "key": "firebird#bravo",
+        "riot_id": "Firebird#bravo",
+        "net_lp": 457
+      },
+      "all_around": {
+        "key": "ibg emperor#7600",
+        "riot_id": "IBG Emperor#7600",
+        "points": 56.4989
+      }
+    },
+    "leaderboards": {
+      "lp_race": [
+        {
+          "key": "firebird#bravo",
+          "riot_id": "Firebird#bravo",
+          "place": 1,
+          "eligible": true,
+          "net_lp": 457
+        },
+        {
+          "key": "ibg emperor#7600",
+          "riot_id": "IBG Emperor#7600",
+          "place": 2,
+          "eligible": true,
+          "net_lp": 395
+        },
+        {
+          "key": "wyattcool#2013",
+          "riot_id": "Wyattcool#2013",
+          "place": 3,
+          "eligible": true,
+          "net_lp": 315
+        },
+        {
+          "key": "cn adking#ruki",
+          "riot_id": "CN ADKING#ruki",
+          "place": 4,
+          "eligible": true,
+          "net_lp": 210
+        },
+        {
+          "key": "theseatbelt#five2",
+          "riot_id": "TheSeatbelt#Five2",
+          "place": 5,
+          "eligible": true,
+          "net_lp": 172
+        },
+        {
+          "key": "danielzbozz#lol",
+          "riot_id": "Danielzbozz#LoL",
+          "place": 6,
+          "eligible": true,
+          "net_lp": 63
+        },
+        {
+          "key": "agented15#1501",
+          "riot_id": "AgentED15#1501",
+          "place": 7,
+          "eligible": true,
+          "net_lp": -35
+        }
+      ],
+      "all_around": [
+        {
+          "key": "ibg emperor#7600",
+          "riot_id": "IBG Emperor#7600",
+          "place": 1,
+          "eligible": true,
+          "points": 56.4989
+        },
+        {
+          "key": "firebird#bravo",
+          "riot_id": "Firebird#bravo",
+          "place": 2,
+          "eligible": true,
+          "points": 53.3379
+        },
+        {
+          "key": "wyattcool#2013",
+          "riot_id": "Wyattcool#2013",
+          "place": 3,
+          "eligible": true,
+          "points": 50.1659
+        },
+        {
+          "key": "theseatbelt#five2",
+          "riot_id": "TheSeatbelt#Five2",
+          "place": 4,
+          "eligible": true,
+          "points": 49.599
+        },
+        {
+          "key": "cn adking#ruki",
+          "riot_id": "CN ADKING#ruki",
+          "place": 5,
+          "eligible": true,
+          "points": 48.4065
+        },
+        {
+          "key": "danielzbozz#lol",
+          "riot_id": "Danielzbozz#LoL",
+          "place": 6,
+          "eligible": true,
+          "points": 32.8864
+        },
+        {
+          "key": "agented15#1501",
+          "riot_id": "AgentED15#1501",
+          "place": 7,
+          "eligible": true,
+          "points": 8.8933
+        }
+      ]
+    },
+    "players": [
+      {
+        "key": "firebird#bravo",
+        "riot_id": "Firebird#bravo",
+        "update_error": null,
+        "eligible": true,
+        "eligibility_progress": "7 of 3 games",
+        "start_rank": {
+          "tier": "GOLD",
+          "division": "I",
+          "lp": 65,
+          "score": 1565,
+          "display": "Gold I 65 LP"
+        },
+        "start_source": "pre_start",
+        "late_start": false,
+        "current_rank": {
+          "tier": "EMERALD",
+          "division": "IV",
+          "lp": 22,
+          "score": 2022,
+          "display": "Emerald IV 22 LP"
+        },
+        "peak_rank": {
+          "tier": "EMERALD",
+          "division": "IV",
+          "lp": 22,
+          "score": 2022,
+          "display": "Emerald IV 22 LP"
+        },
+        "net_lp": 457,
+        "lp_per_game": 65.29,
+        "stats": {
+          "games": 7,
+          "wins": 6,
+          "losses": 1,
+          "win_rate": 0.8571,
+          "kda": 6.88,
+          "gpm": 449.9,
+          "csm": 7.34,
+          "dpm": 889.0,
+          "vision_per_min": 0.77,
+          "kill_participation": 0.6748,
+          "current_streak": 3,
+          "longest_win_streak": 3,
+          "longest_loss_streak": 1,
+          "main_role": "MIDDLE",
+          "is_support": false
+        },
+        "points": {
+          "total": 53.3379,
+          "max_total": 60.0,
+          "role_track": "non_support",
+          "breakdown": [
+            {
+              "label": "Net LP",
+              "value": 457.0,
+              "floor": -100.0,
+              "ceiling": 400.0,
+              "weight": 2.0,
+              "raw_points": 10.0,
+              "weighted_points": 20.0,
+              "max_points": 20.0,
+              "key": "net_lp"
+            },
+            {
+              "label": "KDA",
+              "value": 6.875,
+              "floor": 1.0,
+              "ceiling": 5.0,
+              "weight": 1.0,
+              "raw_points": 10.0,
+              "weighted_points": 10.0,
+              "max_points": 10.0,
+              "key": "kda"
+            },
+            {
+              "label": "Win rate",
+              "value": 0.8571428571428571,
+              "floor": 0.4,
+              "ceiling": 0.65,
+              "weight": 1.0,
+              "raw_points": 10.0,
+              "weighted_points": 10.0,
+              "max_points": 10.0,
+              "key": "win_rate"
+            },
+            {
+              "label": "GPM",
+              "value": 449.88308651597816,
+              "floor": 300.0,
+              "ceiling": 500.0,
+              "weight": 1.0,
+              "raw_points": 7.4942,
+              "weighted_points": 7.4942,
+              "max_points": 10.0,
+              "key": "gpm"
+            },
+            {
+              "label": "CSM",
+              "value": 7.337490257209664,
+              "floor": 5.0,
+              "ceiling": 9.0,
+              "weight": 1.0,
+              "raw_points": 5.8437,
+              "weighted_points": 5.8437,
+              "max_points": 10.0,
+              "key": "csm"
+            }
+          ]
+        },
+        "top_champions": [
+          {
+            "champion": "Ahri",
+            "ddragon_champion": "Ahri",
+            "games": 5,
+            "wins": 5,
+            "win_rate": 1.0,
+            "kda": 10.75
+          },
+          {
+            "champion": "Orianna",
+            "ddragon_champion": "Orianna",
+            "games": 1,
+            "wins": 1,
+            "win_rate": 1.0,
+            "kda": 5.0
+          },
+          {
+            "champion": "Syndra",
+            "ddragon_champion": "Syndra",
+            "games": 1,
+            "wins": 0,
+            "win_rate": 0.0,
+            "kda": 1.8
+          }
+        ],
+        "recent_games": [
+          {
+            "match_id": "NA1_FIN_1",
+            "game_start_ms": 1799107200000,
+            "game_duration": 1840,
+            "win": true,
+            "kills": 11,
+            "deaths": 2,
+            "assists": 9,
+            "team_kills": 29,
+            "cs": 242,
+            "gold_earned": 15200,
+            "damage_to_champions": 33800,
+            "vision_score": 27,
+            "team_position": "MIDDLE",
+            "champion": "Ahri",
+            "ddragon_champion": "Ahri",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D8_1",
+            "game_start_ms": 1798477200000,
+            "game_duration": 1820,
+            "win": true,
+            "kills": 10,
+            "deaths": 1,
+            "assists": 8,
+            "team_kills": 29,
+            "cs": 237,
+            "gold_earned": 14700,
+            "damage_to_champions": 31200,
+            "vision_score": 26,
+            "team_position": "MIDDLE",
+            "champion": "Ahri",
+            "ddragon_champion": "Ahri",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D7_1",
+            "game_start_ms": 1798412400000,
+            "game_duration": 1800,
+            "win": true,
+            "kills": 7,
+            "deaths": 2,
+            "assists": 8,
+            "team_kills": 21,
+            "cs": 220,
+            "gold_earned": 13600,
+            "damage_to_champions": 25400,
+            "vision_score": 22,
+            "team_position": "MIDDLE",
+            "champion": "Ahri",
+            "ddragon_champion": "Ahri",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D4_2",
+            "game_start_ms": 1798146000000,
+            "game_duration": 1800,
+            "win": false,
+            "kills": 4,
+            "deaths": 5,
+            "assists": 5,
+            "team_kills": 13,
+            "cs": 197,
+            "gold_earned": 11400,
+            "damage_to_champions": 21200,
+            "vision_score": 19,
+            "team_position": "MIDDLE",
+            "champion": "Syndra",
+            "ddragon_champion": "Syndra",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D4_1",
+            "game_start_ms": 1798142400000,
+            "game_duration": 1800,
+            "win": true,
+            "kills": 8,
+            "deaths": 1,
+            "assists": 9,
+            "team_kills": 24,
+            "cs": 223,
+            "gold_earned": 14100,
+            "damage_to_champions": 27800,
+            "vision_score": 25,
+            "team_position": "MIDDLE",
+            "champion": "Ahri",
+            "ddragon_champion": "Ahri",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D1_2",
+            "game_start_ms": 1797890400000,
+            "game_duration": 1920,
+            "win": true,
+            "kills": 7,
+            "deaths": 3,
+            "assists": 8,
+            "team_kills": 21,
+            "cs": 230,
+            "gold_earned": 13800,
+            "damage_to_champions": 24200,
+            "vision_score": 24,
+            "team_position": "MIDDLE",
+            "champion": "Orianna",
+            "ddragon_champion": "Orianna",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D1_1",
+            "game_start_ms": 1797746370000,
+            "game_duration": 1850,
+            "win": true,
+            "kills": 9,
+            "deaths": 2,
+            "assists": 7,
+            "team_kills": 26,
+            "cs": 220,
+            "gold_earned": 13400,
+            "damage_to_champions": 26500,
+            "vision_score": 22,
+            "team_position": "MIDDLE",
+            "champion": "Ahri",
+            "ddragon_champion": "Ahri",
+            "pentakills": 0
+          }
+        ],
+        "snapshots": [
+          {
+            "timestamp": "2026-12-19T20:37:00-06:00",
+            "epoch": 1797734220,
+            "score": 1565,
+            "display": "Gold I 65 LP",
+            "wins": 22,
+            "losses": 18
+          },
+          {
+            "timestamp": "2026-12-21T21:37:00-06:00",
+            "epoch": 1797910620,
+            "score": 1618,
+            "display": "Platinum IV 18 LP",
+            "wins": 25,
+            "losses": 19
+          },
+          {
+            "timestamp": "2026-12-24T20:37:00-06:00",
+            "epoch": 1798166220,
+            "score": 1740,
+            "display": "Platinum III 40 LP",
+            "wins": 29,
+            "losses": 21
+          },
+          {
+            "timestamp": "2026-12-27T22:37:00-06:00",
+            "epoch": 1798432620,
+            "score": 1768,
+            "display": "Platinum III 68 LP",
+            "wins": 31,
+            "losses": 22
+          },
+          {
+            "timestamp": "2026-12-28T16:37:00-06:00",
+            "epoch": 1798497420,
+            "score": 1815,
+            "display": "Platinum II 15 LP",
+            "wins": 33,
+            "losses": 22
+          },
+          {
+            "timestamp": "2027-01-06T00:07:00-06:00",
+            "epoch": 1799215620,
+            "score": 2022,
+            "display": "Emerald IV 22 LP",
+            "wins": 38,
+            "losses": 24
+          }
+        ]
+      },
+      {
+        "key": "agented15#1501",
+        "riot_id": "AgentED15#1501",
+        "update_error": null,
+        "eligible": true,
+        "eligibility_progress": "5 of 3 games",
+        "start_rank": {
+          "tier": "EMERALD",
+          "division": "IV",
+          "lp": 25,
+          "score": 2025,
+          "display": "Emerald IV 25 LP"
+        },
+        "start_source": "pre_start",
+        "late_start": false,
+        "current_rank": {
+          "tier": "PLATINUM",
+          "division": "I",
+          "lp": 90,
+          "score": 1990,
+          "display": "Platinum I 90 LP"
+        },
+        "peak_rank": {
+          "tier": "EMERALD",
+          "division": "IV",
+          "lp": 25,
+          "score": 2025,
+          "display": "Emerald IV 25 LP"
+        },
+        "net_lp": -35,
+        "lp_per_game": -7.0,
+        "stats": {
+          "games": 5,
+          "wins": 1,
+          "losses": 4,
+          "win_rate": 0.2,
+          "kda": 1.15,
+          "gpm": 362.2,
+          "csm": 6.12,
+          "dpm": 619.0,
+          "vision_per_min": 0.57,
+          "kill_participation": 0.5205,
+          "current_streak": -2,
+          "longest_win_streak": 1,
+          "longest_loss_streak": 2,
+          "main_role": "TOP",
+          "is_support": false
+        },
+        "points": {
+          "total": 8.8933,
+          "max_total": 60.0,
+          "role_track": "non_support",
+          "breakdown": [
+            {
+              "label": "Net LP",
+              "value": -35.0,
+              "floor": -100.0,
+              "ceiling": 400.0,
+              "weight": 2.0,
+              "raw_points": 1.3,
+              "weighted_points": 2.6,
+              "max_points": 20.0,
+              "key": "net_lp"
+            },
+            {
+              "label": "KDA",
+              "value": 1.1515151515151516,
+              "floor": 1.0,
+              "ceiling": 5.0,
+              "weight": 1.0,
+              "raw_points": 0.3788,
+              "weighted_points": 0.3788,
+              "max_points": 10.0,
+              "key": "kda"
+            },
+            {
+              "label": "Win rate",
+              "value": 0.2,
+              "floor": 0.4,
+              "ceiling": 0.65,
+              "weight": 1.0,
+              "raw_points": 0.0,
+              "weighted_points": 0.0,
+              "max_points": 10.0,
+              "key": "win_rate"
+            },
+            {
+              "label": "GPM",
+              "value": 362.1744054360136,
+              "floor": 300.0,
+              "ceiling": 500.0,
+              "weight": 1.0,
+              "raw_points": 3.1087,
+              "weighted_points": 3.1087,
+              "max_points": 10.0,
+              "key": "gpm"
+            },
+            {
+              "label": "CSM",
+              "value": 6.122310305775764,
+              "floor": 5.0,
+              "ceiling": 9.0,
+              "weight": 1.0,
+              "raw_points": 2.8058,
+              "weighted_points": 2.8058,
+              "max_points": 10.0,
+              "key": "csm"
+            }
+          ]
+        },
+        "top_champions": [
+          {
+            "champion": "Aatrox",
+            "ddragon_champion": "Aatrox",
+            "games": 4,
+            "wins": 1,
+            "win_rate": 0.25,
+            "kda": 1.32
+          },
+          {
+            "champion": "Renekton",
+            "ddragon_champion": "Renekton",
+            "games": 1,
+            "wins": 0,
+            "win_rate": 0.0,
+            "kda": 0.62
+          }
+        ],
+        "recent_games": [
+          {
+            "match_id": "NA1_D8_2",
+            "game_start_ms": 1798484400000,
+            "game_duration": 1740,
+            "win": false,
+            "kills": 2,
+            "deaths": 9,
+            "assists": 4,
+            "team_kills": 8,
+            "cs": 170,
+            "gold_earned": 9900,
+            "damage_to_champions": 15800,
+            "vision_score": 14,
+            "team_position": "TOP",
+            "champion": "Aatrox",
+            "ddragon_champion": "Aatrox",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D7_2",
+            "game_start_ms": 1798416000000,
+            "game_duration": 1800,
+            "win": false,
+            "kills": 3,
+            "deaths": 6,
+            "assists": 5,
+            "team_kills": 11,
+            "cs": 185,
+            "gold_earned": 10800,
+            "damage_to_champions": 18200,
+            "vision_score": 17,
+            "team_position": "TOP",
+            "champion": "Aatrox",
+            "ddragon_champion": "Aatrox",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D4_4",
+            "game_start_ms": 1798153200000,
+            "game_duration": 1750,
+            "win": true,
+            "kills": 6,
+            "deaths": 3,
+            "assists": 6,
+            "team_kills": 17,
+            "cs": 204,
+            "gold_earned": 12600,
+            "damage_to_champions": 23500,
+            "vision_score": 20,
+            "team_position": "TOP",
+            "champion": "Aatrox",
+            "ddragon_champion": "Aatrox",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D4_3",
+            "game_start_ms": 1798149600000,
+            "game_duration": 1800,
+            "win": false,
+            "kills": 2,
+            "deaths": 8,
+            "assists": 3,
+            "team_kills": 27,
+            "cs": 165,
+            "gold_earned": 9800,
+            "damage_to_champions": 16200,
+            "vision_score": 15,
+            "team_position": "TOP",
+            "champion": "Renekton",
+            "ddragon_champion": "Renekton",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D1_3",
+            "game_start_ms": 1797897600000,
+            "game_duration": 1740,
+            "win": false,
+            "kills": 3,
+            "deaths": 7,
+            "assists": 4,
+            "team_kills": 10,
+            "cs": 177,
+            "gold_earned": 10200,
+            "damage_to_champions": 17400,
+            "vision_score": 18,
+            "team_position": "TOP",
+            "champion": "Aatrox",
+            "ddragon_champion": "Aatrox",
+            "pentakills": 0
+          }
+        ],
+        "snapshots": [
+          {
+            "timestamp": "2026-12-19T20:37:00-06:00",
+            "epoch": 1797734220,
+            "score": 2025,
+            "display": "Emerald IV 25 LP",
+            "wins": 30,
+            "losses": 28
+          },
+          {
+            "timestamp": "2026-12-21T21:37:00-06:00",
+            "epoch": 1797910620,
+            "score": 2005,
+            "display": "Emerald IV 5 LP",
+            "wins": 31,
+            "losses": 30
+          },
+          {
+            "timestamp": "2026-12-24T20:37:00-06:00",
+            "epoch": 1798166220,
+            "score": 1978,
+            "display": "Platinum I 78 LP",
+            "wins": 32,
+            "losses": 33
+          },
+          {
+            "timestamp": "2026-12-27T22:37:00-06:00",
+            "epoch": 1798432620,
+            "score": 1960,
+            "display": "Platinum I 60 LP",
+            "wins": 33,
+            "losses": 35
+          },
+          {
+            "timestamp": "2026-12-28T16:37:00-06:00",
+            "epoch": 1798497420,
+            "score": 1942,
+            "display": "Platinum I 42 LP",
+            "wins": 33,
+            "losses": 36
+          },
+          {
+            "timestamp": "2027-01-06T00:07:00-06:00",
+            "epoch": 1799215620,
+            "score": 1990,
+            "display": "Platinum I 90 LP",
+            "wins": 37,
+            "losses": 38
+          }
+        ]
+      },
+      {
+        "key": "ibg emperor#7600",
+        "riot_id": "IBG Emperor#7600",
+        "update_error": null,
+        "eligible": true,
+        "eligibility_progress": "6 of 3 games",
+        "start_rank": {
+          "tier": "MASTER",
+          "division": null,
+          "lp": 120,
+          "score": 2920,
+          "display": "Master 120 LP"
+        },
+        "start_source": "pre_start",
+        "late_start": false,
+        "current_rank": {
+          "tier": "GRANDMASTER",
+          "division": null,
+          "lp": 515,
+          "score": 3315,
+          "display": "Grandmaster 515 LP"
+        },
+        "peak_rank": {
+          "tier": "GRANDMASTER",
+          "division": null,
+          "lp": 515,
+          "score": 3315,
+          "display": "Grandmaster 515 LP"
+        },
+        "net_lp": 395,
+        "lp_per_game": 65.83,
+        "stats": {
+          "games": 6,
+          "wins": 6,
+          "losses": 0,
+          "win_rate": 1.0,
+          "kda": 12.78,
+          "gpm": 502.2,
+          "csm": 7.68,
+          "dpm": 1063.1,
+          "vision_per_min": 0.96,
+          "kill_participation": 0.7055,
+          "current_streak": 6,
+          "longest_win_streak": 6,
+          "longest_loss_streak": 0,
+          "main_role": "JUNGLE",
+          "is_support": false
+        },
+        "points": {
+          "total": 56.4989,
+          "max_total": 60.0,
+          "role_track": "non_support",
+          "breakdown": [
+            {
+              "label": "Net LP",
+              "value": 395.0,
+              "floor": -100.0,
+              "ceiling": 400.0,
+              "weight": 2.0,
+              "raw_points": 9.9,
+              "weighted_points": 19.8,
+              "max_points": 20.0,
+              "key": "net_lp"
+            },
+            {
+              "label": "KDA",
+              "value": 12.777777777777779,
+              "floor": 1.0,
+              "ceiling": 5.0,
+              "weight": 1.0,
+              "raw_points": 10.0,
+              "weighted_points": 10.0,
+              "max_points": 10.0,
+              "key": "kda"
+            },
+            {
+              "label": "Win rate",
+              "value": 1.0,
+              "floor": 0.4,
+              "ceiling": 0.65,
+              "weight": 1.0,
+              "raw_points": 10.0,
+              "weighted_points": 10.0,
+              "max_points": 10.0,
+              "key": "win_rate"
+            },
+            {
+              "label": "GPM",
+              "value": 502.1677662582469,
+              "floor": 300.0,
+              "ceiling": 500.0,
+              "weight": 1.0,
+              "raw_points": 10.0,
+              "weighted_points": 10.0,
+              "max_points": 10.0,
+              "key": "gpm"
+            },
+            {
+              "label": "CSM",
+              "value": 7.679547596606974,
+              "floor": 5.0,
+              "ceiling": 9.0,
+              "weight": 1.0,
+              "raw_points": 6.6989,
+              "weighted_points": 6.6989,
+              "max_points": 10.0,
+              "key": "csm"
+            }
+          ]
+        },
+        "top_champions": [
+          {
+            "champion": "Viego",
+            "ddragon_champion": "Viego",
+            "games": 4,
+            "wins": 4,
+            "win_rate": 1.0,
+            "kda": 11.0
+          },
+          {
+            "champion": "LeeSin",
+            "ddragon_champion": "LeeSin",
+            "games": 2,
+            "wins": 2,
+            "win_rate": 1.0,
+            "kda": 19.0
+          }
+        ],
+        "recent_games": [
+          {
+            "match_id": "NA1_FIN_2",
+            "game_start_ms": 1799197200000,
+            "game_duration": 1860,
+            "win": true,
+            "kills": 14,
+            "deaths": 1,
+            "assists": 8,
+            "team_kills": 31,
+            "cs": 246,
+            "gold_earned": 16100,
+            "damage_to_champions": 39200,
+            "vision_score": 31,
+            "team_position": "JUNGLE",
+            "champion": "Viego",
+            "ddragon_champion": "Viego",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D8_3",
+            "game_start_ms": 1798489800000,
+            "game_duration": 1760,
+            "win": true,
+            "kills": 8,
+            "deaths": 1,
+            "assists": 11,
+            "team_kills": 27,
+            "cs": 222,
+            "gold_earned": 14300,
+            "damage_to_champions": 27600,
+            "vision_score": 30,
+            "team_position": "JUNGLE",
+            "champion": "LeeSin",
+            "ddragon_champion": "LeeSin",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D7_3",
+            "game_start_ms": 1798419600000,
+            "game_duration": 1780,
+            "win": true,
+            "kills": 10,
+            "deaths": 2,
+            "assists": 9,
+            "team_kills": 27,
+            "cs": 218,
+            "gold_earned": 14600,
+            "damage_to_champions": 29500,
+            "vision_score": 29,
+            "team_position": "JUNGLE",
+            "champion": "Viego",
+            "ddragon_champion": "Viego",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D4_6",
+            "game_start_ms": 1798158600000,
+            "game_duration": 1820,
+            "win": true,
+            "kills": 12,
+            "deaths": 2,
+            "assists": 7,
+            "team_kills": 27,
+            "cs": 232,
+            "gold_earned": 15100,
+            "damage_to_champions": 34200,
+            "vision_score": 26,
+            "team_position": "JUNGLE",
+            "champion": "Viego",
+            "ddragon_champion": "Viego",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D4_5",
+            "game_start_ms": 1798156800000,
+            "game_duration": 1710,
+            "win": true,
+            "kills": 9,
+            "deaths": 1,
+            "assists": 10,
+            "team_kills": 27,
+            "cs": 220,
+            "gold_earned": 14500,
+            "damage_to_champions": 28100,
+            "vision_score": 28,
+            "team_position": "JUNGLE",
+            "champion": "LeeSin",
+            "ddragon_champion": "LeeSin",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D1_4",
+            "game_start_ms": 1797903000000,
+            "game_duration": 1680,
+            "win": true,
+            "kills": 11,
+            "deaths": 2,
+            "assists": 6,
+            "team_kills": 24,
+            "cs": 220,
+            "gold_earned": 14200,
+            "damage_to_champions": 29400,
+            "vision_score": 25,
+            "team_position": "JUNGLE",
+            "champion": "Viego",
+            "ddragon_champion": "Viego",
+            "pentakills": 0
+          }
+        ],
+        "snapshots": [
+          {
+            "timestamp": "2026-12-19T20:37:00-06:00",
+            "epoch": 1797734220,
+            "score": 2920,
+            "display": "Master 120 LP",
+            "wins": 64,
+            "losses": 52
+          },
+          {
+            "timestamp": "2026-12-21T21:37:00-06:00",
+            "epoch": 1797910620,
+            "score": 2965,
+            "display": "Master 165 LP",
+            "wins": 67,
+            "losses": 53
+          },
+          {
+            "timestamp": "2026-12-24T20:37:00-06:00",
+            "epoch": 1798166220,
+            "score": 3035,
+            "display": "Master 235 LP",
+            "wins": 72,
+            "losses": 55
+          },
+          {
+            "timestamp": "2026-12-27T22:37:00-06:00",
+            "epoch": 1798432620,
+            "score": 3078,
+            "display": "Master 278 LP",
+            "wins": 75,
+            "losses": 56
+          },
+          {
+            "timestamp": "2026-12-28T16:37:00-06:00",
+            "epoch": 1798497420,
+            "score": 3110,
+            "display": "Master 310 LP",
+            "wins": 77,
+            "losses": 56
+          },
+          {
+            "timestamp": "2027-01-06T00:07:00-06:00",
+            "epoch": 1799215620,
+            "score": 3315,
+            "display": "Grandmaster 515 LP",
+            "wins": 84,
+            "losses": 59
+          }
+        ]
+      },
+      {
+        "key": "wyattcool#2013",
+        "riot_id": "Wyattcool#2013",
+        "update_error": null,
+        "eligible": true,
+        "eligibility_progress": "4 of 3 games",
+        "start_rank": {
+          "tier": "GOLD",
+          "division": "III",
+          "lp": 20,
+          "score": 1320,
+          "display": "Gold III 20 LP"
+        },
+        "start_source": "post_placements",
+        "late_start": false,
+        "current_rank": {
+          "tier": "PLATINUM",
+          "division": "IV",
+          "lp": 35,
+          "score": 1635,
+          "display": "Platinum IV 35 LP"
+        },
+        "peak_rank": {
+          "tier": "PLATINUM",
+          "division": "IV",
+          "lp": 35,
+          "score": 1635,
+          "display": "Platinum IV 35 LP"
+        },
+        "net_lp": 315,
+        "lp_per_game": 78.75,
+        "stats": {
+          "games": 4,
+          "wins": 4,
+          "losses": 0,
+          "win_rate": 1.0,
+          "kda": 6.11,
+          "gpm": 453.6,
+          "csm": 7.35,
+          "dpm": 832.3,
+          "vision_per_min": 0.66,
+          "kill_participation": 0.7143,
+          "current_streak": 4,
+          "longest_win_streak": 4,
+          "longest_loss_streak": 0,
+          "main_role": "BOTTOM",
+          "is_support": false
+        },
+        "points": {
+          "total": 50.1659,
+          "max_total": 60.0,
+          "role_track": "non_support",
+          "breakdown": [
+            {
+              "label": "Net LP",
+              "value": 315.0,
+              "floor": -100.0,
+              "ceiling": 400.0,
+              "weight": 2.0,
+              "raw_points": 8.3,
+              "weighted_points": 16.6,
+              "max_points": 20.0,
+              "key": "net_lp"
+            },
+            {
+              "label": "KDA",
+              "value": 6.111111111111111,
+              "floor": 1.0,
+              "ceiling": 5.0,
+              "weight": 1.0,
+              "raw_points": 10.0,
+              "weighted_points": 10.0,
+              "max_points": 10.0,
+              "key": "kda"
+            },
+            {
+              "label": "Win rate",
+              "value": 1.0,
+              "floor": 0.4,
+              "ceiling": 0.65,
+              "weight": 1.0,
+              "raw_points": 10.0,
+              "weighted_points": 10.0,
+              "max_points": 10.0,
+              "key": "win_rate"
+            },
+            {
+              "label": "GPM",
+              "value": 453.5764375876578,
+              "floor": 300.0,
+              "ceiling": 500.0,
+              "weight": 1.0,
+              "raw_points": 7.6788,
+              "weighted_points": 7.6788,
+              "max_points": 10.0,
+              "key": "gpm"
+            },
+            {
+              "label": "CSM",
+              "value": 7.35483870967742,
+              "floor": 5.0,
+              "ceiling": 9.0,
+              "weight": 1.0,
+              "raw_points": 5.8871,
+              "weighted_points": 5.8871,
+              "max_points": 10.0,
+              "key": "csm"
+            }
+          ]
+        },
+        "top_champions": [
+          {
+            "champion": "Jinx",
+            "ddragon_champion": "Jinx",
+            "games": 3,
+            "wins": 3,
+            "win_rate": 1.0,
+            "kda": 6.0
+          },
+          {
+            "champion": "Caitlyn",
+            "ddragon_champion": "Caitlyn",
+            "games": 1,
+            "wins": 1,
+            "win_rate": 1.0,
+            "kda": 6.5
+          }
+        ],
+        "recent_games": [
+          {
+            "match_id": "NA1_D8_4",
+            "game_start_ms": 1798493400000,
+            "game_duration": 1800,
+            "win": true,
+            "kills": 9,
+            "deaths": 2,
+            "assists": 7,
+            "team_kills": 23,
+            "cs": 224,
+            "gold_earned": 13900,
+            "damage_to_champions": 26400,
+            "vision_score": 20,
+            "team_position": "BOTTOM",
+            "champion": "Jinx",
+            "ddragon_champion": "Jinx",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D4_8",
+            "game_start_ms": 1798163100000,
+            "game_duration": 1780,
+            "win": true,
+            "kills": 9,
+            "deaths": 2,
+            "assists": 4,
+            "team_kills": 18,
+            "cs": 226,
+            "gold_earned": 13900,
+            "damage_to_champions": 25600,
+            "vision_score": 21,
+            "team_position": "BOTTOM",
+            "champion": "Caitlyn",
+            "ddragon_champion": "Caitlyn",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D4_7",
+            "game_start_ms": 1798160400000,
+            "game_duration": 1760,
+            "win": true,
+            "kills": 7,
+            "deaths": 3,
+            "assists": 6,
+            "team_kills": 18,
+            "cs": 214,
+            "gold_earned": 13200,
+            "damage_to_champions": 24100,
+            "vision_score": 18,
+            "team_position": "BOTTOM",
+            "champion": "Jinx",
+            "ddragon_champion": "Jinx",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D1_5",
+            "game_start_ms": 1797905700000,
+            "game_duration": 1790,
+            "win": true,
+            "kills": 8,
+            "deaths": 2,
+            "assists": 5,
+            "team_kills": 18,
+            "cs": 210,
+            "gold_earned": 12900,
+            "damage_to_champions": 22800,
+            "vision_score": 19,
+            "team_position": "BOTTOM",
+            "champion": "Jinx",
+            "ddragon_champion": "Jinx",
+            "pentakills": 0
+          }
+        ],
+        "snapshots": [
+          {
+            "timestamp": "2026-12-19T20:37:00-06:00",
+            "epoch": 1797734220,
+            "score": null,
+            "display": "Unranked",
+            "wins": 0,
+            "losses": 0
+          },
+          {
+            "timestamp": "2026-12-21T21:37:00-06:00",
+            "epoch": 1797910620,
+            "score": 1320,
+            "display": "Gold III 20 LP",
+            "wins": 4,
+            "losses": 1
+          },
+          {
+            "timestamp": "2026-12-24T20:37:00-06:00",
+            "epoch": 1798166220,
+            "score": 1445,
+            "display": "Gold II 45 LP",
+            "wins": 7,
+            "losses": 2
+          },
+          {
+            "timestamp": "2026-12-27T22:37:00-06:00",
+            "epoch": 1798432620,
+            "score": 1472,
+            "display": "Gold II 72 LP",
+            "wins": 9,
+            "losses": 3
+          },
+          {
+            "timestamp": "2026-12-28T16:37:00-06:00",
+            "epoch": 1798497420,
+            "score": 1510,
+            "display": "Gold I 10 LP",
+            "wins": 11,
+            "losses": 3
+          },
+          {
+            "timestamp": "2027-01-06T00:07:00-06:00",
+            "epoch": 1799215620,
+            "score": 1635,
+            "display": "Platinum IV 35 LP",
+            "wins": 16,
+            "losses": 6
+          }
+        ]
+      },
+      {
+        "key": "theseatbelt#five2",
+        "riot_id": "TheSeatbelt#Five2",
+        "update_error": null,
+        "eligible": true,
+        "eligibility_progress": "6 of 3 games",
+        "start_rank": {
+          "tier": "PLATINUM",
+          "division": "II",
+          "lp": 40,
+          "score": 1840,
+          "display": "Platinum II 40 LP"
+        },
+        "start_source": "pre_start",
+        "late_start": false,
+        "current_rank": {
+          "tier": "EMERALD",
+          "division": "IV",
+          "lp": 12,
+          "score": 2012,
+          "display": "Emerald IV 12 LP"
+        },
+        "peak_rank": {
+          "tier": "EMERALD",
+          "division": "IV",
+          "lp": 12,
+          "score": 2012,
+          "display": "Emerald IV 12 LP"
+        },
+        "net_lp": 172,
+        "lp_per_game": 28.67,
+        "stats": {
+          "games": 6,
+          "wins": 6,
+          "losses": 0,
+          "win_rate": 1.0,
+          "kda": 14.5,
+          "gpm": 305.0,
+          "csm": 1.05,
+          "dpm": 380.0,
+          "vision_per_min": 2.75,
+          "kill_participation": 0.6988,
+          "current_streak": 6,
+          "longest_win_streak": 6,
+          "longest_loss_streak": 0,
+          "main_role": "UTILITY",
+          "is_support": true
+        },
+        "points": {
+          "total": 49.599,
+          "max_total": 60.0,
+          "role_track": "support",
+          "breakdown": [
+            {
+              "label": "Net LP",
+              "value": 172.0,
+              "floor": -100.0,
+              "ceiling": 400.0,
+              "weight": 2.0,
+              "raw_points": 5.44,
+              "weighted_points": 10.88,
+              "max_points": 20.0,
+              "key": "net_lp"
+            },
+            {
+              "label": "KDA",
+              "value": 14.5,
+              "floor": 1.0,
+              "ceiling": 5.0,
+              "weight": 1.0,
+              "raw_points": 10.0,
+              "weighted_points": 10.0,
+              "max_points": 10.0,
+              "key": "kda"
+            },
+            {
+              "label": "Win rate",
+              "value": 1.0,
+              "floor": 0.4,
+              "ceiling": 0.65,
+              "weight": 1.0,
+              "raw_points": 10.0,
+              "weighted_points": 10.0,
+              "max_points": 10.0,
+              "key": "win_rate"
+            },
+            {
+              "label": "Vision per minute",
+              "value": 2.7518382352941173,
+              "floor": 1.0,
+              "ceiling": 3.0,
+              "weight": 1.0,
+              "raw_points": 8.7592,
+              "weighted_points": 8.7592,
+              "max_points": 10.0,
+              "key": "vision_per_min"
+            },
+            {
+              "label": "Kill participation",
+              "value": 0.6987951807228916,
+              "floor": 0.4,
+              "ceiling": 0.7,
+              "weight": 1.0,
+              "raw_points": 9.9598,
+              "weighted_points": 9.9598,
+              "max_points": 10.0,
+              "key": "kill_participation"
+            }
+          ]
+        },
+        "top_champions": [
+          {
+            "champion": "FiddleSticks",
+            "ddragon_champion": "Fiddlesticks",
+            "games": 4,
+            "wins": 4,
+            "win_rate": 1.0,
+            "kda": 19.5
+          },
+          {
+            "champion": "Nautilus",
+            "ddragon_champion": "Nautilus",
+            "games": 1,
+            "wins": 1,
+            "win_rate": 1.0,
+            "kda": 9.5
+          },
+          {
+            "champion": "Thresh",
+            "ddragon_champion": "Thresh",
+            "games": 1,
+            "wins": 1,
+            "win_rate": 1.0,
+            "kda": 9.5
+          }
+        ],
+        "recent_games": [
+          {
+            "match_id": "NA1_FIN_5",
+            "game_start_ms": 1799206200000,
+            "game_duration": 1800,
+            "win": true,
+            "kills": 2,
+            "deaths": 1,
+            "assists": 20,
+            "team_kills": 31,
+            "cs": 35,
+            "gold_earned": 9600,
+            "damage_to_champions": 12100,
+            "vision_score": 92,
+            "team_position": "UTILITY",
+            "champion": "FiddleSticks",
+            "ddragon_champion": "Fiddlesticks",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D8_1",
+            "game_start_ms": 1798477200000,
+            "game_duration": 1820,
+            "win": true,
+            "kills": 1,
+            "deaths": 1,
+            "assists": 19,
+            "team_kills": 29,
+            "cs": 31,
+            "gold_earned": 9400,
+            "damage_to_champions": 10800,
+            "vision_score": 88,
+            "team_position": "UTILITY",
+            "champion": "FiddleSticks",
+            "ddragon_champion": "Fiddlesticks",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D7_4",
+            "game_start_ms": 1798423200000,
+            "game_duration": 1810,
+            "win": true,
+            "kills": 2,
+            "deaths": 2,
+            "assists": 17,
+            "team_kills": 27,
+            "cs": 30,
+            "gold_earned": 9000,
+            "damage_to_champions": 11800,
+            "vision_score": 84,
+            "team_position": "UTILITY",
+            "champion": "Nautilus",
+            "ddragon_champion": "Nautilus",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D4_9",
+            "game_start_ms": 1798164000000,
+            "game_duration": 1800,
+            "win": true,
+            "kills": 3,
+            "deaths": 1,
+            "assists": 15,
+            "team_kills": 26,
+            "cs": 34,
+            "gold_earned": 9300,
+            "damage_to_champions": 12600,
+            "vision_score": 79,
+            "team_position": "UTILITY",
+            "champion": "FiddleSticks",
+            "ddragon_champion": "Fiddlesticks",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D4_3",
+            "game_start_ms": 1798149600000,
+            "game_duration": 1800,
+            "win": true,
+            "kills": 1,
+            "deaths": 2,
+            "assists": 18,
+            "team_kills": 27,
+            "cs": 28,
+            "gold_earned": 9100,
+            "damage_to_champions": 10400,
+            "vision_score": 82,
+            "team_position": "UTILITY",
+            "champion": "Thresh",
+            "ddragon_champion": "Thresh",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D1_1",
+            "game_start_ms": 1797746370000,
+            "game_duration": 1850,
+            "win": true,
+            "kills": 2,
+            "deaths": 1,
+            "assists": 16,
+            "team_kills": 26,
+            "cs": 32,
+            "gold_earned": 8900,
+            "damage_to_champions": 11200,
+            "vision_score": 74,
+            "team_position": "UTILITY",
+            "champion": "FiddleSticks",
+            "ddragon_champion": "Fiddlesticks",
+            "pentakills": 0
+          }
+        ],
+        "snapshots": [
+          {
+            "timestamp": "2026-12-19T20:37:00-06:00",
+            "epoch": 1797734220,
+            "score": 1840,
+            "display": "Platinum II 40 LP",
+            "wins": 18,
+            "losses": 16
+          },
+          {
+            "timestamp": "2026-12-21T21:37:00-06:00",
+            "epoch": 1797910620,
+            "score": 1885,
+            "display": "Platinum II 85 LP",
+            "wins": 21,
+            "losses": 17
+          },
+          {
+            "timestamp": "2026-12-24T20:37:00-06:00",
+            "epoch": 1798166220,
+            "score": 1915,
+            "display": "Platinum I 15 LP",
+            "wins": 24,
+            "losses": 18
+          },
+          {
+            "timestamp": "2026-12-27T22:37:00-06:00",
+            "epoch": 1798432620,
+            "score": 1938,
+            "display": "Platinum I 38 LP",
+            "wins": 26,
+            "losses": 19
+          },
+          {
+            "timestamp": "2026-12-28T16:37:00-06:00",
+            "epoch": 1798497420,
+            "score": 1962,
+            "display": "Platinum I 62 LP",
+            "wins": 27,
+            "losses": 19
+          },
+          {
+            "timestamp": "2027-01-06T00:07:00-06:00",
+            "epoch": 1799215620,
+            "score": 2012,
+            "display": "Emerald IV 12 LP",
+            "wins": 32,
+            "losses": 22
+          }
+        ]
+      },
+      {
+        "key": "danielzbozz#lol",
+        "riot_id": "Danielzbozz#LoL",
+        "update_error": null,
+        "eligible": true,
+        "eligibility_progress": "3 of 3 games",
+        "start_rank": {
+          "tier": "SILVER",
+          "division": "I",
+          "lp": 55,
+          "score": 1155,
+          "display": "Silver I 55 LP"
+        },
+        "start_source": "pre_start",
+        "late_start": false,
+        "current_rank": {
+          "tier": "GOLD",
+          "division": "IV",
+          "lp": 18,
+          "score": 1218,
+          "display": "Gold IV 18 LP"
+        },
+        "peak_rank": {
+          "tier": "GOLD",
+          "division": "IV",
+          "lp": 18,
+          "score": 1218,
+          "display": "Gold IV 18 LP"
+        },
+        "net_lp": 63,
+        "lp_per_game": 21.0,
+        "stats": {
+          "games": 3,
+          "wins": 3,
+          "losses": 0,
+          "win_rate": 1.0,
+          "kda": 4.11,
+          "gpm": 404.1,
+          "csm": 6.35,
+          "dpm": 683.0,
+          "vision_per_min": 0.71,
+          "kill_participation": 0.7255,
+          "current_streak": 3,
+          "longest_win_streak": 3,
+          "longest_loss_streak": 0,
+          "main_role": "TOP",
+          "is_support": false
+        },
+        "points": {
+          "total": 32.8864,
+          "max_total": 60.0,
+          "role_track": "non_support",
+          "breakdown": [
+            {
+              "label": "Net LP",
+              "value": 63.0,
+              "floor": -100.0,
+              "ceiling": 400.0,
+              "weight": 2.0,
+              "raw_points": 3.26,
+              "weighted_points": 6.52,
+              "max_points": 20.0,
+              "key": "net_lp"
+            },
+            {
+              "label": "KDA",
+              "value": 4.111111111111111,
+              "floor": 1.0,
+              "ceiling": 5.0,
+              "weight": 1.0,
+              "raw_points": 7.7778,
+              "weighted_points": 7.7778,
+              "max_points": 10.0,
+              "key": "kda"
+            },
+            {
+              "label": "Win rate",
+              "value": 1.0,
+              "floor": 0.4,
+              "ceiling": 0.65,
+              "weight": 1.0,
+              "raw_points": 10.0,
+              "weighted_points": 10.0,
+              "max_points": 10.0,
+              "key": "win_rate"
+            },
+            {
+              "label": "GPM",
+              "value": 404.0590405904059,
+              "floor": 300.0,
+              "ceiling": 500.0,
+              "weight": 1.0,
+              "raw_points": 5.203,
+              "weighted_points": 5.203,
+              "max_points": 10.0,
+              "key": "gpm"
+            },
+            {
+              "label": "CSM",
+              "value": 6.354243542435425,
+              "floor": 5.0,
+              "ceiling": 9.0,
+              "weight": 1.0,
+              "raw_points": 3.3856,
+              "weighted_points": 3.3856,
+              "max_points": 10.0,
+              "key": "csm"
+            }
+          ]
+        },
+        "top_champions": [
+          {
+            "champion": "Garen",
+            "ddragon_champion": "Garen",
+            "games": 2,
+            "wins": 2,
+            "win_rate": 1.0,
+            "kda": 5.2
+          },
+          {
+            "champion": "Darius",
+            "ddragon_champion": "Darius",
+            "games": 1,
+            "wins": 1,
+            "win_rate": 1.0,
+            "kda": 2.75
+          }
+        ],
+        "recent_games": [
+          {
+            "match_id": "NA1_FIN_3",
+            "game_start_ms": 1799200800000,
+            "game_duration": 1780,
+            "win": true,
+            "kills": 7,
+            "deaths": 2,
+            "assists": 8,
+            "team_kills": 21,
+            "cs": 199,
+            "gold_earned": 12900,
+            "damage_to_champions": 22400,
+            "vision_score": 21,
+            "team_position": "TOP",
+            "champion": "Garen",
+            "ddragon_champion": "Garen",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D4_10",
+            "game_start_ms": 1798164600000,
+            "game_duration": 1830,
+            "win": true,
+            "kills": 6,
+            "deaths": 4,
+            "assists": 5,
+            "team_kills": 15,
+            "cs": 190,
+            "gold_earned": 12100,
+            "damage_to_champions": 20400,
+            "vision_score": 22,
+            "team_position": "TOP",
+            "champion": "Darius",
+            "ddragon_champion": "Darius",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D1_6",
+            "game_start_ms": 1797908400000,
+            "game_duration": 1810,
+            "win": true,
+            "kills": 5,
+            "deaths": 3,
+            "assists": 6,
+            "team_kills": 15,
+            "cs": 185,
+            "gold_earned": 11500,
+            "damage_to_champions": 18900,
+            "vision_score": 21,
+            "team_position": "TOP",
+            "champion": "Garen",
+            "ddragon_champion": "Garen",
+            "pentakills": 0
+          }
+        ],
+        "snapshots": [
+          {
+            "timestamp": "2026-12-19T20:37:00-06:00",
+            "epoch": 1797734220,
+            "score": 1155,
+            "display": "Silver I 55 LP",
+            "wins": 14,
+            "losses": 15
+          },
+          {
+            "timestamp": "2026-12-21T21:37:00-06:00",
+            "epoch": 1797910620,
+            "score": 1175,
+            "display": "Silver I 75 LP",
+            "wins": 15,
+            "losses": 15
+          },
+          {
+            "timestamp": "2026-12-24T20:37:00-06:00",
+            "epoch": 1798166220,
+            "score": 1192,
+            "display": "Silver I 92 LP",
+            "wins": 16,
+            "losses": 15
+          },
+          {
+            "timestamp": "2027-01-06T00:07:00-06:00",
+            "epoch": 1799215620,
+            "score": 1218,
+            "display": "Gold IV 18 LP",
+            "wins": 20,
+            "losses": 18
+          }
+        ]
+      },
+      {
+        "key": "cn adking#ruki",
+        "riot_id": "CN ADKING#ruki",
+        "update_error": null,
+        "eligible": true,
+        "eligibility_progress": "5 of 3 games",
+        "start_rank": {
+          "tier": "DIAMOND",
+          "division": "IV",
+          "lp": 30,
+          "score": 2430,
+          "display": "Diamond IV 30 LP"
+        },
+        "start_source": "pre_start",
+        "late_start": false,
+        "current_rank": {
+          "tier": "DIAMOND",
+          "division": "II",
+          "lp": 40,
+          "score": 2640,
+          "display": "Diamond II 40 LP"
+        },
+        "peak_rank": {
+          "tier": "DIAMOND",
+          "division": "II",
+          "lp": 40,
+          "score": 2640,
+          "display": "Diamond II 40 LP"
+        },
+        "net_lp": 210,
+        "lp_per_game": 42.0,
+        "stats": {
+          "games": 5,
+          "wins": 4,
+          "losses": 1,
+          "win_rate": 0.8,
+          "kda": 6.75,
+          "gpm": 476.6,
+          "csm": 7.87,
+          "dpm": 980.1,
+          "vision_per_min": 0.7,
+          "kill_participation": 0.7105,
+          "current_streak": 2,
+          "longest_win_streak": 2,
+          "longest_loss_streak": 1,
+          "main_role": "BOTTOM",
+          "is_support": false
+        },
+        "points": {
+          "total": 48.4065,
+          "max_total": 60.0,
+          "role_track": "non_support",
+          "breakdown": [
+            {
+              "label": "Net LP",
+              "value": 210.0,
+              "floor": -100.0,
+              "ceiling": 400.0,
+              "weight": 2.0,
+              "raw_points": 6.2,
+              "weighted_points": 12.4,
+              "max_points": 20.0,
+              "key": "net_lp"
+            },
+            {
+              "label": "KDA",
+              "value": 6.75,
+              "floor": 1.0,
+              "ceiling": 5.0,
+              "weight": 1.0,
+              "raw_points": 10.0,
+              "weighted_points": 10.0,
+              "max_points": 10.0,
+              "key": "kda"
+            },
+            {
+              "label": "Win rate",
+              "value": 0.8,
+              "floor": 0.4,
+              "ceiling": 0.65,
+              "weight": 1.0,
+              "raw_points": 10.0,
+              "weighted_points": 10.0,
+              "max_points": 10.0,
+              "key": "win_rate"
+            },
+            {
+              "label": "GPM",
+              "value": 476.58643326039385,
+              "floor": 300.0,
+              "ceiling": 500.0,
+              "weight": 1.0,
+              "raw_points": 8.8293,
+              "weighted_points": 8.8293,
+              "max_points": 10.0,
+              "key": "gpm"
+            },
+            {
+              "label": "CSM",
+              "value": 7.87089715536105,
+              "floor": 5.0,
+              "ceiling": 9.0,
+              "weight": 1.0,
+              "raw_points": 7.1772,
+              "weighted_points": 7.1772,
+              "max_points": 10.0,
+              "key": "csm"
+            }
+          ]
+        },
+        "top_champions": [
+          {
+            "champion": "Kaisa",
+            "ddragon_champion": "Kaisa",
+            "games": 3,
+            "wins": 2,
+            "win_rate": 0.6667,
+            "kda": 5.62
+          },
+          {
+            "champion": "Ezreal",
+            "ddragon_champion": "Ezreal",
+            "games": 2,
+            "wins": 2,
+            "win_rate": 1.0,
+            "kda": 9.0
+          }
+        ],
+        "recent_games": [
+          {
+            "match_id": "NA1_FIN_4",
+            "game_start_ms": 1799204400000,
+            "game_duration": 1800,
+            "win": true,
+            "kills": 9,
+            "deaths": 2,
+            "assists": 10,
+            "team_kills": 27,
+            "cs": 252,
+            "gold_earned": 15100,
+            "damage_to_champions": 31500,
+            "vision_score": 24,
+            "team_position": "BOTTOM",
+            "champion": "Ezreal",
+            "ddragon_champion": "Ezreal",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D7_5",
+            "game_start_ms": 1798426800000,
+            "game_duration": 1790,
+            "win": true,
+            "kills": 11,
+            "deaths": 1,
+            "assists": 6,
+            "team_kills": 24,
+            "cs": 246,
+            "gold_earned": 15400,
+            "damage_to_champions": 32900,
+            "vision_score": 22,
+            "team_position": "BOTTOM",
+            "champion": "Kaisa",
+            "ddragon_champion": "Kaisa",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D4_12",
+            "game_start_ms": 1798165500000,
+            "game_duration": 1850,
+            "win": false,
+            "kills": 5,
+            "deaths": 4,
+            "assists": 6,
+            "team_kills": 15,
+            "cs": 225,
+            "gold_earned": 12400,
+            "damage_to_champions": 24100,
+            "vision_score": 18,
+            "team_position": "BOTTOM",
+            "champion": "Kaisa",
+            "ddragon_champion": "Kaisa",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D4_11",
+            "game_start_ms": 1798165200000,
+            "game_duration": 1840,
+            "win": true,
+            "kills": 8,
+            "deaths": 2,
+            "assists": 9,
+            "team_kills": 24,
+            "cs": 244,
+            "gold_earned": 14900,
+            "damage_to_champions": 29800,
+            "vision_score": 23,
+            "team_position": "BOTTOM",
+            "champion": "Ezreal",
+            "ddragon_champion": "Ezreal",
+            "pentakills": 0
+          },
+          {
+            "match_id": "NA1_D1_7",
+            "game_start_ms": 1797909000000,
+            "game_duration": 1860,
+            "win": true,
+            "kills": 10,
+            "deaths": 3,
+            "assists": 7,
+            "team_kills": 24,
+            "cs": 232,
+            "gold_earned": 14800,
+            "damage_to_champions": 31000,
+            "vision_score": 20,
+            "team_position": "BOTTOM",
+            "champion": "Kaisa",
+            "ddragon_champion": "Kaisa",
+            "pentakills": 0
+          }
+        ],
+        "snapshots": [
+          {
+            "timestamp": "2026-12-19T20:37:00-06:00",
+            "epoch": 1797734220,
+            "score": 2430,
+            "display": "Diamond IV 30 LP",
+            "wins": 41,
+            "losses": 35
+          },
+          {
+            "timestamp": "2026-12-21T21:37:00-06:00",
+            "epoch": 1797910620,
+            "score": 2455,
+            "display": "Diamond IV 55 LP",
+            "wins": 43,
+            "losses": 36
+          },
+          {
+            "timestamp": "2026-12-24T20:37:00-06:00",
+            "epoch": 1798166220,
+            "score": 2482,
+            "display": "Diamond IV 82 LP",
+            "wins": 46,
+            "losses": 37
+          },
+          {
+            "timestamp": "2026-12-27T22:37:00-06:00",
+            "epoch": 1798432620,
+            "score": 2515,
+            "display": "Diamond III 15 LP",
+            "wins": 48,
+            "losses": 38
+          },
+          {
+            "timestamp": "2027-01-06T00:07:00-06:00",
+            "epoch": 1799215620,
+            "score": 2640,
+            "display": "Diamond II 40 LP",
+            "wins": 53,
+            "losses": 40
+          }
+        ]
+      }
+    ],
+    "awards": {
+      "today_date": "2027-01-05",
+      "yesterday_date": "2027-01-04",
+      "daily": {
+        "2026-12-20": {
+          "best_kda_game": {
+            "key": "theseatbelt#five2",
+            "riot_id": "TheSeatbelt#Five2",
+            "value": 18.0,
+            "detail": "Fiddlesticks · 2/1/16"
+          },
+          "most_deaths_game": {
+            "key": "firebird#bravo",
+            "riot_id": "Firebird#bravo",
+            "value": 2,
+            "detail": "Ahri · 9/2/7"
+          },
+          "most_games": {
+            "key": "theseatbelt#five2",
+            "riot_id": "TheSeatbelt#Five2",
+            "value": 1
+          }
+        },
+        "2026-12-21": {
+          "biggest_climb": {
+            "key": "firebird#bravo",
+            "riot_id": "Firebird#bravo",
+            "value": 53
+          },
+          "biggest_drop": {
+            "key": "agented15#1501",
+            "riot_id": "AgentED15#1501",
+            "value": -20
+          },
+          "best_kda_game": {
+            "key": "ibg emperor#7600",
+            "riot_id": "IBG Emperor#7600",
+            "value": 8.5,
+            "detail": "Viego · 11/2/6"
+          },
+          "most_deaths_game": {
+            "key": "agented15#1501",
+            "riot_id": "AgentED15#1501",
+            "value": 7,
+            "detail": "Aatrox · 3/7/4"
+          },
+          "most_games": {
+            "key": "wyattcool#2013",
+            "riot_id": "Wyattcool#2013",
+            "value": 1
+          }
+        },
+        "2026-12-24": {
+          "biggest_climb": {
+            "key": "wyattcool#2013",
+            "riot_id": "Wyattcool#2013",
+            "value": 125
+          },
+          "biggest_drop": {
+            "key": "agented15#1501",
+            "riot_id": "AgentED15#1501",
+            "value": -27
+          },
+          "best_kda_game": {
+            "key": "ibg emperor#7600",
+            "riot_id": "IBG Emperor#7600",
+            "value": 19.0,
+            "detail": "LeeSin · 9/1/10"
+          },
+          "most_deaths_game": {
+            "key": "agented15#1501",
+            "riot_id": "AgentED15#1501",
+            "value": 8,
+            "detail": "Renekton · 2/8/3"
+          },
+          "most_games": {
+            "key": "wyattcool#2013",
+            "riot_id": "Wyattcool#2013",
+            "value": 2
+          }
+        },
+        "2026-12-27": {
+          "biggest_climb": {
+            "key": "ibg emperor#7600",
+            "riot_id": "IBG Emperor#7600",
+            "value": 43
+          },
+          "biggest_drop": {
+            "key": "agented15#1501",
+            "riot_id": "AgentED15#1501",
+            "value": -18
+          },
+          "best_kda_game": {
+            "key": "cn adking#ruki",
+            "riot_id": "CN ADKING#ruki",
+            "value": 17.0,
+            "detail": "Kaisa · 11/1/6"
+          },
+          "most_deaths_game": {
+            "key": "agented15#1501",
+            "riot_id": "AgentED15#1501",
+            "value": 6,
+            "detail": "Aatrox · 3/6/5"
+          },
+          "most_games": {
+            "key": "theseatbelt#five2",
+            "riot_id": "TheSeatbelt#Five2",
+            "value": 1
+          }
+        },
+        "2026-12-28": {
+          "biggest_climb": {
+            "key": "firebird#bravo",
+            "riot_id": "Firebird#bravo",
+            "value": 47
+          },
+          "biggest_drop": {
+            "key": "agented15#1501",
+            "riot_id": "AgentED15#1501",
+            "value": -18
+          },
+          "best_kda_game": {
+            "key": "theseatbelt#five2",
+            "riot_id": "TheSeatbelt#Five2",
+            "value": 20.0,
+            "detail": "Fiddlesticks · 1/1/19"
+          },
+          "most_deaths_game": {
+            "key": "agented15#1501",
+            "riot_id": "AgentED15#1501",
+            "value": 9,
+            "detail": "Aatrox · 2/9/4"
+          },
+          "most_games": {
+            "key": "wyattcool#2013",
+            "riot_id": "Wyattcool#2013",
+            "value": 1
+          }
+        },
+        "2027-01-04": {
+          "best_kda_game": {
+            "key": "firebird#bravo",
+            "riot_id": "Firebird#bravo",
+            "value": 10.0,
+            "detail": "Ahri · 11/2/9"
+          },
+          "most_deaths_game": {
+            "key": "firebird#bravo",
+            "riot_id": "Firebird#bravo",
+            "value": 2,
+            "detail": "Ahri · 11/2/9"
+          },
+          "most_games": {
+            "key": "firebird#bravo",
+            "riot_id": "Firebird#bravo",
+            "value": 1
+          }
+        },
+        "2027-01-05": {
+          "biggest_climb": {
+            "key": "firebird#bravo",
+            "riot_id": "Firebird#bravo",
+            "value": 207
+          },
+          "best_kda_game": {
+            "key": "ibg emperor#7600",
+            "riot_id": "IBG Emperor#7600",
+            "value": 22.0,
+            "detail": "Viego · 14/1/8"
+          },
+          "most_deaths_game": {
+            "key": "danielzbozz#lol",
+            "riot_id": "Danielzbozz#LoL",
+            "value": 2,
+            "detail": "Garen · 7/2/8"
+          },
+          "most_games": {
+            "key": "theseatbelt#five2",
+            "riot_id": "TheSeatbelt#Five2",
+            "value": 1
+          }
+        }
+      },
+      "weekly": {
+        "week_1": {
+          "biggest_climb": {
+            "key": "firebird#bravo",
+            "riot_id": "Firebird#bravo",
+            "value": 175
+          },
+          "best_kda": {
+            "key": "theseatbelt#five2",
+            "riot_id": "TheSeatbelt#Five2",
+            "value": 13.75
+          },
+          "longest_win_streak": {
+            "key": "wyattcool#2013",
+            "riot_id": "Wyattcool#2013",
+            "value": 3
+          },
+          "worst_loss_streak": {
+            "key": "agented15#1501",
+            "riot_id": "AgentED15#1501",
+            "value": 2
+          },
+          "most_games": {
+            "key": "firebird#bravo",
+            "riot_id": "Firebird#bravo",
+            "value": 4
+          },
+          "highest_damage_game": {
+            "key": "ibg emperor#7600",
+            "riot_id": "IBG Emperor#7600",
+            "value": 34200,
+            "detail": "Viego · 34,200 dmg"
+          }
+        },
+        "week_2": {
+          "biggest_climb": {
+            "key": "ibg emperor#7600",
+            "riot_id": "IBG Emperor#7600",
+            "value": 75
+          },
+          "longest_win_streak": {
+            "key": "theseatbelt#five2",
+            "riot_id": "TheSeatbelt#Five2",
+            "value": 2
+          },
+          "worst_loss_streak": {
+            "key": "agented15#1501",
+            "riot_id": "AgentED15#1501",
+            "value": 2
+          },
+          "most_games": {
+            "key": "theseatbelt#five2",
+            "riot_id": "TheSeatbelt#Five2",
+            "value": 2
+          },
+          "highest_damage_game": {
+            "key": "cn adking#ruki",
+            "riot_id": "CN ADKING#ruki",
+            "value": 32900,
+            "detail": "Kaisa · 32,900 dmg"
+          }
+        },
+        "final_days": {
+          "biggest_climb": {
+            "key": "firebird#bravo",
+            "riot_id": "Firebird#bravo",
+            "value": 207
+          },
+          "longest_win_streak": {
+            "key": "theseatbelt#five2",
+            "riot_id": "TheSeatbelt#Five2",
+            "value": 1
+          },
+          "most_games": {
+            "key": "theseatbelt#five2",
+            "riot_id": "TheSeatbelt#Five2",
+            "value": 1
+          },
+          "highest_damage_game": {
+            "key": "ibg emperor#7600",
+            "riot_id": "IBG Emperor#7600",
+            "value": 39200,
+            "detail": "Viego · 39,200 dmg"
+          }
+        }
+      },
+      "weekly_periods": [
+        {
+          "key": "week_1",
+          "label": "Week 1",
+          "start_date": "2026-12-20",
+          "end_date": "2026-12-26"
+        },
+        {
+          "key": "week_2",
+          "label": "Week 2",
+          "start_date": "2026-12-27",
+          "end_date": "2027-01-02"
+        },
+        {
+          "key": "final_days",
+          "label": "Final Days",
+          "start_date": "2027-01-03",
+          "end_date": "2027-01-05"
+        }
+      ]
+    }
+  }
+}

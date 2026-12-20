@@ -1,0 +1,937 @@
+import contextlib
+import http.client
+import io
+import json
+import os
+import tempfile
+import unittest
+from unittest import mock
+import urllib.parse
+
+import tracker
+
+
+class FakeRiotAPI:
+    """In-memory Fake Riot API matching RiotAPIClient's http_get contract."""
+
+    def __init__(self, valid_keys: set[str] | None = None, auth_fail_status: int = 401) -> None:
+        self.valid_keys = valid_keys if valid_keys is not None else {"RGAPI-test-valid"}
+        self.auth_fail_status = auth_fail_status
+        # Map (key, game_name_lower, tag_lower) -> puuid (or fallback key "*")
+        self.accounts: dict[tuple[str, str, str], str] = {}
+        self.ranks: dict[str, list[dict]] = {}
+        self.match_ids_by_puuid: dict[str, list[str]] = {}
+        self.matches: dict[str, dict] = {}
+        self.one_shot_429_retry_after: str | None = None
+        self.calls: list[str] = []
+        self.match_detail_calls: dict[str, int] = {}
+        self.fail_account_status: dict[str, int] = {}
+        self.raw_account_bodies: dict[str, bytes] = {}
+        self.raw_rank_bodies: dict[str, bytes] = {}
+        self.fail_match_ids: dict[str, int] = {}
+        self.url_exceptions: list[tuple[str, Exception]] = []
+
+    def register_player(
+        self,
+        riot_id: str,
+        puuid: str,
+        rank_entry: dict | None = None,
+        match_ids: list[str] | None = None,
+        api_key: str = "*",
+        extra_entries: list[dict] | None = None,
+    ) -> None:
+        name, tag = tracker.parse_riot_id(riot_id)
+        self.accounts[(api_key, name.lower(), tag.lower())] = puuid
+        entries: list[dict] = []
+        if extra_entries:
+            entries.extend(extra_entries)
+        if rank_entry is not None:
+            entries.append(rank_entry)
+        self.ranks[puuid] = entries
+        self.match_ids_by_puuid[puuid] = list(match_ids or [])
+
+    def set_rank(self, puuid: str, rank_entry: dict | None) -> None:
+        self.ranks[puuid] = [rank_entry] if rank_entry is not None else []
+
+    def add_match(self, match_id: str, match_payload: dict, *puuids: str) -> None:
+        self.matches[match_id] = match_payload
+        for p in puuids:
+            lst = self.match_ids_by_puuid.setdefault(p, [])
+            if match_id not in lst:
+                lst.append(match_id)
+
+    def http_get(self, url: str, headers: dict[str, str]) -> tuple[int, dict[str, str], bytes]:
+        self.calls.append(url)
+        for idx, (substr, exc) in enumerate(self.url_exceptions):
+            if substr in url:
+                self.url_exceptions.pop(idx)
+                raise exc
+        token = headers.get("X-Riot-Token", "")
+        if token not in self.valid_keys:
+            return (
+                self.auth_fail_status,
+                {},
+                json.dumps({"status": {"status_code": self.auth_fail_status}}).encode("utf-8"),
+            )
+
+        if self.one_shot_429_retry_after is not None:
+            retry_val = self.one_shot_429_retry_after
+            self.one_shot_429_retry_after = None
+            return (429, {"Retry-After": retry_val}, b'{"status": {"status_code": 429}}')
+
+        parsed = urllib.parse.urlparse(url)
+        path = parsed.path
+
+        # 1. Account by Riot ID
+        prefix_acct = "/riot/account/v1/accounts/by-riot-id/"
+        if path.startswith(prefix_acct):
+            rest = path[len(prefix_acct):]
+            parts = rest.split("/")
+            if len(parts) != 2:
+                return (404, {}, b'{"status": {"status_code": 404}}')
+            raw_name, raw_tag = parts
+            # Ensure '+' wasn't accidentally used or spaces left unencoded
+            if " " in raw_name or " " in raw_tag:
+                return (400, {}, b'{"status": {"status_code": 400}}')
+            name = urllib.parse.unquote(raw_name).lower()
+            tag = urllib.parse.unquote(raw_tag).lower()
+            acct_key = f"{name}#{tag}"
+            if acct_key in self.fail_account_status:
+                code = self.fail_account_status[acct_key]
+                return (code, {}, json.dumps({"status": {"status_code": code}}).encode("utf-8"))
+            if acct_key in self.raw_account_bodies:
+                return (200, {}, self.raw_account_bodies[acct_key])
+            puuid = self.accounts.get((token, name, tag)) or self.accounts.get(("*", name, tag))
+            if not puuid:
+                return (404, {}, b'{"status": {"status_code": 404}}')
+            body = json.dumps({"puuid": puuid, "gameName": urllib.parse.unquote(raw_name), "tagLine": urllib.parse.unquote(raw_tag)})
+            return (200, {}, body.encode("utf-8"))
+
+        # 2. Rank by PUUID
+        prefix_rank = "/lol/league/v4/entries/by-puuid/"
+        if path.startswith(prefix_rank):
+            puuid = urllib.parse.unquote(path[len(prefix_rank):])
+            if puuid in self.raw_rank_bodies:
+                return (200, {}, self.raw_rank_bodies[puuid])
+            entries = self.ranks.get(puuid, [])
+            return (200, {}, json.dumps(entries).encode("utf-8"))
+
+        # 3. Match IDs by PUUID
+        prefix_ids = "/lol/match/v5/matches/by-puuid/"
+        if path.startswith(prefix_ids) and path.endswith("/ids"):
+            puuid_enc = path[len(prefix_ids):-len("/ids")]
+            puuid = urllib.parse.unquote(puuid_enc)
+            qs = urllib.parse.parse_qs(parsed.query)
+            start = int(qs.get("start", ["0"])[0])
+            count = int(qs.get("count", ["100"])[0])
+            all_ids = self.match_ids_by_puuid.get(puuid, [])
+            page = all_ids[start:start + count]
+            return (200, {}, json.dumps(page).encode("utf-8"))
+
+        # 4. Match details
+        prefix_match = "/lol/match/v5/matches/"
+        if path.startswith(prefix_match):
+            match_id = urllib.parse.unquote(path[len(prefix_match):])
+            self.match_detail_calls[match_id] = self.match_detail_calls.get(match_id, 0) + 1
+            if match_id in self.fail_match_ids:
+                code = self.fail_match_ids[match_id]
+                return (code, {}, json.dumps({"status": {"status_code": code}}).encode("utf-8"))
+            match_obj = self.matches.get(match_id)
+            if match_obj is None:
+                return (404, {}, b'{"status": {"status_code": 404}}')
+            return (200, {}, json.dumps(match_obj).encode("utf-8"))
+
+        return (404, {}, b'{"status": {"status_code": 404}}')
+
+
+def make_rank_entry(tier: str, division: str, lp: int, wins: int, losses: int, queue_type: str = "RANKED_SOLO_5x5") -> dict:
+    return {
+        "queueType": queue_type,
+        "tier": tier,
+        "rank": division,
+        "leaguePoints": lp,
+        "wins": wins,
+        "losses": losses,
+    }
+
+
+def make_match(
+    match_id: str,
+    start_ms: int,
+    duration_sec: int,
+    participants: list[dict],
+    queue_id: int = 420,
+    early_surrender: bool = False,
+) -> dict:
+    return {
+        "metadata": {"matchId": match_id},
+        "info": {
+            "queueId": queue_id,
+            "gameStartTimestamp": start_ms,
+            "gameDuration": duration_sec,
+            "gameEndedInEarlySurrender": early_surrender,
+            "participants": participants,
+        },
+    }
+
+
+def make_participant(
+    puuid: str,
+    team_id: int = 100,
+    win: bool = True,
+    kills: int = 5,
+    deaths: int = 2,
+    assists: int = 5,
+    lane_cs: int = 150,
+    jungle_cs: int = 30,
+    gold: int = 12000,
+    damage: int = 20000,
+    vision: int = 30,
+    position: str = "MIDDLE",
+    champion: str = "Ahri",
+    penta_kills: int = 0,
+    early_surrender: bool = False,
+) -> dict:
+    return {
+        "puuid": puuid,
+        "teamId": team_id,
+        "win": win,
+        "kills": kills,
+        "deaths": deaths,
+        "assists": assists,
+        "totalMinionsKilled": lane_cs,
+        "neutralMinionsKilled": jungle_cs,
+        "goldEarned": gold,
+        "totalDamageDealtToChampions": damage,
+        "visionScore": vision,
+        "teamPosition": position,
+        "championName": champion,
+        "pentaKills": penta_kills,
+        "gameEndedInEarlySurrender": early_surrender,
+    }
+
+
+def base_config(players: list[dict], start: str = "2026-12-21 00:00", end: str = "2027-01-03 23:59") -> dict:
+    return {
+        "tournament": {
+            "name": "LoL Climb Race",
+            "timezone": "America/Chicago",
+            "start": start,
+            "end": end,
+            "platform": "na1",
+            "regional_route": "americas",
+            "queue_id": 420,
+            "queue_type": "RANKED_SOLO_5x5",
+            "min_games": 3,
+            "site_url": "",
+        },
+        "players": players,
+        "scoring": {
+            "max_category_points": 10,
+            "shared": {
+                "net_lp": {"label": "Net LP", "floor": -100, "ceiling": 400, "weight": 2},
+                "kda": {"label": "KDA", "floor": 1.0, "ceiling": 5.0, "weight": 1},
+                "win_rate": {"label": "Win rate", "floor": 0.40, "ceiling": 0.65, "weight": 1},
+            },
+            "non_support": {
+                "gpm": {"label": "GPM", "floor": 300, "ceiling": 500, "weight": 1},
+                "csm": {"label": "CSM", "floor": 5.0, "ceiling": 9.0, "weight": 1},
+            },
+            "support": {
+                "vision_per_min": {"label": "Vision per minute", "floor": 1.0, "ceiling": 3.0, "weight": 1},
+                "kill_participation": {"label": "Kill participation", "floor": 0.40, "ceiling": 0.70, "weight": 1},
+            },
+        },
+    }
+
+
+class TrackerTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmpdir = tempfile.TemporaryDirectory()
+        self.cfg_path = os.path.join(self.tmpdir.name, "config.json")
+        self.state_path = os.path.join(self.tmpdir.name, "state.json")
+        self.out_path = os.path.join(self.tmpdir.name, "site_data.json")
+        self.tz = tracker.get_timezone("America/Chicago")
+
+    def tearDown(self) -> None:
+        self.tmpdir.cleanup()
+
+    def _write_cfg(self, cfg: dict) -> None:
+        with open(self.cfg_path, "w", encoding="utf-8") as f:
+            json.dump(cfg, f)
+
+    def _make_client_factory(self, fake_api: FakeRiotAPI, sleep_calls: list[float] | None = None):
+        sleeps = sleep_calls if sleep_calls is not None else []
+        limiter = tracker.RateLimiter(short_limit=1000, long_limit=1000, sleep_fn=sleeps.append)
+
+        def factory(api_key: str, platform: str, regional_route: str) -> tracker.RiotAPIClient:
+            return tracker.RiotAPIClient(
+                api_key,
+                platform,
+                regional_route,
+                http_get=fake_api.http_get,
+                rate_limiter=limiter,
+                sleep_fn=sleeps.append,
+            )
+
+        return factory
+
+    def test_config_json_matches_spec(self) -> None:
+        repo_cfg_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "config.json")
+        with open(repo_cfg_path, "r", encoding="utf-8") as f:
+            cfg = json.load(f)
+
+        t = cfg["tournament"]
+        self.assertEqual(t["name"], "LoL Climb Race")
+        self.assertEqual(t["timezone"], "America/Chicago")
+        self.assertEqual(t["start"], "2026-12-19 23:59")
+        self.assertEqual(t["end"], "2027-01-05 23:59")
+        self.assertEqual(t["platform"], "na1")
+        self.assertEqual(t["regional_route"], "americas")
+        self.assertEqual(t["queue_id"], 420)
+        self.assertEqual(t["min_games"], 3)
+
+        expected_players = [
+            "Firebird#bravo",
+            "AgentED15#1501",
+            "IBG Emperor#7600",
+            "Wyattcool#2013",
+            "TheSeatbelt#Five2",
+            "Danielzbozz#LoL",
+            "CN ADKING#ruki",
+        ]
+        self.assertEqual([p["riot_id"] for p in cfg["players"]], expected_players)
+        self.assertEqual(cfg["scoring"]["shared"]["net_lp"]["weight"], 2)
+        self.assertEqual(cfg["scoring"]["non_support"]["gpm"]["floor"], 300)
+        self.assertEqual(cfg["scoring"]["non_support"]["gpm"]["ceiling"], 500)
+        self.assertEqual(cfg["scoring"]["support"]["vision_per_min"]["ceiling"], 3.0)
+
+    def test_hand_calculated_lp_and_all_around_points(self) -> None:
+        """
+        Hand calculation for Firebird#bravo (non-support):
+        Start rank: Gold II 50 LP = 1200 + 200 + 50 = 1450
+        Current rank: Platinum IV 0 LP = 1600 + 0 + 0 = 1600
+        Net LP = 1600 - 1450 = +150
+
+        3 games (30 min = 1800s each -> 90.0 total minutes):
+        - G1 (win):  6/2/6, CS 180+30=210, Gold 12000, Dmg 18000, Vis 24, team_kills=15
+        - G2 (win):  4/2/8, CS 170+10=180, Gold 11000, Dmg 15000, Vis 21, team_kills=15
+        - G3 (loss): 2/4/6, CS 200+40=240, Gold 13000, Dmg 21000, Vis 27, team_kills=10
+
+        Totals:
+        - Games = 3, Wins = 2, Losses = 1, Win rate = 2/3 = 0.6667 (clamped to 0.65 ceiling)
+        - Kills = 12, Deaths = 8, Assists = 20 -> KDA = (12+20)/8 = 4.0
+        - Total Gold = 36000 / 90.0 min = 400.0 GPM
+        - Total CS = 630 / 90.0 min = 7.0 CSM
+        - Total Damage = 54000 / 90.0 min = 600.0 DPM
+        - Total Vision = 72 / 90.0 min = 0.8 VPM
+        - LP/game = 150 / 3 = 50.0
+
+        Points breakdown:
+        - Net LP (floor -100, ceil 400, wt 2): (150 - (-100))/500 * 10 * 2 = 0.5 * 20 = 10.0
+        - KDA (floor 1.0, ceil 5.0, wt 1): (4.0 - 1.0)/4.0 * 10 * 1 = 7.5
+        - Win rate (floor 0.40, ceil 0.65, wt 1): clamped to 1.0 * 10 * 1 = 10.0
+        - GPM (floor 300, ceil 500, wt 1): (400 - 300)/200 * 10 * 1 = 5.0
+        - CSM (floor 5.0, ceil 9.0, wt 1): (7.0 - 5.0)/4.0 * 10 * 1 = 5.0
+        Total = 10.0 + 7.5 + 10.0 + 5.0 + 5.0 = 37.5 / 60.0
+        """
+        self._write_cfg(base_config([{"riot_id": "Firebird#bravo"}]))
+        api = FakeRiotAPI()
+        puuid = "puuid-firebird"
+        api.register_player("Firebird#bravo", puuid, make_rank_entry("GOLD", "II", 50, 10, 10))
+        factory = self._make_client_factory(api)
+
+        # Warmup snapshot before start
+        t0 = tracker.datetime(2026, 12, 20, 23, 0, tzinfo=self.tz)
+        tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: t0)
+
+        # Active phase with 3 games
+        api.set_rank(puuid, make_rank_entry("PLATINUM", "IV", 0, 12, 11))
+        t1 = tracker.datetime(2026, 12, 21, 18, 0, tzinfo=self.tz)
+        start_ms = int(tracker.datetime(2026, 12, 21, 10, 0, tzinfo=self.tz).timestamp() * 1000)
+
+        api.add_match(
+            "NA1_1",
+            make_match("NA1_1", start_ms, 1800, [
+                make_participant(puuid, 100, True, 6, 2, 6, 180, 30, 12000, 18000, 24, "MIDDLE", "Ahri"),
+                make_participant("ally-1", 100, True, 9, 3, 2, 100, 0, 9000, 10000, 10, "TOP", "Garen"),
+            ]),
+            puuid,
+        )
+        api.add_match(
+            "NA1_2",
+            make_match("NA1_2", start_ms + 3600_000, 1800, [
+                make_participant(puuid, 100, True, 4, 2, 8, 170, 10, 11000, 15000, 21, "MIDDLE", "Ahri"),
+                make_participant("ally-2", 100, True, 11, 4, 1, 120, 0, 9500, 12000, 12, "BOTTOM", "Jinx"),
+            ]),
+            puuid,
+        )
+        api.add_match(
+            "NA1_3",
+            make_match("NA1_3", start_ms + 7200_000, 1800, [
+                make_participant(puuid, 100, False, 2, 4, 6, 200, 40, 13000, 21000, 27, "MIDDLE", "Syndra"),
+                make_participant("ally-3", 100, False, 8, 5, 2, 110, 0, 9500, 11000, 14, "TOP", "Darius"),
+            ]),
+            puuid,
+        )
+
+        payload = tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: t1)
+        p = payload["players"][0]
+
+        self.assertEqual(p["start_rank"]["score"], 1450)
+        self.assertEqual(p["current_rank"]["score"], 1600)
+        self.assertEqual(p["net_lp"], 150)
+        self.assertEqual(p["lp_per_game"], 50.0)
+        self.assertEqual(p["stats"]["games"], 3)
+        self.assertEqual(p["stats"]["kda"], 4.0)
+        self.assertEqual(p["stats"]["gpm"], 400.0)
+        self.assertEqual(p["stats"]["csm"], 7.0)
+        self.assertEqual(p["stats"]["dpm"], 600.0)
+        self.assertEqual(p["stats"]["vision_per_min"], 0.8)
+        self.assertEqual(p["points"]["total"], 37.5)
+        self.assertEqual(p["points"]["max_total"], 60.0)
+
+    def test_promotion_demotion_master_support_unranked_remake_duo_misspelled(self) -> None:
+        players = [
+            {"riot_id": "Firebird#bravo"},      # Promotion Gold I 80 -> Plat IV 20 (+40)
+            {"riot_id": "AgentED15#1501"},      # Demotion Emerald IV 10 -> Plat I 75 (-35)
+            {"riot_id": "IBG Emperor#7600"},    # Master 120 -> GM 520 (+400), has spaces
+            {"riot_id": "Wyattcool#2013"},      # Unranked -> placements -> Gold IV 30
+            {"riot_id": "TheSeatbelt#Five2"},   # Support (UTILITY), FiddleSticks
+            {"riot_id": "BadName#typo"},        # Misspelled -> 404, isolated error
+        ]
+        self._write_cfg(base_config(players))
+        api = FakeRiotAPI()
+
+        api.register_player("Firebird#bravo", "p-promo", make_rank_entry("GOLD", "I", 80, 10, 10))
+        api.register_player("AgentED15#1501", "p-demo", make_rank_entry("EMERALD", "IV", 10, 20, 20))
+        api.register_player("IBG Emperor#7600", "p-master", make_rank_entry("MASTER", "I", 120, 50, 40))
+        api.register_player("Wyattcool#2013", "p-unranked", None)
+        api.register_player("TheSeatbelt#Five2", "p-sup", make_rank_entry("SILVER", "II", 50, 5, 5))
+        # Do NOT register BadName#typo -> 404
+
+        factory = self._make_client_factory(api)
+        t_pre = tracker.datetime(2026, 12, 20, 22, 0, tzinfo=self.tz)
+        tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: t_pre)
+
+        # Verify space-encoded URL was sent for IBG Emperor#7600
+        self.assertTrue(any("IBG%20Emperor/7600" in u for u in api.calls))
+
+        # Update ranks & add games during active window
+        api.set_rank("p-promo", make_rank_entry("PLATINUM", "IV", 20, 11, 10))
+        api.set_rank("p-demo", make_rank_entry("PLATINUM", "I", 75, 20, 21))
+        api.set_rank("p-master", make_rank_entry("GRANDMASTER", "I", 520, 55, 40))
+        api.set_rank("p-unranked", make_rank_entry("GOLD", "IV", 30, 3, 2))
+        api.set_rank("p-sup", make_rank_entry("SILVER", "I", 10, 6, 5))
+
+        t_act = tracker.datetime(2026, 12, 21, 15, 0, tzinfo=self.tz)
+        ms = int(tracker.datetime(2026, 12, 21, 12, 0, tzinfo=self.tz).timestamp() * 1000)
+
+        # Duo game shared by Firebird & TheSeatbelt -> must be fetched ONCE
+        api.add_match(
+            "NA1_DUO",
+            make_match("NA1_DUO", ms, 1800, [
+                make_participant("p-promo", 100, True, 8, 2, 4, 200, 10, 13000, 22000, 20, "BOTTOM", "Jinx"),
+                make_participant("p-sup", 100, True, 1, 2, 14, 30, 0, 8000, 9000, 75, "UTILITY", "FiddleSticks"),
+            ]),
+            "p-promo",
+            "p-sup",
+        )
+        # Remake 1: early surrender flag on opposing participant
+        api.add_match(
+            "NA1_REMAKE_FLAG",
+            make_match("NA1_REMAKE_FLAG", ms + 1000, 320, [
+                make_participant("p-promo", 100, True, 0, 0, 0),
+                make_participant("enemy-afk", 200, False, 0, 0, 0, early_surrender=True),
+            ]),
+            "p-promo",
+        )
+        # Remake 2: duration < 300s
+        api.add_match(
+            "NA1_REMAKE_SHORT",
+            make_match("NA1_REMAKE_SHORT", ms + 2000, 210, [
+                make_participant("p-demo", 100, False, 0, 0, 0),
+            ]),
+            "p-demo",
+        )
+        # Unranked player placement game
+        api.add_match(
+            "NA1_PLACE",
+            make_match("NA1_PLACE", ms + 3000, 1500, [
+                make_participant("p-unranked", 100, True, 7, 1, 5, 160, 20, 11000, 19000, 20, "JUNGLE", "LeeSin"),
+            ]),
+            "p-unranked",
+        )
+        # Flex queue game (440) should be ignored even if returned
+        api.add_match(
+            "NA1_FLEX",
+            make_match("NA1_FLEX", ms + 4000, 1800, [
+                make_participant("p-master", 100, True, 10, 0, 5),
+            ], queue_id=440),
+            "p-master",
+        )
+
+        api.match_detail_calls.clear()
+        payload = tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: t_act)
+
+        by_key = {p["key"]: p for p in payload["players"]}
+
+        # Promotion & Duo fetched once
+        self.assertEqual(by_key["firebird#bravo"]["net_lp"], 40)
+        self.assertEqual(by_key["firebird#bravo"]["stats"]["games"], 1)  # Remake skipped
+        self.assertEqual(api.match_detail_calls["NA1_DUO"], 1)
+
+        # Demotion & peak preserved
+        self.assertEqual(by_key["agented15#1501"]["net_lp"], -35)
+        self.assertEqual(by_key["agented15#1501"]["peak_rank"]["score"], 2010)
+        self.assertEqual(by_key["agented15#1501"]["stats"]["games"], 0)  # Short remake skipped
+
+        # Master/GM ignores division "I"
+        self.assertEqual(by_key["ibg emperor#7600"]["start_rank"]["score"], 2920)
+        self.assertEqual(by_key["ibg emperor#7600"]["current_rank"]["score"], 3320)
+        self.assertEqual(by_key["ibg emperor#7600"]["net_lp"], 400)
+        self.assertEqual(by_key["ibg emperor#7600"]["stats"]["games"], 0)  # Flex ignored
+
+        # Unranked player: start rank is first post-placement rank, placement game counted in stats
+        self.assertEqual(by_key["wyattcool#2013"]["start_source"], "post_placements")
+        self.assertFalse(by_key["wyattcool#2013"]["late_start"])
+        self.assertEqual(by_key["wyattcool#2013"]["net_lp"], 0)
+        self.assertEqual(by_key["wyattcool#2013"]["stats"]["games"], 1)
+
+        # Support player: UTILITY track & FiddleSticks -> Fiddlesticks
+        sup = by_key["theseatbelt#five2"]
+        self.assertTrue(sup["stats"]["is_support"])
+        self.assertEqual(sup["points"]["role_track"], "support")
+        self.assertEqual(sup["points"]["max_total"], 60.0)
+        self.assertEqual(sup["top_champions"][0]["ddragon_champion"], "Fiddlesticks")
+
+        # Misspelled Riot ID has update_error, others have None
+        self.assertIsNotNone(by_key["badname#typo"]["update_error"])
+        self.assertIn("Couldn't update", by_key["badname#typo"]["update_error"])
+        self.assertIsNone(by_key["firebird#bravo"]["update_error"])
+
+    def test_rate_limit_429_obeys_retry_after(self) -> None:
+        self._write_cfg(base_config([{"riot_id": "Firebird#bravo"}]))
+        api = FakeRiotAPI()
+        api.register_player("Firebird#bravo", "p-1", make_rank_entry("GOLD", "II", 50, 10, 10))
+        api.one_shot_429_retry_after = "3"
+        sleeps: list[float] = []
+        factory = self._make_client_factory(api, sleeps)
+
+        t0 = tracker.datetime(2026, 12, 20, 12, 0, tzinfo=self.tz)
+        payload = tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: t0)
+        self.assertIn(3.0, sleeps)
+        self.assertEqual(payload["players"][0]["current_rank"]["score"], 1450)
+
+    def test_expired_key_401_and_403_preserves_saved_data(self) -> None:
+        self._write_cfg(base_config([{"riot_id": "Firebird#bravo"}]))
+        api = FakeRiotAPI()
+        api.register_player("Firebird#bravo", "p-1", make_rank_entry("GOLD", "II", 50, 10, 10))
+        factory = self._make_client_factory(api)
+
+        t0 = tracker.datetime(2026, 12, 20, 12, 0, tzinfo=self.tz)
+        tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: t0)
+
+        with open(self.state_path, "rb") as f:
+            saved_state_bytes = f.read()
+        with open(self.out_path, "rb") as f:
+            saved_out_bytes = f.read()
+
+        for fail_code in (401, 403):
+            api.auth_fail_status = fail_code
+            with self.assertRaises(tracker.RiotAuthError) as ctx:
+                tracker.run_tracker(
+                    self.cfg_path,
+                    self.state_path,
+                    self.out_path,
+                    "RGAPI-secret-expired-key",
+                    factory,
+                    lambda _: t0,
+                )
+            self.assertIn("Replace RIOT_API_KEY", str(ctx.exception))
+            self.assertNotIn("RGAPI-secret-expired-key", str(ctx.exception))
+
+            with open(self.state_path, "rb") as f:
+                self.assertEqual(f.read(), saved_state_bytes)
+            with open(self.out_path, "rb") as f:
+                self.assertEqual(f.read(), saved_out_bytes)
+
+        # CLI check: exits non-zero and never leaks key
+        err_buf = io.StringIO()
+        old_key = os.environ.get("RIOT_API_KEY")
+        os.environ["RIOT_API_KEY"] = ""
+        try:
+            with contextlib.redirect_stderr(err_buf):
+                rc = tracker.main(["--config", self.cfg_path, "--state", self.state_path, "--output", self.out_path])
+            self.assertEqual(rc, 1)
+            self.assertIn("RIOT_API_KEY", err_buf.getvalue())
+        finally:
+            if old_key is None:
+                os.environ.pop("RIOT_API_KEY", None)
+            else:
+                os.environ["RIOT_API_KEY"] = old_key
+
+    def test_idempotency_running_twice_changes_nothing(self) -> None:
+        self._write_cfg(base_config([{"riot_id": "Firebird#bravo"}]))
+        api = FakeRiotAPI()
+        puuid = "p-1"
+        api.register_player("Firebird#bravo", puuid, make_rank_entry("GOLD", "II", 50, 10, 10))
+        ms = int(tracker.datetime(2026, 12, 21, 10, 0, tzinfo=self.tz).timestamp() * 1000)
+        api.add_match("NA1_1", make_match("NA1_1", ms, 1800, [make_participant(puuid)]), puuid)
+        factory = self._make_client_factory(api)
+
+        t1 = tracker.datetime(2026, 12, 21, 12, 0, tzinfo=self.tz)
+        tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: t1)
+        with open(self.state_path, "rb") as f:
+            state_first = f.read()
+
+        api.match_detail_calls.clear()
+        t2 = tracker.datetime(2026, 12, 21, 12, 30, tzinfo=self.tz)
+        tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: t2)
+        with open(self.state_path, "rb") as f:
+            state_second = f.read()
+
+        self.assertEqual(state_first, state_second)
+        self.assertEqual(api.match_detail_calls, {})  # Known match not re-fetched
+
+    def test_warmup_and_post_end_freeze(self) -> None:
+        self._write_cfg(base_config([{"riot_id": "Firebird#bravo"}]))
+        api = FakeRiotAPI()
+        puuid = "p-1"
+        api.register_player("Firebird#bravo", puuid, make_rank_entry("GOLD", "II", 50, 10, 10))
+        ms = int(tracker.datetime(2026, 12, 22, 12, 0, tzinfo=self.tz).timestamp() * 1000)
+        api.add_match("NA1_1", make_match("NA1_1", ms, 1800, [make_participant(puuid)]), puuid)
+        factory = self._make_client_factory(api)
+
+        # Warmup: snapshots taken, Match-v5 NOT called, 0 games
+        t_warm = tracker.datetime(2026, 12, 20, 18, 0, tzinfo=self.tz)
+        p_warm = tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: t_warm)
+        self.assertEqual(p_warm["phase"], "warmup")
+        self.assertEqual(p_warm["players"][0]["stats"]["games"], 0)
+        self.assertFalse(any("/lol/match/v5/" in u for u in api.calls))
+
+        # First run after end -> takes final snapshot and freezes
+        api.set_rank(puuid, make_rank_entry("PLATINUM", "IV", 40, 15, 10))
+        t_end = tracker.datetime(2027, 1, 4, 0, 5, tzinfo=self.tz)
+        p_end = tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: t_end)
+        self.assertEqual(p_end["phase"], "finished")
+        self.assertTrue(p_end["frozen"])
+        self.assertEqual(p_end["players"][0]["net_lp"], 190)
+
+        # Subsequent run after season rank reset (Iron IV 0 LP) -> ZERO API calls, ranks preserved
+        api.calls.clear()
+        api.set_rank(puuid, make_rank_entry("IRON", "IV", 0, 0, 0))
+        t_after = tracker.datetime(2027, 1, 7, 12, 0, tzinfo=self.tz)
+        p_after = tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: t_after)
+        self.assertEqual(api.calls, [])
+        self.assertEqual(p_after["players"][0]["current_rank"]["score"], 1640)
+        self.assertEqual(p_after["players"][0]["net_lp"], 190)
+
+    def test_manual_start_rank_and_late_start(self) -> None:
+        self._write_cfg(base_config([
+            {"riot_id": "Firebird#bravo", "start_rank": "Gold I 25 LP"},
+            {"riot_id": "AgentED15#1501"},
+        ]))
+        api = FakeRiotAPI()
+        api.register_player("Firebird#bravo", "p-1", make_rank_entry("PLATINUM", "IV", 10, 5, 2))
+        api.register_player("AgentED15#1501", "p-2", make_rank_entry("SILVER", "I", 50, 3, 1))
+        factory = self._make_client_factory(api)
+
+        t_act = tracker.datetime(2026, 12, 22, 12, 0, tzinfo=self.tz)
+        payload = tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: t_act)
+        by_key = {p["key"]: p for p in payload["players"]}
+
+        self.assertEqual(by_key["firebird#bravo"]["start_source"], "manual")
+        self.assertEqual(by_key["firebird#bravo"]["start_rank"]["score"], 1525)
+        self.assertEqual(by_key["firebird#bravo"]["net_lp"], 85)
+        self.assertFalse(by_key["firebird#bravo"]["late_start"])
+
+        self.assertEqual(by_key["agented15#1501"]["start_source"], "late_start")
+        self.assertTrue(by_key["agented15#1501"]["late_start"])
+
+    def test_pagination_over_100_games_and_puuid_key_rotation(self) -> None:
+        self._write_cfg(base_config([{"riot_id": "Firebird#bravo"}]))
+        api = FakeRiotAPI(valid_keys={"KEY-1", "KEY-2"})
+        puuid_k1 = "puuid-key1"
+        puuid_k2 = "puuid-key2"
+
+        api.register_player("Firebird#bravo", puuid_k1, make_rank_entry("GOLD", "IV", 0, 105, 0), api_key="KEY-1")
+        ms = int(tracker.datetime(2026, 12, 21, 10, 0, tzinfo=self.tz).timestamp() * 1000)
+        for i in range(105):
+            mid = f"NA1_PG_{i}"
+            api.add_match(mid, make_match(mid, ms + i * 1000, 1800, [make_participant(puuid_k1)]), puuid_k1)
+
+        factory = self._make_client_factory(api)
+        t1 = tracker.datetime(2026, 12, 22, 12, 0, tzinfo=self.tz)
+        p1 = tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "KEY-1", factory, lambda _: t1)
+        self.assertEqual(p1["players"][0]["stats"]["games"], 105)
+
+        # Rotate API key -> new encrypted PUUID, same 105 games + 1 new game
+        api.register_player("Firebird#bravo", puuid_k2, make_rank_entry("GOLD", "IV", 20, 106, 0), api_key="KEY-2")
+        for i in range(105):
+            mid = f"NA1_PG_{i}"
+            api.match_ids_by_puuid.setdefault(puuid_k2, []).append(mid)
+        api.add_match("NA1_PG_105", make_match("NA1_PG_105", ms + 105_000, 1800, [make_participant(puuid_k2)]), puuid_k2)
+
+        t2 = tracker.datetime(2026, 12, 22, 13, 0, tzinfo=self.tz)
+        p2 = tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "KEY-2", factory, lambda _: t2)
+        self.assertEqual(p2["players"][0]["stats"]["games"], 106)
+
+    def test_eligibility_tiebreakers_and_awards(self) -> None:
+        self._write_cfg(base_config([
+            {"riot_id": "PlayerA#1"},  # 3 games, 2W 1L (66.7%), +50 LP
+            {"riot_id": "PlayerB#2"},  # 4 games, 3W 1L (75.0%), +50 LP -> beats A on win_rate tiebreak
+            {"riot_id": "PlayerC#3"},  # 2 games (ineligible), +200 LP -> below A & B
+        ]))
+        api = FakeRiotAPI()
+        api.register_player("PlayerA#1", "p-a", make_rank_entry("GOLD", "IV", 0, 0, 0))
+        api.register_player("PlayerB#2", "p-b", make_rank_entry("GOLD", "IV", 0, 0, 0))
+        api.register_player("PlayerC#3", "p-c", make_rank_entry("GOLD", "IV", 0, 0, 0))
+        factory = self._make_client_factory(api)
+
+        t0 = tracker.datetime(2026, 12, 20, 23, 0, tzinfo=self.tz)
+        tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: t0)
+
+        api.set_rank("p-a", make_rank_entry("GOLD", "IV", 50, 2, 1))
+        api.set_rank("p-b", make_rank_entry("GOLD", "IV", 50, 3, 1))
+        api.set_rank("p-c", make_rank_entry("GOLD", "II", 0, 2, 0))
+
+        day1_ms = int(tracker.datetime(2026, 12, 21, 12, 0, tzinfo=self.tz).timestamp() * 1000)
+        for i, win in enumerate((True, True, False)):
+            api.add_match(f"NA1_A_{i}", make_match(f"NA1_A_{i}", day1_ms + i * 1000, 1800, [
+                make_participant("p-a", 100, win, 10 if win else 1, 8 if not win else 1, 5, damage=35000 if i == 0 else 15000)
+            ]), "p-a")
+        for i, win in enumerate((True, True, True, False)):
+            api.add_match(f"NA1_B_{i}", make_match(f"NA1_B_{i}", day1_ms + i * 1000, 1800, [
+                make_participant("p-b", 100, win, 6, 2, 6, damage=18000)
+            ]), "p-b")
+        for i in range(2):
+            api.add_match(f"NA1_C_{i}", make_match(f"NA1_C_{i}", day1_ms + i * 1000, 1800, [
+                make_participant("p-c", 100, True, 20, 0, 10, damage=20000)
+            ]), "p-c")
+
+        t1 = tracker.datetime(2026, 12, 21, 20, 0, tzinfo=self.tz)
+        payload = tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: t1)
+
+        lp_board = payload["leaderboards"]["lp_race"]
+        self.assertEqual([e["riot_id"] for e in lp_board], ["PlayerB#2", "PlayerA#1", "PlayerC#3"])
+        self.assertEqual(lp_board[0]["place"], 1)
+        self.assertEqual(lp_board[1]["place"], 2)
+        self.assertIsNone(lp_board[2]["place"])
+        by_key = {p["key"]: p for p in payload["players"]}
+        self.assertEqual(by_key["playerc#3"]["eligibility_progress"], "2 of 3 games")
+
+        # Daily awards: no biggest_drop (nobody dropped) -> omitted
+        day1_awards = payload["awards"]["daily"]["2026-12-21"]
+        self.assertNotIn("biggest_drop", day1_awards)
+        self.assertEqual(day1_awards["biggest_climb"]["riot_id"], "PlayerC#3")
+        self.assertEqual(day1_awards["best_kda_game"]["riot_id"], "PlayerC#3")
+        self.assertEqual(day1_awards["most_deaths_game"]["riot_id"], "PlayerA#1")
+        self.assertEqual(day1_awards["most_games"]["riot_id"], "PlayerB#2")
+
+        # Weekly best_kda requires 3+ games -> PlayerC#3 (2 games) is excluded
+        w1 = payload["awards"]["weekly"]["week_1"]
+        self.assertNotEqual(w1["best_kda"]["riot_id"], "PlayerC#3")
+        self.assertEqual(w1["highest_damage_game"]["riot_id"], "PlayerA#1")
+
+    def test_bug1_per_player_finalization_and_12h_deadline(self) -> None:
+        self._write_cfg(base_config([
+            {"riot_id": "PlayerA#1"},
+            {"riot_id": "PlayerB#2"},
+        ]))
+        api = FakeRiotAPI()
+        api.register_player("PlayerA#1", "p-a", make_rank_entry("GOLD", "II", 50, 10, 10))
+        api.register_player("PlayerB#2", "p-b", make_rank_entry("SILVER", "I", 40, 8, 8))
+        factory = self._make_client_factory(api)
+
+        # Pre-start snapshot
+        t0 = tracker.datetime(2026, 12, 20, 23, 0, tzinfo=self.tz)
+        tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: t0)
+
+        # Post-end run 1 (end + 10m): PlayerB fails with 500 -> PlayerA finalized, state NOT frozen
+        api.set_rank("p-a", make_rank_entry("PLATINUM", "IV", 10, 15, 10))
+        api.fail_account_status["playerb#2"] = 500
+        t_end_1 = tracker.datetime(2027, 1, 4, 0, 10, tzinfo=self.tz)
+        p1 = tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: t_end_1)
+        self.assertFalse(p1["frozen"])
+        state1 = tracker.load_json_file(self.state_path)
+        self.assertTrue(state1["players"]["playera#1"]["finalized"])
+        self.assertFalse(state1["players"]["playerb#2"]["finalized"])
+
+        # Post-end run 2 (end + 40m): PlayerA is locked (0 Riot calls for PlayerA); PlayerB recovers -> frozen=True
+        api.calls.clear()
+        api.fail_account_status.pop("playerb#2", None)
+        api.set_rank("p-b", make_rank_entry("GOLD", "IV", 25, 12, 8))
+        t_end_2 = tracker.datetime(2027, 1, 4, 0, 40, tzinfo=self.tz)
+        p2 = tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: t_end_2)
+        self.assertTrue(p2["frozen"])
+        self.assertFalse(any("PlayerA" in u or "p-a" in u for u in api.calls))
+        self.assertTrue(any("PlayerB" in u for u in api.calls))
+
+        # Separate sub-case: persistent failure freezes cleanly after 12h deadline with 0 Riot calls
+        state_path2 = os.path.join(self.tmpdir.name, "state2.json")
+        out_path2 = os.path.join(self.tmpdir.name, "out2.json")
+        api.fail_account_status["playerb#2"] = 500
+        p3 = tracker.run_tracker(self.cfg_path, state_path2, out_path2, "RGAPI-test-valid", factory, lambda _: t_end_1)
+        self.assertFalse(p3["frozen"])
+
+        api.calls.clear()
+        t_deadline = tracker.datetime(2027, 1, 4, 12, 1, tzinfo=self.tz)
+        p4 = tracker.run_tracker(self.cfg_path, state_path2, out_path2, "RGAPI-test-valid", factory, lambda _: t_deadline)
+        self.assertTrue(p4["frozen"])
+        self.assertEqual(api.calls, [])
+
+    def test_bug2_dropped_connections_retry_twice_then_per_player_error(self) -> None:
+        # 1. Verify default_http_get converts RemoteDisconnected, TimeoutError, ConnectionResetError
+        for exc in (
+            http.client.RemoteDisconnected("Remote end closed connection without response"),
+            TimeoutError("timed out"),
+            ConnectionResetError("connection reset"),
+        ):
+            with mock.patch("urllib.request.urlopen", side_effect=exc):
+                with self.assertRaises(tracker.RiotTransientNetworkError):
+                    tracker.default_http_get("https://example.com", {})
+
+        # 2. Verify run_tracker retries twice then succeeds for PlayerA, and isolates persistent drop on PlayerB
+        self._write_cfg(base_config([
+            {"riot_id": "PlayerA#1"},
+            {"riot_id": "PlayerB#2"},
+        ]))
+        api = FakeRiotAPI()
+        api.register_player("PlayerA#1", "p-a", make_rank_entry("GOLD", "II", 50, 10, 10))
+        api.register_player("PlayerB#2", "p-b", make_rank_entry("SILVER", "I", 40, 8, 8))
+
+        # PlayerA drops twice, succeeds on 3rd attempt
+        api.url_exceptions.append(("PlayerA", http.client.RemoteDisconnected("dropped 1")))
+        api.url_exceptions.append(("PlayerA", TimeoutError("timeout 2")))
+        # PlayerB drops 3 times (exceeds 2 retries -> per-player error)
+        api.url_exceptions.append(("PlayerB", ConnectionResetError("reset 1")))
+        api.url_exceptions.append(("PlayerB", ConnectionResetError("reset 2")))
+        api.url_exceptions.append(("PlayerB", ConnectionResetError("reset 3")))
+
+        sleeps: list[float] = []
+        factory = self._make_client_factory(api, sleeps)
+        t0 = tracker.datetime(2026, 12, 20, 20, 0, tzinfo=self.tz)
+        payload = tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: t0)
+
+        by_key = {p["key"]: p for p in payload["players"]}
+        self.assertIsNone(by_key["playera#1"]["update_error"])
+        self.assertEqual(by_key["playera#1"]["current_rank"]["score"], 1450)
+        self.assertIsNotNone(by_key["playerb#2"]["update_error"])
+        self.assertIn("Couldn't update", by_key["playerb#2"]["update_error"])
+        self.assertEqual(len(sleeps), 4)  # 2 retries for A + 2 retries for B
+
+    def test_bug3_bad_riot_id_and_unexpected_riot_data_isolated(self) -> None:
+        self._write_cfg(base_config([
+            {"riot_id": "PlayerA#1"},
+            {"riot_id": "MissingTagNoHash"},
+            {"riot_id": "BadAccount#2"},
+            {"riot_id": "BadRank#3"},
+        ]))
+        api = FakeRiotAPI()
+        api.register_player("PlayerA#1", "p-a", make_rank_entry("GOLD", "II", 50, 10, 10))
+        api.register_player("BadAccount#2", "p-bad-acct", None)
+        api.raw_account_bodies["badaccount#2"] = b'{"unexpected": true}'
+        api.register_player("BadRank#3", "p-bad-rank", None)
+        api.raw_rank_bodies["p-bad-rank"] = json.dumps([
+            {"queueType": "RANKED_SOLO_5x5", "tier": "BANANA", "rank": "I", "leaguePoints": 10}
+        ]).encode("utf-8")
+
+        factory = self._make_client_factory(api)
+        t0 = tracker.datetime(2026, 12, 20, 20, 0, tzinfo=self.tz)
+        payload = tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: t0)
+
+        by_key = {p["key"]: p for p in payload["players"]}
+        self.assertIsNone(by_key["playera#1"]["update_error"])
+        self.assertEqual(by_key["playera#1"]["current_rank"]["score"], 1450)
+        self.assertIn("Couldn't update", by_key["invalid:missingtagnohash"]["update_error"])
+        self.assertIn("Couldn't update", by_key["badaccount#2"]["update_error"])
+        self.assertIn("Couldn't update", by_key["badrank#3"]["update_error"])
+
+        # Invalid API key must still abort the whole run
+        with self.assertRaises(tracker.RiotAuthError):
+            tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "BAD-KEY", factory, lambda _: t0)
+
+    def test_bug4_single_match_download_failure_continues_and_retries(self) -> None:
+        self._write_cfg(base_config([{"riot_id": "PlayerA#1"}]))
+        api = FakeRiotAPI()
+        puuid = "p-a"
+        api.register_player("PlayerA#1", puuid, make_rank_entry("GOLD", "II", 50, 12, 10))
+        ms = int(tracker.datetime(2026, 12, 21, 12, 0, tzinfo=self.tz).timestamp() * 1000)
+        api.add_match("NA1_M1", make_match("NA1_M1", ms, 1800, [make_participant(puuid)]), puuid)
+        api.add_match("NA1_M2", make_match("NA1_M2", ms + 1000, 1800, [make_participant(puuid)]), puuid)
+        api.add_match("NA1_M3", make_match("NA1_M3", ms + 2000, 1800, [make_participant(puuid)]), puuid)
+        api.fail_match_ids["NA1_M2"] = 500
+
+        factory = self._make_client_factory(api)
+        t_end = tracker.datetime(2027, 1, 4, 0, 5, tzinfo=self.tz)
+        p1 = tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: t_end)
+
+        # M1 and M3 succeeded, M2 failed -> 2 games saved, error shown, NOT finalized/frozen
+        self.assertEqual(p1["players"][0]["stats"]["games"], 2)
+        self.assertIn("Couldn't update", p1["players"][0]["update_error"])
+        self.assertFalse(p1["frozen"])
+        state1 = tracker.load_json_file(self.state_path)
+        self.assertNotIn("NA1_M2", state1["players"]["playera#1"]["skipped_match_ids"])
+        self.assertFalse(state1["players"]["playera#1"]["finalized"])
+
+        # Next run: M2 recovers -> retried and saved, error cleared, player finalized & frozen
+        api.fail_match_ids.pop("NA1_M2", None)
+        t_end_2 = tracker.datetime(2027, 1, 4, 0, 35, tzinfo=self.tz)
+        p2 = tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: t_end_2)
+        self.assertEqual(p2["players"][0]["stats"]["games"], 3)
+        self.assertIsNone(p2["players"][0]["update_error"])
+        self.assertTrue(p2["frozen"])
+
+    def test_folded_first_day_and_weekly_periods_from_config(self) -> None:
+        self._write_cfg(base_config(
+            [{"riot_id": "PlayerA#1"}],
+            start="2026-12-19 23:59",
+            end="2027-01-05 23:59",
+        ))
+        api = FakeRiotAPI()
+        puuid = "p-a"
+        api.register_player("PlayerA#1", puuid, make_rank_entry("GOLD", "IV", 0, 0, 0))
+        factory = self._make_client_factory(api)
+
+        # Warmup before 23:59
+        t_pre = tracker.datetime(2026, 12, 19, 23, 30, tzinfo=self.tz)
+        tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: t_pre)
+
+        # Add games across: Dec 19 23:59:30, Dec 22 (Week 1), Dec 29 (Week 2), Jan 4 (Final Days)
+        def add_game(mid: str, dt: tracker.datetime, dmg: int) -> None:
+            ms = int(dt.timestamp() * 1000)
+            api.add_match(mid, make_match(mid, ms, 1800, [
+                make_participant(puuid, 100, True, 8, 2, 6, damage=dmg)
+            ]), puuid)
+
+        add_game("NA1_DEC19", tracker.datetime(2026, 12, 19, 23, 59, 30, tzinfo=self.tz), 19000)
+        add_game("NA1_W1", tracker.datetime(2026, 12, 22, 15, 0, tzinfo=self.tz), 25000)
+        add_game("NA1_W2", tracker.datetime(2026, 12, 29, 15, 0, tzinfo=self.tz), 31000)
+        add_game("NA1_FIN", tracker.datetime(2027, 1, 4, 15, 0, tzinfo=self.tz), 28000)
+
+        api.set_rank(puuid, make_rank_entry("GOLD", "III", 20, 4, 0))
+        t_end = tracker.datetime(2027, 1, 6, 0, 5, tzinfo=self.tz)
+        payload = tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: t_end)
+
+        awards = payload["awards"]
+        self.assertNotIn("2026-12-19", awards["daily"])
+        self.assertEqual(awards["daily"]["2026-12-20"]["most_games"]["value"], 1)  # Dec 19 23:59 folded into Dec 20
+        self.assertEqual(awards["daily"]["2026-12-22"]["most_games"]["value"], 1)
+
+        periods = {p["key"]: p for p in awards["weekly_periods"]}
+        self.assertEqual(periods["week_1"]["start_date"], "2026-12-20")
+        self.assertEqual(periods["week_1"]["end_date"], "2026-12-26")
+        self.assertEqual(periods["week_2"]["start_date"], "2026-12-27")
+        self.assertEqual(periods["week_2"]["end_date"], "2027-01-02")
+        self.assertEqual(periods["final_days"]["start_date"], "2027-01-03")
+        self.assertEqual(periods["final_days"]["end_date"], "2027-01-05")
+
+        self.assertEqual(awards["weekly"]["week_1"]["most_games"]["value"], 2)  # Dec 19 + Dec 22
+        self.assertEqual(awards["weekly"]["week_1"]["highest_damage_game"]["value"], 25000)
+        self.assertEqual(awards["weekly"]["week_2"]["highest_damage_game"]["value"], 31000)
+        self.assertEqual(awards["weekly"]["final_days"]["highest_damage_game"]["value"], 28000)
+
+
+if __name__ == "__main__":
+    unittest.main()

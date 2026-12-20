@@ -1,0 +1,1507 @@
+#!/usr/bin/env python3
+"""League of Legends climbing tournament tracker (Phase 1: core engine)."""
+
+from __future__ import annotations
+
+import argparse
+from collections import Counter, deque
+from dataclasses import dataclass
+from datetime import date, datetime, time as dt_time, timedelta, timezone, tzinfo
+import http.client
+import json
+import os
+import re
+import sys
+import tempfile
+import time
+from typing import Any, Callable
+import urllib.error
+import urllib.parse
+import urllib.request
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+
+TIER_BASE: dict[str, int] = {
+    "IRON": 0,
+    "BRONZE": 400,
+    "SILVER": 800,
+    "GOLD": 1200,
+    "PLATINUM": 1600,
+    "EMERALD": 2000,
+    "DIAMOND": 2400,
+}
+
+DIVISION_OFFSET: dict[str, int] = {
+    "IV": 0,
+    "III": 100,
+    "II": 200,
+    "I": 300,
+}
+
+APEX_TIERS: set[str] = {"MASTER", "GRANDMASTER", "CHALLENGER"}
+APEX_BASE: int = 2800
+
+DEFAULT_USER_AGENT = "lol-climb-tracker/1.0"
+FINALIZE_DEADLINE_HOURS = 12
+
+
+class RiotAuthError(Exception):
+    """Raised when the Riot API key is missing, invalid, or expired (401/403)."""
+
+
+class RiotAPIError(Exception):
+    """Raised on non-auth Riot API errors (e.g. 404, 5xx, network failure)."""
+
+    def __init__(self, message: str, status_code: int | None = None) -> None:
+        super().__init__(message)
+        self.status_code = status_code
+
+
+class RiotTransientNetworkError(RiotAPIError):
+    """Raised on transient dropped connections, timeouts, or socket resets."""
+
+
+class _USCentralOrSimilarTZ(tzinfo):
+    """Stdlib-only US timezone fallback when system/pip tzdata is unavailable."""
+
+    def __init__(self, name: str, std_hours: int, std_abbr: str, dst_abbr: str) -> None:
+        self._name = name
+        self._std_offset = timedelta(hours=std_hours)
+        self._dst_offset = timedelta(hours=std_hours + 1)
+        self._std_abbr = std_abbr
+        self._dst_abbr = dst_abbr
+
+    @staticmethod
+    def _nth_sunday(year: int, month: int, n: int) -> date:
+        first = date(year, month, 1)
+        days_until_sunday = (6 - first.weekday()) % 7
+        return first + timedelta(days=days_until_sunday + 7 * (n - 1))
+
+    def _dst_bounds(self, year: int) -> tuple[datetime, datetime]:
+        # US DST since 2007: 2nd Sunday in March 02:00 -> 1st Sunday in November 02:00
+        start_date = self._nth_sunday(year, 3, 2)
+        end_date = self._nth_sunday(year, 11, 1)
+        return (
+            datetime.combine(start_date, dt_time(2, 0)),
+            datetime.combine(end_date, dt_time(2, 0)),
+        )
+
+    def _is_dst(self, dt: datetime | None) -> bool:
+        if dt is None:
+            return False
+        naive = dt.replace(tzinfo=None)
+        start_dt, end_dt = self._dst_bounds(naive.year)
+        return start_dt <= naive < end_dt
+
+    def utcoffset(self, dt: datetime | None) -> timedelta:
+        return self._dst_offset if self._is_dst(dt) else self._std_offset
+
+    def dst(self, dt: datetime | None) -> timedelta:
+        return timedelta(hours=1) if self._is_dst(dt) else timedelta(0)
+
+    def tzname(self, dt: datetime | None) -> str:
+        return self._dst_abbr if self._is_dst(dt) else self._std_abbr
+
+    def __repr__(self) -> str:
+        return f"_USCentralOrSimilarTZ({self._name!r})"
+
+
+_US_TZ_FALLBACKS: dict[str, tuple[int, str, str]] = {
+    "America/Chicago": (-6, "CST", "CDT"),
+    "America/New_York": (-5, "EST", "EDT"),
+    "America/Denver": (-7, "MST", "MDT"),
+    "America/Los_Angeles": (-8, "PST", "PDT"),
+}
+
+
+def get_timezone(tz_name: str) -> tzinfo:
+    """Return ZoneInfo(tz_name) or a stdlib fallback if tzdata is missing."""
+    try:
+        return ZoneInfo(tz_name)
+    except ZoneInfoNotFoundError:
+        if tz_name == "UTC":
+            return timezone.utc
+        if tz_name in _US_TZ_FALLBACKS:
+            std_hours, std_abbr, dst_abbr = _US_TZ_FALLBACKS[tz_name]
+            return _USCentralOrSimilarTZ(tz_name, std_hours, std_abbr, dst_abbr)
+        raise
+
+
+def parse_config_datetime(value: str, tz: tzinfo, is_end: bool = False) -> datetime:
+    """Parse 'YYYY-MM-DD HH:MM' (or ISO) into an aware datetime in tz."""
+    text = value.strip()
+    has_seconds = bool(re.search(r":\d{2}:\d{2}", text))
+    dt = datetime.fromisoformat(text)
+    if is_end and not has_seconds:
+        dt = dt.replace(second=59)
+    if dt.tzinfo is None:
+        return dt.replace(tzinfo=tz)
+    return dt.astimezone(tz)
+
+
+def parse_riot_id(riot_id: str) -> tuple[str, str]:
+    """Split 'GameName#Tag' into (game_name, tag_line)."""
+    if "#" not in riot_id:
+        raise ValueError(f"Invalid Riot ID (missing '#'): {riot_id!r}")
+    name, tag = riot_id.split("#", 1)
+    name = name.strip()
+    tag = tag.strip()
+    if not name or not tag:
+        raise ValueError(f"Invalid Riot ID (empty name or tag): {riot_id!r}")
+    return name, tag
+
+
+def canonical_player_key(riot_id: str) -> str:
+    """Canonical lowercase key for a Riot ID."""
+    name, tag = parse_riot_id(riot_id)
+    return f"{name.lower()}#{tag.lower()}"
+
+
+def safe_player_key(riot_id: Any) -> str:
+    """Return canonical key, or a safe fallback key if riot_id is malformed."""
+    if isinstance(riot_id, str):
+        try:
+            return canonical_player_key(riot_id)
+        except ValueError:
+            pass
+    return f"invalid:{str(riot_id).strip().lower()}"
+
+
+def rank_to_score(tier: str | None, division: str | None, lp: int) -> int | None:
+    """Convert tier/division/LP into a single comparable integer score."""
+    if not tier:
+        return None
+    tier_upper = tier.upper()
+    if tier_upper in APEX_TIERS:
+        return APEX_BASE + int(lp)
+    if tier_upper not in TIER_BASE:
+        raise ValueError(f"Unknown rank tier: {tier!r}")
+    div_upper = (division or "IV").upper()
+    if div_upper not in DIVISION_OFFSET:
+        raise ValueError(f"Unknown rank division: {division!r}")
+    return TIER_BASE[tier_upper] + DIVISION_OFFSET[div_upper] + int(lp)
+
+
+def format_rank(tier: str | None, division: str | None, lp: int | None) -> str:
+    """Format rank for display, e.g. 'Gold II 45 LP' or 'Master 120 LP'."""
+    if not tier:
+        return "Unranked"
+    tier_upper = tier.upper()
+    lp_val = 0 if lp is None else int(lp)
+    if tier_upper in APEX_TIERS:
+        return f"{tier_upper.title()} {lp_val} LP"
+    div_upper = (division or "").upper()
+    if div_upper:
+        return f"{tier_upper.title()} {div_upper} {lp_val} LP"
+    return f"{tier_upper.title()} {lp_val} LP"
+
+
+def parse_manual_start_rank(raw: Any) -> dict[str, Any] | None:
+    """Parse manual start_rank from config (dict or string) into normalized dict."""
+    if raw is None:
+        return None
+    if isinstance(raw, dict):
+        tier = str(raw["tier"]).upper()
+        division = None if tier in APEX_TIERS else str(raw.get("division", "IV")).upper()
+        lp = int(raw.get("lp", 0))
+    elif isinstance(raw, str):
+        tokens = raw.strip().split()
+        if not tokens:
+            return None
+        if tokens[-1].upper() == "LP":
+            tokens = tokens[:-1]
+        tier = tokens[0].upper()
+        if tier in APEX_TIERS:
+            division = None
+            lp = int(tokens[1]) if len(tokens) > 1 else 0
+        else:
+            if len(tokens) < 2:
+                raise ValueError(f"Invalid manual start_rank string: {raw!r}")
+            division = tokens[1].upper()
+            lp = int(tokens[2]) if len(tokens) > 2 else 0
+    else:
+        raise ValueError(f"Unsupported start_rank type: {type(raw).__name__}")
+
+    score = rank_to_score(tier, division, lp)
+    return {
+        "tier": tier,
+        "division": division,
+        "lp": lp,
+        "score": score,
+        "display": format_rank(tier, division, lp),
+    }
+
+
+def normalize_ddragon_champion(champion_name: str) -> str:
+    """Normalize match championName for Data Dragon URLs."""
+    if champion_name == "FiddleSticks":
+        return "Fiddlesticks"
+    return champion_name
+
+
+class RateLimiter:
+    """Sliding-window rate limiter kept below Riot's 20/s and 100/2m limits."""
+
+    def __init__(
+        self,
+        short_limit: int = 18,
+        short_window: float = 1.0,
+        long_limit: int = 95,
+        long_window: float = 120.0,
+        monotonic_fn: Callable[[], float] = time.monotonic,
+        sleep_fn: Callable[[float], None] = time.sleep,
+    ) -> None:
+        self.short_limit = short_limit
+        self.short_window = short_window
+        self.long_limit = long_limit
+        self.long_window = long_window
+        self._monotonic = monotonic_fn
+        self._sleep = sleep_fn
+        self._short_calls: deque[float] = deque()
+        self._long_calls: deque[float] = deque()
+
+    def wait_if_needed(self) -> None:
+        while True:
+            now = self._monotonic()
+            while self._short_calls and now - self._short_calls[0] >= self.short_window:
+                self._short_calls.popleft()
+            while self._long_calls and now - self._long_calls[0] >= self.long_window:
+                self._long_calls.popleft()
+
+            wait_for = 0.0
+            if len(self._short_calls) >= self.short_limit:
+                wait_for = max(wait_for, self.short_window - (now - self._short_calls[0]) + 0.01)
+            if len(self._long_calls) >= self.long_limit:
+                wait_for = max(wait_for, self.long_window - (now - self._long_calls[0]) + 0.01)
+
+            if wait_for > 0:
+                self._sleep(wait_for)
+                continue
+
+            now = self._monotonic()
+            self._short_calls.append(now)
+            self._long_calls.append(now)
+            return
+
+
+HttpGetFn = Callable[[str, dict[str, str]], tuple[int, dict[str, str], bytes]]
+
+
+def default_http_get(url: str, headers: dict[str, str]) -> tuple[int, dict[str, str], bytes]:
+    """Perform an HTTP GET using urllib.request and return (status, headers, body)."""
+    req = urllib.request.Request(url, headers=headers, method="GET")
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            resp_headers = {k.lower(): v for k, v in resp.headers.items()}
+            return int(resp.status), resp_headers, resp.read()
+    except urllib.error.HTTPError as exc:
+        resp_headers = {k.lower(): v for k, v in exc.headers.items()} if exc.headers else {}
+        body = exc.read() if exc.fp else b""
+        return int(exc.code), resp_headers, body
+    except (
+        urllib.error.URLError,
+        http.client.HTTPException,
+        TimeoutError,
+        ConnectionError,
+        OSError,
+    ) as exc:
+        raise RiotTransientNetworkError(f"Connection error contacting Riot API: {exc}") from exc
+
+
+class RiotAPIClient:
+    """Thin Riot API client with rate limiting, Retry-After handling, and auth checks."""
+
+    def __init__(
+        self,
+        api_key: str,
+        platform: str,
+        regional_route: str,
+        http_get: HttpGetFn | None = None,
+        rate_limiter: RateLimiter | None = None,
+        sleep_fn: Callable[[float], None] = time.sleep,
+    ) -> None:
+        if not api_key:
+            raise RiotAuthError("RIOT_API_KEY is not set. Set RIOT_API_KEY and re-run.")
+        self._api_key = api_key
+        self.platform = platform
+        self.regional_route = regional_route
+        self._http_get = http_get or default_http_get
+        self._rate_limiter = rate_limiter or RateLimiter(sleep_fn=sleep_fn)
+        self._sleep = sleep_fn
+
+    def _get_json(self, url: str) -> Any:
+        headers = {
+            "X-Riot-Token": self._api_key,
+            "User-Agent": DEFAULT_USER_AGENT,
+            "Accept": "application/json",
+        }
+        max_429_retries = 5
+        max_5xx_retries = 2
+        max_network_retries = 2
+        retries_429 = 0
+        retries_5xx = 0
+        retries_network = 0
+
+        while True:
+            self._rate_limiter.wait_if_needed()
+            try:
+                status, resp_headers, body = self._http_get(url, headers)
+            except (
+                RiotTransientNetworkError,
+                urllib.error.URLError,
+                http.client.HTTPException,
+                TimeoutError,
+                ConnectionError,
+                OSError,
+            ) as exc:
+                retries_network += 1
+                if retries_network <= max_network_retries:
+                    self._sleep(1.0)
+                    continue
+                raise RiotAPIError(f"Connection error contacting Riot API: {exc}") from exc
+
+            if status in (401, 403):
+                raise RiotAuthError(
+                    f"Riot API key is invalid or expired (HTTP {status}). "
+                    "Replace RIOT_API_KEY and re-run."
+                )
+
+            if status == 429:
+                retries_429 += 1
+                if retries_429 > max_429_retries:
+                    raise RiotAPIError("Exceeded max retries after HTTP 429 rate limit", status_code=429)
+                lowered = {k.lower(): v for k, v in resp_headers.items()}
+                raw_retry = lowered.get("retry-after", "2")
+                try:
+                    delay = max(0.0, float(raw_retry))
+                except ValueError:
+                    delay = 2.0
+                self._sleep(delay)
+                continue
+
+            if status in (500, 502, 503, 504):
+                retries_5xx += 1
+                if retries_5xx > max_5xx_retries:
+                    raise RiotAPIError(f"Riot API server error (HTTP {status})", status_code=status)
+                self._sleep(1.0)
+                continue
+
+            if status >= 400:
+                raise RiotAPIError(f"Riot API request failed (HTTP {status})", status_code=status)
+
+            try:
+                return json.loads(body.decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                raise RiotAPIError("Invalid JSON response from Riot API") from exc
+
+    def get_account_by_riot_id(self, game_name: str, tag_line: str) -> dict[str, Any]:
+        encoded_name = urllib.parse.quote(game_name, safe="")
+        encoded_tag = urllib.parse.quote(tag_line, safe="")
+        url = (
+            f"https://{self.regional_route}.api.riotgames.com"
+            f"/riot/account/v1/accounts/by-riot-id/{encoded_name}/{encoded_tag}"
+        )
+        return self._get_json(url)
+
+    def get_solo_rank_by_puuid(self, puuid: str, queue_type: str) -> dict[str, Any] | None:
+        encoded_puuid = urllib.parse.quote(puuid, safe="")
+        url = (
+            f"https://{self.platform}.api.riotgames.com"
+            f"/lol/league/v4/entries/by-puuid/{encoded_puuid}"
+        )
+        entries = self._get_json(url)
+        if not isinstance(entries, list):
+            return None
+        for entry in entries:
+            if isinstance(entry, dict) and entry.get("queueType") == queue_type:
+                return entry
+        return None
+
+    def get_match_ids(
+        self,
+        puuid: str,
+        queue_id: int,
+        start_time: int,
+        end_time: int,
+    ) -> list[str]:
+        encoded_puuid = urllib.parse.quote(puuid, safe="")
+        all_ids: list[str] = []
+        offset = 0
+        count = 100
+        while True:
+            url = (
+                f"https://{self.regional_route}.api.riotgames.com"
+                f"/lol/match/v5/matches/by-puuid/{encoded_puuid}/ids"
+                f"?queue={queue_id}&startTime={start_time}&endTime={end_time}"
+                f"&start={offset}&count={count}"
+            )
+            batch = self._get_json(url)
+            if not isinstance(batch, list):
+                break
+            all_ids.extend(batch)
+            if len(batch) < count:
+                break
+            offset += count
+        return all_ids
+
+    def get_match(self, match_id: str) -> dict[str, Any]:
+        encoded_match = urllib.parse.quote(match_id, safe="")
+        url = (
+            f"https://{self.regional_route}.api.riotgames.com"
+            f"/lol/match/v5/matches/{encoded_match}"
+        )
+        return self._get_json(url)
+
+
+def load_json_file(path: str, default: Any = None) -> Any:
+    if not os.path.exists(path):
+        return default
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def write_json_if_changed(path: str, data: Any) -> bool:
+    """Atomically write JSON only if serialized contents differ from existing file."""
+    serialized = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+    if os.path.exists(path):
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                existing = f.read()
+            if existing == serialized:
+                return False
+        except OSError:
+            pass
+
+    parent = os.path.dirname(os.path.abspath(path))
+    os.makedirs(parent, exist_ok=True)
+    fd, tmp_path = tempfile.mkstemp(prefix=".tmp_", suffix=".json", dir=parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
+            f.write(serialized)
+        os.replace(tmp_path, path)
+    except Exception:
+        if os.path.exists(tmp_path):
+            os.unlink(tmp_path)
+        raise
+    return True
+
+
+def _empty_state() -> dict[str, Any]:
+    return {
+        "version": 1,
+        "frozen": False,
+        "frozen_at": None,
+        "players": {},
+    }
+
+
+def _snapshot_from_rank_entry(
+    entry: dict[str, Any] | None,
+    now_dt: datetime,
+    is_final: bool = False,
+) -> dict[str, Any]:
+    epoch = int(now_dt.timestamp())
+    if entry is None:
+        return {
+            "timestamp": now_dt.isoformat(),
+            "epoch": epoch,
+            "tier": None,
+            "division": None,
+            "lp": None,
+            "score": None,
+            "wins": 0,
+            "losses": 0,
+            "is_final": is_final,
+        }
+    if not isinstance(entry, dict):
+        raise ValueError(f"Unexpected rank entry type: {type(entry).__name__}")
+    raw_tier = entry.get("tier")
+    if not isinstance(raw_tier, str) or not raw_tier.strip():
+        raise ValueError(f"Invalid rank tier in Riot entry: {raw_tier!r}")
+    tier = raw_tier.strip().upper()
+    division = None if tier in APEX_TIERS else str(entry.get("rank", "IV")).upper()
+    lp = int(entry.get("leaguePoints", 0))
+    return {
+        "timestamp": now_dt.isoformat(),
+        "epoch": epoch,
+        "tier": tier,
+        "division": division,
+        "lp": lp,
+        "score": rank_to_score(tier, division, lp),
+        "wins": int(entry.get("wins", 0)),
+        "losses": int(entry.get("losses", 0)),
+        "is_final": is_final,
+    }
+
+
+def _snapshot_signature(snap: dict[str, Any]) -> tuple[Any, ...]:
+    return (
+        snap.get("tier"),
+        snap.get("division"),
+        snap.get("lp"),
+        snap.get("wins"),
+        snap.get("losses"),
+    )
+
+
+def _is_remake(info: dict[str, Any], participants: list[dict[str, Any]]) -> bool:
+    duration = int(info.get("gameDuration", 0) or 0)
+    if duration < 300:
+        return True
+    if info.get("gameEndedInEarlySurrender") is True:
+        return True
+    return any(p.get("gameEndedInEarlySurrender") is True for p in participants)
+
+
+def _extract_player_game(
+    match_id: str,
+    match_data: dict[str, Any],
+    puuid: str,
+) -> dict[str, Any] | None:
+    info = match_data.get("info", {})
+    participants = info.get("participants", [])
+    target = None
+    for p in participants:
+        if p.get("puuid") == puuid:
+            target = p
+            break
+    if target is None:
+        return None
+
+    team_id = target.get("teamId")
+    team_kills = sum(int(p.get("kills", 0) or 0) for p in participants if p.get("teamId") == team_id)
+    game_start_ms = int(info.get("gameStartTimestamp") or info.get("gameCreation") or 0)
+    duration = int(info.get("gameDuration", 0) or 0)
+    raw_champ = str(target.get("championName") or "Unknown")
+    team_pos = str(target.get("teamPosition") or target.get("individualPosition") or "").upper()
+    if team_pos == "INVALID":
+        team_pos = ""
+
+    return {
+        "match_id": match_id,
+        "game_start_ms": game_start_ms,
+        "game_duration": duration,
+        "win": bool(target.get("win", False)),
+        "kills": int(target.get("kills", 0) or 0),
+        "deaths": int(target.get("deaths", 0) or 0),
+        "assists": int(target.get("assists", 0) or 0),
+        "team_kills": team_kills,
+        "cs": int(target.get("totalMinionsKilled", 0) or 0) + int(target.get("neutralMinionsKilled", 0) or 0),
+        "gold_earned": int(target.get("goldEarned", 0) or 0),
+        "damage_to_champions": int(target.get("totalDamageDealtToChampions", 0) or 0),
+        "vision_score": int(target.get("visionScore", 0) or 0),
+        "team_position": team_pos,
+        "champion": raw_champ,
+        "ddragon_champion": normalize_ddragon_champion(raw_champ),
+        "pentakills": int(target.get("pentaKills", 0) or 0),
+    }
+
+
+def _snap_to_rank_obj(snap: dict[str, Any] | None) -> dict[str, Any] | None:
+    if snap is None or snap.get("score") is None:
+        return None
+    return {
+        "tier": snap["tier"],
+        "division": snap["division"],
+        "lp": snap["lp"],
+        "score": snap["score"],
+        "display": format_rank(snap["tier"], snap["division"], snap["lp"]),
+    }
+
+
+def _compute_streaks(games_chrono: list[dict[str, Any]]) -> tuple[int, int, int]:
+    """Return (current_streak_signed, longest_win_streak, longest_loss_streak)."""
+    if not games_chrono:
+        return 0, 0, 0
+    longest_win = 0
+    longest_loss = 0
+    cur_win = 0
+    cur_loss = 0
+    for g in games_chrono:
+        if g["win"]:
+            cur_win += 1
+            cur_loss = 0
+            if cur_win > longest_win:
+                longest_win = cur_win
+        else:
+            cur_loss += 1
+            cur_win = 0
+            if cur_loss > longest_loss:
+                longest_loss = cur_loss
+    current = cur_win if games_chrono[-1]["win"] else -cur_loss
+    return current, longest_win, longest_loss
+
+
+def _compute_category_points(
+    value: float | None,
+    spec: dict[str, Any],
+    max_category_points: float,
+) -> dict[str, Any]:
+    floor = float(spec["floor"])
+    ceiling = float(spec["ceiling"])
+    weight = float(spec["weight"])
+    if value is None or ceiling == floor:
+        raw_pts = 0.0
+    else:
+        ratio = (float(value) - floor) / (ceiling - floor)
+        ratio = max(0.0, min(1.0, ratio))
+        raw_pts = ratio * float(max_category_points)
+    weighted_pts = raw_pts * weight
+    return {
+        "label": spec["label"],
+        "value": value,
+        "floor": floor,
+        "ceiling": ceiling,
+        "weight": weight,
+        "raw_points": round(raw_pts, 4),
+        "weighted_points": round(weighted_pts, 4),
+        "max_points": round(float(max_category_points) * weight, 4),
+    }
+
+
+def _determine_start_and_peak(
+    player_cfg: dict[str, Any],
+    snapshots: list[dict[str, Any]],
+    start_epoch: int,
+    phase: str,
+) -> tuple[dict[str, Any] | None, str | None, bool, dict[str, Any] | None, dict[str, Any] | None]:
+    """Return (start_rank, start_source, late_start, current_rank, peak_rank)."""
+    ranked_snaps = [s for s in snapshots if s.get("score") is not None]
+    current_rank = _snap_to_rank_obj(ranked_snaps[-1]) if ranked_snaps else None
+
+    manual_raw = player_cfg.get("start_rank")
+    start_rank: dict[str, Any] | None = None
+    start_source: str | None = None
+    late_start = False
+
+    if manual_raw is not None:
+        try:
+            start_rank = parse_manual_start_rank(manual_raw)
+            start_source = "manual"
+        except (ValueError, KeyError, TypeError):
+            start_rank = None
+    elif phase == "warmup":
+        start_rank = current_rank
+        start_source = "warmup" if current_rank is not None else None
+    else:
+        pre_ranked = [s for s in ranked_snaps if s["epoch"] <= start_epoch]
+        if pre_ranked:
+            start_rank = _snap_to_rank_obj(pre_ranked[-1])
+            start_source = "pre_start"
+        else:
+            post_ranked = [s for s in ranked_snaps if s["epoch"] > start_epoch]
+            if post_ranked:
+                start_rank = _snap_to_rank_obj(post_ranked[0])
+                had_pre_unranked = any(
+                    s.get("score") is None and s["epoch"] <= start_epoch for s in snapshots
+                )
+                if had_pre_unranked:
+                    start_source = "post_placements"
+                else:
+                    start_source = "late_start"
+                    late_start = True
+
+    if phase == "warmup":
+        peak_rank = current_rank
+    else:
+        candidates: list[dict[str, Any]] = []
+        if start_rank is not None:
+            candidates.append(start_rank)
+        for s in ranked_snaps:
+            if s["epoch"] >= start_epoch:
+                obj = _snap_to_rank_obj(s)
+                if obj is not None:
+                    candidates.append(obj)
+        peak_rank = max(candidates, key=lambda r: r["score"]) if candidates else None
+
+    return start_rank, start_source, late_start, current_rank, peak_rank
+
+
+def _compute_player_summary(
+    player_key: str,
+    player_cfg: dict[str, Any],
+    player_state: dict[str, Any],
+    config: dict[str, Any],
+    start_epoch: int,
+    phase: str,
+) -> dict[str, Any]:
+    snapshots: list[dict[str, Any]] = player_state.get("snapshots", [])
+    start_rank, start_source, late_start, current_rank, peak_rank = _determine_start_and_peak(
+        player_cfg, snapshots, start_epoch, phase
+    )
+
+    games_map: dict[str, dict[str, Any]] = player_state.get("games", {})
+    games_chrono = sorted(
+        games_map.values(),
+        key=lambda g: (int(g["game_start_ms"]), str(g["match_id"])),
+    )
+
+    if phase == "warmup":
+        games_chrono = []
+
+    num_games = len(games_chrono)
+    wins = sum(1 for g in games_chrono if g["win"])
+    losses = num_games - wins
+    win_rate = (wins / num_games) if num_games > 0 else 0.0
+
+    net_lp: int | None = None
+    lp_per_game: float | None = None
+    if start_rank is not None and current_rank is not None:
+        net_lp = int(current_rank["score"]) - int(start_rank["score"])
+        if num_games > 0:
+            lp_per_game = round(net_lp / num_games, 2)
+
+    sum_kills = sum(int(g["kills"]) for g in games_chrono)
+    sum_deaths = sum(int(g["deaths"]) for g in games_chrono)
+    sum_assists = sum(int(g["assists"]) for g in games_chrono)
+    sum_team_kills = sum(int(g["team_kills"]) for g in games_chrono)
+    sum_cs = sum(int(g["cs"]) for g in games_chrono)
+    sum_gold = sum(int(g["gold_earned"]) for g in games_chrono)
+    sum_damage = sum(int(g["damage_to_champions"]) for g in games_chrono)
+    sum_vision = sum(int(g["vision_score"]) for g in games_chrono)
+    sum_duration = sum(int(g["game_duration"]) for g in games_chrono)
+    total_minutes = sum_duration / 60.0
+
+    kda = (sum_kills + sum_assists) / max(1, sum_deaths) if num_games > 0 else 0.0
+    gpm = (sum_gold / total_minutes) if total_minutes > 0 else 0.0
+    csm = (sum_cs / total_minutes) if total_minutes > 0 else 0.0
+    dpm = (sum_damage / total_minutes) if total_minutes > 0 else 0.0
+    vpm = (sum_vision / total_minutes) if total_minutes > 0 else 0.0
+    kp = ((sum_kills + sum_assists) / sum_team_kills) if sum_team_kills > 0 else 0.0
+
+    current_streak, longest_win_streak, longest_loss_streak = _compute_streaks(games_chrono)
+
+    # Main role: most common team_position; tie-break by most recently played
+    role_counts: Counter[str] = Counter()
+    last_role_index: dict[str, int] = {}
+    for idx, g in enumerate(games_chrono):
+        pos = str(g.get("team_position") or "").upper()
+        if pos:
+            role_counts[pos] += 1
+            last_role_index[pos] = idx
+    main_role = (
+        max(role_counts.keys(), key=lambda r: (role_counts[r], last_role_index[r]))
+        if role_counts
+        else None
+    )
+    is_support = main_role == "UTILITY"
+
+    # Top 3 champions
+    champ_stats: dict[str, dict[str, Any]] = {}
+    for g in games_chrono:
+        cname = g["champion"]
+        entry = champ_stats.setdefault(
+            cname,
+            {
+                "champion": cname,
+                "ddragon_champion": g.get("ddragon_champion") or normalize_ddragon_champion(cname),
+                "games": 0,
+                "wins": 0,
+                "kills": 0,
+                "deaths": 0,
+                "assists": 0,
+            },
+        )
+        entry["games"] += 1
+        entry["wins"] += 1 if g["win"] else 0
+        entry["kills"] += int(g["kills"])
+        entry["deaths"] += int(g["deaths"])
+        entry["assists"] += int(g["assists"])
+
+    top_champions = sorted(
+        (
+            {
+                "champion": c["champion"],
+                "ddragon_champion": c["ddragon_champion"],
+                "games": c["games"],
+                "wins": c["wins"],
+                "win_rate": round(c["wins"] / c["games"], 4),
+                "kda": round((c["kills"] + c["assists"]) / max(1, c["deaths"]), 2),
+            }
+            for c in champ_stats.values()
+        ),
+        key=lambda c: (-c["games"], -c["wins"], -c["kda"], c["champion"]),
+    )[:3]
+
+    # All-around points
+    scoring_cfg = config["scoring"]
+    max_cat_pts = float(scoring_cfg["max_category_points"])
+    shared_cfg = scoring_cfg["shared"]
+    role_cfg = scoring_cfg["support"] if is_support else scoring_cfg["non_support"]
+
+    metric_values: dict[str, float | None] = {
+        "net_lp": float(net_lp) if net_lp is not None else None,
+        "kda": kda if num_games > 0 else None,
+        "win_rate": win_rate if num_games > 0 else None,
+        "gpm": gpm if num_games > 0 else None,
+        "csm": csm if num_games > 0 else None,
+        "vision_per_min": vpm if num_games > 0 else None,
+        "kill_participation": kp if num_games > 0 else None,
+    }
+
+    breakdown: list[dict[str, Any]] = []
+    for key, spec in shared_cfg.items():
+        cat = _compute_category_points(metric_values[key], spec, max_cat_pts)
+        cat["key"] = key
+        breakdown.append(cat)
+    for key, spec in role_cfg.items():
+        cat = _compute_category_points(metric_values[key], spec, max_cat_pts)
+        cat["key"] = key
+        breakdown.append(cat)
+
+    points_total = round(sum(item["weighted_points"] for item in breakdown), 4)
+    points_max = round(sum(item["max_points"] for item in breakdown), 4)
+
+    min_games = int(config["tournament"]["min_games"])
+    eligible = num_games >= min_games
+
+    recent_games = list(reversed(games_chrono[-10:]))
+
+    return {
+        "key": player_key,
+        "riot_id": player_state.get("riot_id") or player_cfg["riot_id"],
+        "update_error": player_state.get("update_error"),
+        "eligible": eligible,
+        "eligibility_progress": f"{num_games} of {min_games} games",
+        "start_rank": start_rank,
+        "start_source": start_source,
+        "late_start": late_start,
+        "current_rank": current_rank,
+        "peak_rank": peak_rank,
+        "net_lp": net_lp,
+        "lp_per_game": lp_per_game,
+        "stats": {
+            "games": num_games,
+            "wins": wins,
+            "losses": losses,
+            "win_rate": round(win_rate, 4),
+            "kda": round(kda, 2),
+            "gpm": round(gpm, 1),
+            "csm": round(csm, 2),
+            "dpm": round(dpm, 1),
+            "vision_per_min": round(vpm, 2),
+            "kill_participation": round(kp, 4),
+            "current_streak": current_streak,
+            "longest_win_streak": longest_win_streak,
+            "longest_loss_streak": longest_loss_streak,
+            "main_role": main_role,
+            "is_support": is_support,
+        },
+        "points": {
+            "total": points_total,
+            "max_total": points_max,
+            "role_track": "support" if is_support else "non_support",
+            "breakdown": breakdown,
+        },
+        "top_champions": top_champions,
+        "recent_games": recent_games,
+        "snapshots": [
+            {
+                "timestamp": s["timestamp"],
+                "epoch": s["epoch"],
+                "score": s["score"],
+                "display": format_rank(s["tier"], s["division"], s["lp"]),
+                "wins": s["wins"],
+                "losses": s["losses"],
+            }
+            for s in snapshots
+        ],
+    }
+
+
+def _window_rank_delta(
+    snapshots: list[dict[str, Any]],
+    window_start_epoch: int,
+    window_end_epoch: int,
+    tournament_start_epoch: int,
+    tournament_end_epoch: int,
+    start_rank: dict[str, Any] | None,
+) -> int:
+    ranked = [s for s in snapshots if s.get("score") is not None]
+    if not ranked:
+        return 0
+
+    in_window = [
+        s
+        for s in ranked
+        if window_start_epoch <= s["epoch"] <= window_end_epoch
+        or (window_end_epoch >= tournament_end_epoch and s.get("is_final"))
+    ]
+    if not in_window:
+        return 0
+
+    pre = [s for s in ranked if s["epoch"] <= window_start_epoch]
+    if window_start_epoch <= tournament_start_epoch and start_rank is not None:
+        baseline_score = int(start_rank["score"])
+    elif pre:
+        baseline_score = int(pre[-1]["score"])
+    else:
+        baseline_score = int(in_window[0]["score"])
+
+    end_score = int(in_window[-1]["score"])
+    return end_score - baseline_score
+
+
+def _compute_window_awards(
+    players_data: list[dict[str, Any]],
+    raw_players_state: dict[str, dict[str, Any]],
+    window_start_dt: datetime,
+    window_end_dt: datetime,
+    tournament_start_epoch: int,
+    tournament_end_epoch: int,
+    is_weekly: bool,
+) -> dict[str, Any]:
+    w_start_epoch = int(window_start_dt.timestamp())
+    w_end_epoch = int(window_end_dt.timestamp())
+    w_start_ms = w_start_epoch * 1000
+    w_end_ms = w_end_epoch * 1000
+
+    climb_candidates: list[tuple[int, str, str]] = []
+    drop_candidates: list[tuple[int, str, str]] = []
+    game_count_candidates: list[tuple[int, str, str]] = []
+    best_kda_game_candidates: list[tuple[float, int, str, str, str]] = []
+    most_deaths_candidates: list[tuple[int, str, str, str]] = []
+    weekly_kda_candidates: list[tuple[float, int, str, str]] = []
+    win_streak_candidates: list[tuple[int, str, str]] = []
+    loss_streak_candidates: list[tuple[int, str, str]] = []
+    highest_dmg_candidates: list[tuple[int, str, str, str]] = []
+
+    for p in players_data:
+        key = p["key"]
+        riot_id = p["riot_id"]
+        p_state = raw_players_state.get(key, {})
+        snaps = p_state.get("snapshots", [])
+        delta = _window_rank_delta(
+            snaps,
+            w_start_epoch,
+            w_end_epoch,
+            tournament_start_epoch,
+            tournament_end_epoch,
+            p["start_rank"],
+        )
+        if delta > 0:
+            climb_candidates.append((delta, key, riot_id))
+        elif delta < 0:
+            drop_candidates.append((delta, key, riot_id))
+
+        games = sorted(
+            (
+                g
+                for g in p_state.get("games", {}).values()
+                if w_start_ms <= int(g["game_start_ms"]) <= w_end_ms
+            ),
+            key=lambda g: (int(g["game_start_ms"]), str(g["match_id"])),
+        )
+        if not games:
+            continue
+
+        game_count_candidates.append((len(games), key, riot_id))
+
+        if not is_weekly:
+            for g in games:
+                kda_val = (int(g["kills"]) + int(g["assists"])) / max(1, int(g["deaths"]))
+                champ = str(g.get("ddragon_champion") or g.get("champion") or "")
+                kda_detail = f"{champ} · {g['kills']}/{g['deaths']}/{g['assists']}"
+                if kda_val > 0:
+                    best_kda_game_candidates.append((kda_val, int(g["kills"]), key, riot_id, kda_detail))
+                deaths = int(g["deaths"])
+                if deaths > 0:
+                    most_deaths_candidates.append((deaths, key, riot_id, kda_detail))
+        else:
+            if len(games) >= 3:
+                sk = sum(int(g["kills"]) for g in games)
+                sa = sum(int(g["assists"]) for g in games)
+                sd = sum(int(g["deaths"]) for g in games)
+                wk_kda = (sk + sa) / max(1, sd)
+                if wk_kda > 0:
+                    weekly_kda_candidates.append((wk_kda, len(games), key, riot_id))
+
+            _, lw, ll = _compute_streaks(games)
+            if lw >= 1:
+                win_streak_candidates.append((lw, key, riot_id))
+            if ll >= 1:
+                loss_streak_candidates.append((ll, key, riot_id))
+
+            for g in games:
+                dmg = int(g["damage_to_champions"])
+                if dmg > 0:
+                    champ = str(g.get("ddragon_champion") or g.get("champion") or "")
+                    highest_dmg_candidates.append((dmg, key, riot_id, f"{champ} · {dmg:,} dmg"))
+
+    awards: dict[str, Any] = {}
+    if climb_candidates:
+        val, key, rid = max(climb_candidates, key=lambda x: (x[0], x[2]))
+        awards["biggest_climb"] = {"key": key, "riot_id": rid, "value": val}
+    if not is_weekly and drop_candidates:
+        val, key, rid = min(drop_candidates, key=lambda x: (x[0], x[2]))
+        awards["biggest_drop"] = {"key": key, "riot_id": rid, "value": val}
+    if not is_weekly and best_kda_game_candidates:
+        val, _, key, rid, detail = max(best_kda_game_candidates, key=lambda x: (x[0], x[1], x[3]))
+        awards["best_kda_game"] = {"key": key, "riot_id": rid, "value": round(val, 2), "detail": detail}
+    if not is_weekly and most_deaths_candidates:
+        val, key, rid, detail = max(most_deaths_candidates, key=lambda x: (x[0], x[2]))
+        awards["most_deaths_game"] = {"key": key, "riot_id": rid, "value": val, "detail": detail}
+    if is_weekly and weekly_kda_candidates:
+        val, _, key, rid = max(weekly_kda_candidates, key=lambda x: (x[0], x[1], x[3]))
+        awards["best_kda"] = {"key": key, "riot_id": rid, "value": round(val, 2)}
+    if is_weekly and win_streak_candidates:
+        val, key, rid = max(win_streak_candidates, key=lambda x: (x[0], x[2]))
+        awards["longest_win_streak"] = {"key": key, "riot_id": rid, "value": val}
+    if is_weekly and loss_streak_candidates:
+        val, key, rid = max(loss_streak_candidates, key=lambda x: (x[0], x[2]))
+        awards["worst_loss_streak"] = {"key": key, "riot_id": rid, "value": val}
+    if game_count_candidates:
+        val, key, rid = max(game_count_candidates, key=lambda x: (x[0], x[2]))
+        awards["most_games"] = {"key": key, "riot_id": rid, "value": val}
+    if is_weekly and highest_dmg_candidates:
+        val, key, rid, detail = max(highest_dmg_candidates, key=lambda x: (x[0], x[2]))
+        awards["highest_damage_game"] = {"key": key, "riot_id": rid, "value": val, "detail": detail}
+
+    return awards
+
+
+def _compute_award_schedule(
+    start_dt: datetime,
+    end_dt: datetime,
+) -> tuple[date, list[dict[str, Any]]]:
+    """Derive effective first daily-award date and weekly/final periods from config dates."""
+    tz = start_dt.tzinfo or timezone.utc
+    start_date = start_dt.date()
+    end_date = end_dt.date()
+
+    # If the tournament starts at 23:xx (e.g. 23:59), fold that <1h evening into the next day
+    if start_date < end_date and start_dt.hour >= 23:
+        effective_first_day = start_date + timedelta(days=1)
+    else:
+        effective_first_day = start_date
+
+    periods: list[dict[str, Any]] = []
+
+    w1_end_date = min(effective_first_day + timedelta(days=6), end_date)
+    w1_end_dt = min(datetime.combine(w1_end_date, dt_time(23, 59, 59), tzinfo=tz), end_dt)
+    periods.append({
+        "key": "week_1",
+        "label": "Week 1",
+        "start_date": effective_first_day,
+        "end_date": w1_end_date,
+        "window_start": start_dt,
+        "window_end": w1_end_dt,
+    })
+
+    w2_start_date = w1_end_date + timedelta(days=1)
+    if w2_start_date <= end_date:
+        w2_end_date = min(w2_start_date + timedelta(days=6), end_date)
+        w2_start_dt = datetime.combine(w2_start_date, dt_time(0, 0, 0), tzinfo=tz)
+        w2_end_dt = min(datetime.combine(w2_end_date, dt_time(23, 59, 59), tzinfo=tz), end_dt)
+        periods.append({
+            "key": "week_2",
+            "label": "Week 2",
+            "start_date": w2_start_date,
+            "end_date": w2_end_date,
+            "window_start": w2_start_dt,
+            "window_end": w2_end_dt,
+        })
+
+        final_start_date = w2_end_date + timedelta(days=1)
+        if final_start_date <= end_date:
+            final_start_dt = datetime.combine(final_start_date, dt_time(0, 0, 0), tzinfo=tz)
+            periods.append({
+                "key": "final_days",
+                "label": "Final Days",
+                "start_date": final_start_date,
+                "end_date": end_date,
+                "window_start": final_start_dt,
+                "window_end": end_dt,
+            })
+
+    return effective_first_day, periods
+
+
+def _compute_all_awards(
+    players_data: list[dict[str, Any]],
+    raw_players_state: dict[str, dict[str, Any]],
+    start_dt: datetime,
+    end_dt: datetime,
+    now_dt: datetime,
+    tz: tzinfo,
+    phase: str,
+) -> dict[str, Any]:
+    effective_first_day, periods = _compute_award_schedule(start_dt, end_dt)
+    weekly_periods_meta = [
+        {
+            "key": p["key"],
+            "label": p["label"],
+            "start_date": p["start_date"].isoformat(),
+            "end_date": p["end_date"].isoformat(),
+        }
+        for p in periods
+    ]
+
+    if phase == "warmup":
+        return {
+            "today_date": None,
+            "yesterday_date": None,
+            "daily": {},
+            "weekly": {},
+            "weekly_periods": weekly_periods_meta,
+        }
+
+    start_epoch = int(start_dt.timestamp())
+    end_epoch = int(end_dt.timestamp())
+    last_day = max(effective_first_day, min(now_dt.date(), end_dt.date()))
+
+    daily: dict[str, Any] = {}
+    cur_day = effective_first_day
+    while cur_day <= last_day:
+        if cur_day == effective_first_day:
+            w_start = start_dt
+        else:
+            w_start = datetime.combine(cur_day, dt_time(0, 0, 0), tzinfo=tz)
+        d_end = datetime.combine(cur_day, dt_time(23, 59, 59), tzinfo=tz)
+        w_end = min(d_end, end_dt)
+        day_awards = _compute_window_awards(
+            players_data,
+            raw_players_state,
+            w_start,
+            w_end,
+            start_epoch,
+            end_epoch,
+            is_weekly=False,
+        )
+        if day_awards:
+            daily[cur_day.isoformat()] = day_awards
+        cur_day += timedelta(days=1)
+
+    weekly: dict[str, Any] = {}
+    for p in periods:
+        if p["start_date"] <= last_day:
+            p_awards = _compute_window_awards(
+                players_data,
+                raw_players_state,
+                p["window_start"],
+                p["window_end"],
+                start_epoch,
+                end_epoch,
+                is_weekly=True,
+            )
+            if p_awards:
+                weekly[p["key"]] = p_awards
+
+    yday = last_day - timedelta(days=1)
+    return {
+        "today_date": last_day.isoformat(),
+        "yesterday_date": yday.isoformat() if yday >= effective_first_day else None,
+        "daily": daily,
+        "weekly": weekly,
+        "weekly_periods": weekly_periods_meta,
+    }
+
+
+def _rank_boards(players_data: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], list[dict[str, Any]], dict[str, Any]]:
+    def lp_sort_key(p: dict[str, Any]) -> tuple[Any, ...]:
+        net_lp = p["net_lp"]
+        return (
+            0 if p["eligible"] else 1,
+            0 if net_lp is not None else 1,
+            -(net_lp if net_lp is not None else -10**9),
+            -p["stats"]["win_rate"],
+            -p["stats"]["games"],
+            p["riot_id"].lower(),
+        )
+
+    def aa_sort_key(p: dict[str, Any]) -> tuple[Any, ...]:
+        return (
+            0 if p["eligible"] else 1,
+            -p["points"]["total"],
+            -p["stats"]["win_rate"],
+            -p["stats"]["games"],
+            p["riot_id"].lower(),
+        )
+
+    lp_sorted = sorted(players_data, key=lp_sort_key)
+    aa_sorted = sorted(players_data, key=aa_sort_key)
+
+    lp_board = []
+    for idx, p in enumerate(lp_sorted, start=1):
+        lp_board.append({
+            "key": p["key"],
+            "riot_id": p["riot_id"],
+            "place": idx if p["eligible"] else None,
+            "eligible": p["eligible"],
+            "net_lp": p["net_lp"],
+        })
+
+    aa_board = []
+    for idx, p in enumerate(aa_sorted, start=1):
+        aa_board.append({
+            "key": p["key"],
+            "riot_id": p["riot_id"],
+            "place": idx if p["eligible"] else None,
+            "eligible": p["eligible"],
+            "points": p["points"]["total"],
+        })
+
+    lp_leader = next(
+        ({"key": p["key"], "riot_id": p["riot_id"], "net_lp": p["net_lp"]}
+         for p in lp_sorted if p["eligible"] and p["net_lp"] is not None),
+        None,
+    )
+    aa_leader = next(
+        ({"key": p["key"], "riot_id": p["riot_id"], "points": p["points"]["total"]}
+         for p in aa_sorted if p["eligible"]),
+        None,
+    )
+
+    return lp_board, aa_board, {"lp_race": lp_leader, "all_around": aa_leader}
+
+
+def build_site_payload(
+    config: dict[str, Any],
+    state: dict[str, Any],
+    now_dt: datetime,
+    start_dt: datetime,
+    end_dt: datetime,
+    phase: str,
+) -> dict[str, Any]:
+    start_epoch = int(start_dt.timestamp())
+    tz = start_dt.tzinfo or timezone.utc
+    players_out: list[dict[str, Any]] = []
+    raw_players = state.get("players", {})
+
+    for raw_cfg in config["players"]:
+        p_cfg = {"riot_id": raw_cfg} if isinstance(raw_cfg, str) else dict(raw_cfg)
+        riot_id = str(p_cfg.get("riot_id") or "")
+        key = safe_player_key(riot_id)
+        p_state = raw_players.get(key, {"riot_id": riot_id, "snapshots": [], "games": {}})
+        players_out.append(
+            _compute_player_summary(key, p_cfg, p_state, config, start_epoch, phase)
+        )
+
+    lp_board, aa_board, leaders = _rank_boards(players_out)
+    awards = _compute_all_awards(players_out, raw_players, start_dt, end_dt, now_dt, tz, phase)
+
+    return {
+        "is_sample": False,
+        "tournament": dict(config["tournament"]),
+        "start_iso": start_dt.isoformat(),
+        "end_iso": end_dt.isoformat(),
+        "phase": phase,
+        "frozen": bool(state.get("frozen", False)),
+        "frozen_at": state.get("frozen_at"),
+        "last_updated": now_dt.isoformat(),
+        "leaders": leaders,
+        "leaderboards": {
+            "lp_race": lp_board,
+            "all_around": aa_board,
+        },
+        "players": players_out,
+        "awards": awards,
+    }
+
+
+def run_tracker(
+    config_path: str,
+    state_path: str,
+    output_path: str,
+    api_key: str | None,
+    client_factory: Callable[[str, str, str], RiotAPIClient] | None = None,
+    now_fn: Callable[[tzinfo], datetime] | None = None,
+) -> dict[str, Any]:
+    """Run one tracker cycle and return the generated site payload."""
+    config = load_json_file(config_path)
+    if not config:
+        raise FileNotFoundError(f"Config file not found or empty: {config_path}")
+
+    t_cfg = config["tournament"]
+    tz = get_timezone(t_cfg["timezone"])
+    start_dt = parse_config_datetime(t_cfg["start"], tz, is_end=False)
+    end_dt = parse_config_datetime(t_cfg["end"], tz, is_end=True)
+    now_dt = now_fn(tz) if now_fn else datetime.now(tz)
+
+    state = load_json_file(state_path, default=_empty_state())
+    if "players" not in state:
+        state["players"] = {}
+
+    if now_dt < start_dt:
+        phase = "warmup"
+    elif now_dt <= end_dt:
+        phase = "active"
+    else:
+        phase = "finished"
+
+    # Once frozen after tournament end, make zero Riot API calls and preserve state.json
+    if state.get("frozen"):
+        payload = build_site_payload(config, state, now_dt, start_dt, end_dt, "finished")
+        if not os.path.exists(output_path):
+            write_json_if_changed(output_path, payload)
+        return payload
+
+    is_final_run = phase == "finished"
+    freeze_deadline = end_dt + timedelta(hours=FINALIZE_DEADLINE_HOURS)
+    if is_final_run and now_dt >= freeze_deadline:
+        state["frozen"] = True
+        state["frozen_at"] = now_dt.isoformat()
+        payload = build_site_payload(config, state, now_dt, start_dt, end_dt, phase)
+        write_json_if_changed(state_path, state)
+        write_json_if_changed(output_path, payload)
+        return payload
+
+    if not api_key:
+        raise RiotAuthError("RIOT_API_KEY is not set. Set RIOT_API_KEY and re-run.")
+
+    client = (
+        client_factory(api_key, t_cfg["platform"], t_cfg["regional_route"])
+        if client_factory
+        else RiotAPIClient(api_key, t_cfg["platform"], t_cfg["regional_route"])
+    )
+
+    start_epoch = int(start_dt.timestamp())
+    end_epoch = int(end_dt.timestamp())
+    start_ms = start_epoch * 1000
+    end_ms = end_epoch * 1000
+    queue_id = int(t_cfg["queue_id"])
+    queue_type = str(t_cfg["queue_type"])
+
+    run_match_cache: dict[str, dict[str, Any]] = {}
+    configured_keys: list[str] = []
+
+    for raw_cfg in config["players"]:
+        p_cfg = {"riot_id": raw_cfg} if isinstance(raw_cfg, str) else dict(raw_cfg)
+        riot_id = str(p_cfg.get("riot_id") or "")
+        key = safe_player_key(riot_id)
+        configured_keys.append(key)
+
+        p_state = state["players"].setdefault(
+            key,
+            {
+                "riot_id": riot_id,
+                "snapshots": [],
+                "games": {},
+                "skipped_match_ids": [],
+                "update_error": None,
+                "finalized": False,
+                "finalized_at": None,
+            },
+        )
+        p_state["riot_id"] = riot_id
+        p_state.setdefault("finalized", False)
+        p_state.setdefault("finalized_at", None)
+
+        if is_final_run and p_state.get("finalized"):
+            continue
+
+        try:
+            game_name, tag_line = parse_riot_id(riot_id)
+            account = client.get_account_by_riot_id(game_name, tag_line)
+            if not isinstance(account, dict):
+                raise RiotAPIError("Unexpected account response from Riot API")
+            puuid = account.get("puuid")
+            if not isinstance(puuid, str) or not puuid:
+                raise RiotAPIError("Unexpected account response: missing puuid")
+
+            rank_entry = client.get_solo_rank_by_puuid(puuid, queue_type)
+            new_snap = _snapshot_from_rank_entry(rank_entry, now_dt, is_final=is_final_run)
+
+            snapshots: list[dict[str, Any]] = p_state.setdefault("snapshots", [])
+            if not snapshots or _snapshot_signature(snapshots[-1]) != _snapshot_signature(new_snap):
+                snapshots.append(new_snap)
+
+            failed_matches: list[str] = []
+            if phase in ("active", "finished"):
+                match_ids = client.get_match_ids(puuid, queue_id, start_epoch, end_epoch)
+                known_games: dict[str, Any] = p_state.setdefault("games", {})
+                skipped_list: list[str] = p_state.setdefault("skipped_match_ids", [])
+                skipped_set = set(skipped_list)
+
+                for match_id in match_ids:
+                    if match_id in known_games or match_id in skipped_set:
+                        continue
+
+                    try:
+                        if match_id not in run_match_cache:
+                            fetched = client.get_match(match_id)
+                            if (
+                                not isinstance(fetched, dict)
+                                or not isinstance(fetched.get("info"), dict)
+                                or not isinstance(fetched["info"].get("participants"), list)
+                            ):
+                                raise RiotAPIError("Unexpected match payload from Riot API")
+                            run_match_cache[match_id] = fetched
+
+                        match_data = run_match_cache[match_id]
+                        info = match_data["info"]
+                        participants = info["participants"]
+
+                        if _is_remake(info, participants):
+                            skipped_list.append(match_id)
+                            skipped_set.add(match_id)
+                            continue
+
+                        game_start_ms = int(info.get("gameStartTimestamp") or info.get("gameCreation") or 0)
+                        match_queue = int(info.get("queueId", 0) or 0)
+                        if match_queue != queue_id or not (start_ms <= game_start_ms <= end_ms):
+                            skipped_list.append(match_id)
+                            skipped_set.add(match_id)
+                            continue
+
+                        record = _extract_player_game(match_id, match_data, puuid)
+                        if record is not None:
+                            known_games[match_id] = record
+                    except RiotAuthError:
+                        raise
+                    except Exception:
+                        failed_matches.append(match_id)
+                        continue
+
+            if failed_matches:
+                p_state["update_error"] = (
+                    f"Couldn't update ({len(failed_matches)} match(es) failed; will retry)"
+                )
+            else:
+                p_state["update_error"] = None
+                if is_final_run:
+                    p_state["finalized"] = True
+                    p_state["finalized_at"] = now_dt.isoformat()
+
+        except RiotAuthError:
+            # Stop immediately without modifying saved files on disk
+            raise
+        except Exception as exc:
+            p_state["update_error"] = f"Couldn't update ({exc})"
+
+    if is_final_run and all(
+        state["players"].get(k, {}).get("finalized") is True for k in configured_keys
+    ):
+        state["frozen"] = True
+        state["frozen_at"] = now_dt.isoformat()
+
+    payload = build_site_payload(config, state, now_dt, start_dt, end_dt, phase)
+    write_json_if_changed(state_path, state)
+    write_json_if_changed(output_path, payload)
+    return payload
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="LoL Climb Race tracker")
+    parser.add_argument("--config", default="config.json", help="Path to config.json")
+    parser.add_argument("--state", default=os.path.join("data", "state.json"), help="Path to state.json")
+    parser.add_argument("--output", default=os.path.join("site", "data.json"), help="Path to site data.json")
+    args = parser.parse_args(argv)
+
+    api_key = os.environ.get("RIOT_API_KEY", "").strip()
+    try:
+        run_tracker(args.config, args.state, args.output, api_key)
+    except RiotAuthError as exc:
+        if os.environ.get("GITHUB_ACTIONS") == "true":
+            print(
+                "::error::Riot API key is invalid or expired. "
+                "Replace RIOT_API_KEY in GitHub repository secrets and re-run.",
+                file=sys.stderr,
+            )
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

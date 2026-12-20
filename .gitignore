@@ -1,0 +1,21 @@
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local environment / secret files (never commit secrets)
+.env
+.env.*
+
+# Atomic temp files
+.tmp_*.json
+*.tmp
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Note: Do NOT ignore data/state.json or site/data.json.
+# GitHub Actions commits rank history and generated site data there.
