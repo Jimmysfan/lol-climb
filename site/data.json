@@ -18,7 +18,7 @@
   "phase": "active",
   "frozen": false,
   "frozen_at": null,
-  "last_updated": "2026-12-20T15:10:23.501297-06:00",
+  "last_updated": "2026-12-20T15:15:20.062037-06:00",
   "leaders": {
     "lp_race": null,
     "all_around": null
@@ -28,13 +28,6 @@
       {
         "key": "cn adking#ruki",
         "riot_id": "CN ADKING#ruki",
-        "place": null,
-        "eligible": false,
-        "net_lp": 0
-      },
-      {
-        "key": "danielzbozz#lol",
-        "riot_id": "Danielzbozz#LoL",
         "place": null,
         "eligible": false,
         "net_lp": 0
@@ -61,6 +54,13 @@
         "net_lp": -20
       },
       {
+        "key": "danielzbozz#lol",
+        "riot_id": "Danielzbozz#LoL",
+        "place": null,
+        "eligible": false,
+        "net_lp": -23
+      },
+      {
         "key": "firebird#bravo",
         "riot_id": "Firebird#bravo",
         "place": null,
@@ -84,15 +84,15 @@
         "carry_score": 7.1
       },
       {
-        "key": "cn adking#ruki",
-        "riot_id": "CN ADKING#ruki",
-        "place": null,
-        "eligible": false,
-        "carry_score": null
-      },
-      {
         "key": "danielzbozz#lol",
         "riot_id": "Danielzbozz#LoL",
+        "place": null,
+        "eligible": false,
+        "carry_score": 0.7
+      },
+      {
+        "key": "cn adking#ruki",
+        "riot_id": "CN ADKING#ruki",
         "place": null,
         "eligible": false,
         "carry_score": null
@@ -775,16 +775,9 @@
       "profile_icon_id": 7241,
       "links": {},
       "update_error": null,
-      "in_game": {
-        "champion_id": 51,
-        "champion": "Caitlyn",
-        "ddragon_champion": "Caitlyn",
-        "started_ms": 1797798955502,
-        "checked_ms": 1797801023501,
-        "match_id": "NA1_5702409347"
-      },
+      "in_game": null,
       "eligible": false,
-      "eligibility_progress": "0 of 3 games",
+      "eligibility_progress": "1 of 3 games",
       "start_rank": {
         "tier": "IRON",
         "division": "II",
@@ -797,9 +790,9 @@
       "current_rank": {
         "tier": "IRON",
         "division": "II",
-        "lp": 34,
-        "score": 234,
-        "display": "Iron II 34 LP"
+        "lp": 11,
+        "score": 211,
+        "display": "Iron II 11 LP"
       },
       "peak_rank": {
         "tier": "IRON",
@@ -808,78 +801,172 @@
         "score": 234,
         "display": "Iron II 34 LP"
       },
-      "net_lp": 0,
-      "lp_per_game": null,
-      "carry_score": null,
-      "performance": null,
+      "net_lp": -23,
+      "lp_per_game": -23.0,
+      "carry_score": 0.7,
+      "performance": {
+        "tier": "IRON",
+        "division": "IV",
+        "display": "Iron IV",
+        "score": 0
+      },
       "carry_breakdown": [
         {
           "key": "kda",
           "label": "KDA",
           "weight": 20,
-          "score": null
+          "score": 0.0
         },
         {
           "key": "kp",
           "label": "Kill participation",
-          "weight": 15,
-          "score": null
+          "weight": 10,
+          "score": 0.0
         },
         {
           "key": "dmg",
           "label": "Damage",
           "weight": 30,
-          "score": null
+          "score": 0.6
         },
         {
           "key": "gold",
           "label": "Gold",
           "weight": 15,
-          "score": null
+          "score": 2.0
         },
         {
           "key": "cs",
           "label": "CS",
-          "weight": 10,
-          "score": null
+          "weight": 15,
+          "score": 1.3
         },
         {
           "key": "vis",
           "label": "Vision",
           "weight": 5,
-          "score": null
+          "score": 1.1
         },
         {
           "key": "obj",
           "label": "Objectives",
           "weight": 5,
-          "score": null
+          "score": 0.0
         }
       ],
       "stats": {
-        "games": 0,
+        "games": 1,
         "wins": 0,
-        "losses": 0,
+        "losses": 1,
         "win_rate": 0.0,
-        "kda": 0.0,
-        "gpm": 0.0,
-        "csm": 0.0,
-        "dpm": 0.0,
-        "vision_per_min": 0.0,
-        "kill_participation": 0.0,
-        "current_streak": 0,
+        "kda": 0.33,
+        "gpm": 272.1,
+        "csm": 3.41,
+        "dpm": 237.9,
+        "vision_per_min": 0.46,
+        "kill_participation": 0.1026,
+        "current_streak": -1,
         "longest_win_streak": 0,
-        "longest_loss_streak": 0,
-        "main_role": null,
+        "longest_loss_streak": 1,
+        "main_role": "BOTTOM",
         "is_support": false,
         "avg_win_lp": null,
-        "avg_loss_lp": null,
+        "avg_loss_lp": -23.0,
         "valor_count": 0,
         "mvp_count": 0,
         "ace_count": 0
       },
-      "top_champions": [],
-      "recent_games": [],
+      "top_champions": [
+        {
+          "champion": "Caitlyn",
+          "ddragon_champion": "Caitlyn",
+          "games": 1,
+          "wins": 0,
+          "win_rate": 0.0,
+          "kda": 0.33
+        }
+      ],
+      "recent_games": [
+        {
+          "match_id": "NA1_5702409347",
+          "game_start_ms": 1797798985621,
+          "game_end_ms": 1797801221560,
+          "game_duration": 2236,
+          "win": false,
+          "kills": 3,
+          "deaths": 12,
+          "assists": 1,
+          "team_kills": 39,
+          "cs": 127,
+          "gold_earned": 10142,
+          "damage_to_champions": 8865,
+          "vision_score": 17,
+          "team_position": "BOTTOM",
+          "champion": "Caitlyn",
+          "ddragon_champion": "Caitlyn",
+          "pentakills": 0,
+          "items": [
+            1086,
+            2031,
+            6676,
+            3031,
+            6670,
+            0,
+            3340
+          ],
+          "role_bound_item": 3009,
+          "summoner_spells": [
+            4,
+            21
+          ],
+          "keystone_rune": 8008,
+          "primary_style": 8000,
+          "secondary_style": 8300,
+          "champ_level": 15,
+          "opponent": {
+            "champion": "Kaisa",
+            "ddragon_champion": "Kaisa",
+            "items": [
+              1086,
+              2420,
+              3124,
+              3115,
+              6672,
+              0,
+              3363
+            ],
+            "role_bound_item": 3006,
+            "summoner_spells": [
+              4,
+              21
+            ],
+            "keystone_rune": 8008,
+            "primary_style": 8000,
+            "secondary_style": 8300,
+            "champ_level": 15
+          },
+          "lobby_avg": 275.0,
+          "lobby_ranked": 10,
+          "lp_change": -23,
+          "rank_after": {
+            "tier": "IRON",
+            "division": "II",
+            "lp": 11,
+            "score": 211,
+            "display": "Iron II 11 LP"
+          },
+          "is_valor": false,
+          "carry_score": 0.7,
+          "is_mvp": false,
+          "is_ace": false,
+          "performance": {
+            "tier": "IRON",
+            "division": "IV",
+            "display": "Iron IV",
+            "score": 0
+          }
+        }
+      ],
       "snapshots": [
         {
           "timestamp": "2026-12-19T22:21:22.257066-06:00",
@@ -888,6 +975,14 @@
           "display": "Iron II 34 LP",
           "wins": 2,
           "losses": 10
+        },
+        {
+          "timestamp": "2026-12-20T15:15:20.062037-06:00",
+          "epoch": 1797801320,
+          "score": 211,
+          "display": "Iron II 11 LP",
+          "wins": 2,
+          "losses": 11
         }
       ]
     },
@@ -1013,9 +1108,9 @@
     "daily": {
       "2026-12-20": {
         "biggest_drop": {
-          "key": "agented15#1501",
-          "riot_id": "AgentED15#1501",
-          "value": -20
+          "key": "danielzbozz#lol",
+          "riot_id": "Danielzbozz#LoL",
+          "value": -23
         },
         "best_kda_game": {
           "key": "agented15#1501",
@@ -1024,14 +1119,14 @@
           "detail": "Ahri · 14/7/7"
         },
         "most_deaths_game": {
-          "key": "agented15#1501",
-          "riot_id": "AgentED15#1501",
-          "value": 7,
-          "detail": "Ahri · 14/7/7"
+          "key": "danielzbozz#lol",
+          "riot_id": "Danielzbozz#LoL",
+          "value": 12,
+          "detail": "Caitlyn · 3/12/1"
         },
         "most_games": {
-          "key": "agented15#1501",
-          "riot_id": "AgentED15#1501",
+          "key": "danielzbozz#lol",
+          "riot_id": "Danielzbozz#LoL",
           "value": 1
         }
       }
@@ -1039,13 +1134,13 @@
     "weekly": {
       "week_1": {
         "worst_loss_streak": {
-          "key": "agented15#1501",
-          "riot_id": "AgentED15#1501",
+          "key": "danielzbozz#lol",
+          "riot_id": "Danielzbozz#LoL",
           "value": 1
         },
         "most_games": {
-          "key": "agented15#1501",
-          "riot_id": "AgentED15#1501",
+          "key": "danielzbozz#lol",
+          "riot_id": "Danielzbozz#LoL",
           "value": 1
         },
         "highest_damage_game": {
