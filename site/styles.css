@@ -773,11 +773,11 @@ html, body {
 .match-row {
   position: relative;
   display: grid;
-  /* Every column shares the spare width, so no single gap grows */
-  grid-template-columns: 1.15fr 0.55fr 0.95fr 44px 0.85fr 1.35fr 1.05fr 1.2fr 0.55fr;
+  /* 11 columns: time, dur, our build, our loadout, vs, opp loadout, opp build, kda, score, perf, lp */
+  grid-template-columns: minmax(76px, 0.95fr) minmax(40px, 0.5fr) minmax(97px, 1.0fr) 72px 24px 72px minmax(97px, 1.0fr) minmax(108px, 1.3fr) minmax(48px, 0.75fr) minmax(108px, 1.3fr) minmax(82px, 1.0fr);
   align-items: center;
   gap: 8px;
-  min-height: 54px;
+  min-height: 56px;
   padding: 7px 14px 7px 18px;
   border-bottom: 1px solid var(--hairline);
   font-size: 13px;
@@ -924,6 +924,52 @@ html, body {
 
 .match-badge-mvp { color: var(--gold); }
 .match-badge-ace { color: var(--text-secondary); }
+
+.match-perf-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.2;
+  cursor: help;
+}
+
+.match-perf-label {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+
+.match-perf-rank {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.match-perf-crest {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.match-time-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  line-height: 1.2;
+}
+
+.match-time-stack .match-dur {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
 
 /* Items: 4x2 grid (3 items + trinket on top, 3 items + role quest on bottom) */
 .items-grid-4x2 {
@@ -1153,6 +1199,8 @@ html, body {
 @media (min-width: 769px) {
   .match-row .match-loadout { justify-content: flex-end; }
   .match-row .match-loadout-opp { justify-content: flex-start; }
+  .match-our-build { justify-self: end; }
+  .match-opp-build { justify-self: start; }
 }
 
 @media (max-width: 1340px) {
@@ -1175,6 +1223,16 @@ html, body {
   }
 }
 
+@media (max-width: 1149px) {
+  .match-opp-build {
+    display: none;
+  }
+
+  .match-row {
+    grid-template-columns: minmax(74px, 0.95fr) minmax(40px, 0.5fr) minmax(97px, 1.0fr) 72px 24px 72px minmax(106px, 1.3fr) minmax(48px, 0.75fr) minmax(104px, 1.25fr) minmax(80px, 0.95fr);
+  }
+}
+
 @media (max-width: 1115px) {
   .lb-table th.col-trend,
   .lb-table td.cell-trend {
@@ -1193,6 +1251,16 @@ html, body {
   .lb-table th.col-champs,
   .lb-table td.cell-champs {
     display: none;
+  }
+}
+
+@media (max-width: 949px) {
+  .match-our-build {
+    display: none;
+  }
+
+  .match-row {
+    grid-template-columns: minmax(70px, 0.95fr) minmax(38px, 0.5fr) 72px 24px 72px minmax(102px, 1.35fr) minmax(44px, 0.75fr) minmax(100px, 1.25fr) minmax(78px, 0.95fr);
   }
 }
 
@@ -1373,4 +1441,26 @@ html, body {
   }
 
   .award-name { grid-column: 1 / -1; }
+}
+
+@media (max-width: 420px) {
+  .items-grid-4x2 {
+    grid-template-columns: repeat(4, 19px);
+    grid-template-rows: repeat(2, 19px);
+    gap: 2px;
+  }
+
+  .item-slot {
+    width: 19px;
+    height: 19px;
+  }
+
+  .mobile-subline {
+    padding-left: 26px;
+    gap: 6px;
+  }
+
+  .match-perf-rank {
+    font-size: 11px;
+  }
 }

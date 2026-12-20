@@ -163,6 +163,7 @@
         "net_lp": 0,
         "lp_per_game": null,
         "carry_score": null,
+        "performance": null,
         "carry_breakdown": [
           {
             "key": "kda",
@@ -276,6 +277,7 @@
         "net_lp": 0,
         "lp_per_game": null,
         "carry_score": null,
+        "performance": null,
         "carry_breakdown": [
           {
             "key": "kda",
@@ -389,6 +391,7 @@
         "net_lp": 0,
         "lp_per_game": null,
         "carry_score": null,
+        "performance": null,
         "carry_breakdown": [
           {
             "key": "kda",
@@ -484,6 +487,7 @@
         "net_lp": null,
         "lp_per_game": null,
         "carry_score": null,
+        "performance": null,
         "carry_breakdown": [
           {
             "key": "kda",
@@ -597,6 +601,7 @@
         "net_lp": 0,
         "lp_per_game": null,
         "carry_score": null,
+        "performance": null,
         "carry_breakdown": [
           {
             "key": "kda",
@@ -710,6 +715,7 @@
         "net_lp": 0,
         "lp_per_game": null,
         "carry_score": null,
+        "performance": null,
         "carry_breakdown": [
           {
             "key": "kda",
@@ -823,6 +829,7 @@
         "net_lp": 0,
         "lp_per_game": null,
         "carry_score": null,
+        "performance": null,
         "carry_breakdown": [
           {
             "key": "kda",
@@ -1102,6 +1109,12 @@
         "net_lp": 175,
         "lp_per_game": 25.0,
         "carry_score": 6.1,
+        "performance": {
+          "tier": "PLATINUM",
+          "division": "IV",
+          "display": "Platinum IV",
+          "score": 1618
+        },
         "carry_breakdown": [
           {
             "key": "kda",
@@ -1226,6 +1239,16 @@
             "opponent": {
               "champion": "Sylas",
               "ddragon_champion": "Sylas",
+              "items": [
+                6653,
+                3158,
+                3157,
+                0,
+                0,
+                0,
+                3363
+              ],
+              "role_bound_item": 0,
               "summoner_spells": [
                 4,
                 14
@@ -1235,12 +1258,20 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 1611.5,
+            "lobby_ranked": 10,
             "lp_change": null,
             "rank_after": null,
             "is_valor": false,
             "carry_score": 6.5,
             "is_mvp": true,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "PLATINUM",
+              "division": "III",
+              "display": "Platinum III",
+              "score": 1792
+            }
           },
           {
             "match_id": "NA1_F7",
@@ -1281,6 +1312,16 @@
             "opponent": {
               "champion": "Hwei",
               "ddragon_champion": "Hwei",
+              "items": [
+                6653,
+                3020,
+                3157,
+                3089,
+                0,
+                0,
+                3363
+              ],
+              "role_bound_item": 0,
               "summoner_spells": [
                 4,
                 14
@@ -1290,12 +1331,20 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 1548.5,
+            "lobby_ranked": 10,
             "lp_change": null,
             "rank_after": null,
             "is_valor": false,
             "carry_score": 6.5,
             "is_mvp": true,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "PLATINUM",
+              "division": "III",
+              "display": "Platinum III",
+              "score": 1728
+            }
           },
           {
             "match_id": "NA1_F5",
@@ -1336,6 +1385,16 @@
             "opponent": {
               "champion": "Yasuo",
               "ddragon_champion": "Yasuo",
+              "items": [
+                3031,
+                3087,
+                3006,
+                3072,
+                0,
+                0,
+                3363
+              ],
+              "role_bound_item": 0,
               "summoner_spells": [
                 4,
                 14
@@ -1345,6 +1404,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 1163.8,
+            "lobby_ranked": 10,
             "lp_change": -18,
             "rank_after": {
               "tier": "GOLD",
@@ -1356,7 +1417,13 @@
             "is_valor": false,
             "carry_score": 0.2,
             "is_mvp": false,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "BRONZE",
+              "division": "III",
+              "display": "Bronze III",
+              "score": 588
+            }
           },
           {
             "match_id": "NA1_F4",
@@ -1397,6 +1464,16 @@
             "opponent": {
               "champion": "Zed",
               "ddragon_champion": "Zed",
+              "items": [
+                6692,
+                3158,
+                3142,
+                6694,
+                3814,
+                0,
+                3364
+              ],
+              "role_bound_item": 0,
               "summoner_spells": [
                 4,
                 14
@@ -1406,6 +1483,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 1516.6,
+            "lobby_ranked": 10,
             "lp_change": 50,
             "rank_after": {
               "tier": "GOLD",
@@ -1417,7 +1496,13 @@
             "is_valor": true,
             "carry_score": 6.5,
             "is_mvp": true,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "PLATINUM",
+              "division": "IV",
+              "display": "Platinum IV",
+              "score": 1697
+            }
           },
           {
             "match_id": "NA1_F3",
@@ -1458,6 +1543,16 @@
             "opponent": {
               "champion": "Lux",
               "ddragon_champion": "Lux",
+              "items": [
+                6653,
+                3020,
+                4645,
+                0,
+                0,
+                0,
+                3363
+              ],
+              "role_bound_item": 0,
               "summoner_spells": [
                 4,
                 14
@@ -1467,6 +1562,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 1430.6,
+            "lobby_ranked": 10,
             "lp_change": 24,
             "rank_after": {
               "tier": "GOLD",
@@ -1478,7 +1575,13 @@
             "is_valor": false,
             "carry_score": 6.5,
             "is_mvp": true,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "PLATINUM",
+              "division": "IV",
+              "display": "Platinum IV",
+              "score": 1611
+            }
           },
           {
             "match_id": "NA1_F2",
@@ -1519,6 +1622,16 @@
             "opponent": {
               "champion": "Orianna",
               "ddragon_champion": "Orianna",
+              "items": [
+                6655,
+                3020,
+                3116,
+                3089,
+                0,
+                0,
+                3363
+              ],
+              "role_bound_item": 0,
               "summoner_spells": [
                 4,
                 14
@@ -1528,6 +1641,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 1626.2,
+            "lobby_ranked": 10,
             "lp_change": 28,
             "rank_after": {
               "tier": "GOLD",
@@ -1539,7 +1654,13 @@
             "is_valor": false,
             "carry_score": 9.7,
             "is_mvp": true,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "EMERALD",
+              "division": "III",
+              "display": "Emerald III",
+              "score": 2190
+            }
           },
           {
             "match_id": "NA1_F1",
@@ -1580,6 +1701,16 @@
             "opponent": {
               "champion": "Syndra",
               "ddragon_champion": "Syndra",
+              "items": [
+                6653,
+                3020,
+                3157,
+                0,
+                0,
+                0,
+                3363
+              ],
+              "role_bound_item": 0,
               "summoner_spells": [
                 4,
                 14
@@ -1589,6 +1720,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 1542.4,
+            "lobby_ranked": 10,
             "lp_change": 24,
             "rank_after": {
               "tier": "GOLD",
@@ -1600,7 +1733,13 @@
             "is_valor": false,
             "carry_score": 6.5,
             "is_mvp": true,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "PLATINUM",
+              "division": "III",
+              "display": "Platinum III",
+              "score": 1722
+            }
           }
         ],
         "snapshots": [
@@ -1696,6 +1835,12 @@
         "net_lp": -32,
         "lp_per_game": -8.0,
         "carry_score": 3.3,
+        "performance": {
+          "tier": "GOLD",
+          "division": "IV",
+          "display": "Gold IV",
+          "score": 1266
+        },
         "carry_breakdown": [
           {
             "key": "kda",
@@ -1828,6 +1973,16 @@
             "opponent": {
               "champion": "Nocturne",
               "ddragon_champion": "Nocturne",
+              "items": [
+                6653,
+                3020,
+                3157,
+                3089,
+                0,
+                0,
+                3363
+              ],
+              "role_bound_item": 0,
               "summoner_spells": [
                 4,
                 14
@@ -1837,6 +1992,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 1463.8,
+            "lobby_ranked": 10,
             "lp_change": -16,
             "rank_after": {
               "tier": "GOLD",
@@ -1848,7 +2005,13 @@
             "is_valor": false,
             "carry_score": 6.6,
             "is_mvp": false,
-            "is_ace": true
+            "is_ace": true,
+            "performance": {
+              "tier": "PLATINUM",
+              "division": "IV",
+              "display": "Platinum IV",
+              "score": 1656
+            }
           },
           {
             "match_id": "NA1_A3",
@@ -1889,6 +2052,16 @@
             "opponent": {
               "champion": "Khazix",
               "ddragon_champion": "Khazix",
+              "items": [
+                6653,
+                3020,
+                3157,
+                3089,
+                0,
+                0,
+                3363
+              ],
+              "role_bound_item": 0,
               "summoner_spells": [
                 4,
                 14
@@ -1898,6 +2071,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 1465.4,
+            "lobby_ranked": 10,
             "lp_change": 22,
             "rank_after": {
               "tier": "PLATINUM",
@@ -1909,7 +2084,13 @@
             "is_valor": false,
             "carry_score": 6.6,
             "is_mvp": true,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "PLATINUM",
+              "division": "IV",
+              "display": "Platinum IV",
+              "score": 1657
+            }
           },
           {
             "match_id": "NA1_A2",
@@ -1950,6 +2131,16 @@
             "opponent": {
               "champion": "Graves",
               "ddragon_champion": "Graves",
+              "items": [
+                6653,
+                3020,
+                3157,
+                3089,
+                0,
+                0,
+                3363
+              ],
+              "role_bound_item": 0,
               "summoner_spells": [
                 4,
                 14
@@ -1959,6 +2150,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 1463.2,
+            "lobby_ranked": 10,
             "lp_change": -18,
             "rank_after": {
               "tier": "GOLD",
@@ -1970,7 +2163,13 @@
             "is_valor": false,
             "carry_score": 0.1,
             "is_mvp": false,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "SILVER",
+              "division": "IV",
+              "display": "Silver IV",
+              "score": 875
+            }
           },
           {
             "match_id": "NA1_A1",
@@ -2011,6 +2210,16 @@
             "opponent": {
               "champion": "Viego",
               "ddragon_champion": "Viego",
+              "items": [
+                6653,
+                3020,
+                3157,
+                3089,
+                0,
+                0,
+                3363
+              ],
+              "role_bound_item": 0,
               "summoner_spells": [
                 4,
                 14
@@ -2020,6 +2229,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 1465.0,
+            "lobby_ranked": 10,
             "lp_change": -20,
             "rank_after": {
               "tier": "PLATINUM",
@@ -2031,7 +2242,13 @@
             "is_valor": false,
             "carry_score": 0.1,
             "is_mvp": false,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "SILVER",
+              "division": "IV",
+              "display": "Silver IV",
+              "score": 877
+            }
           }
         ],
         "snapshots": [
@@ -2111,6 +2328,12 @@
         "net_lp": 82,
         "lp_per_game": 20.5,
         "carry_score": 5.7,
+        "performance": {
+          "tier": "EMERALD",
+          "division": "I",
+          "display": "Emerald I",
+          "score": 2354
+        },
         "carry_breakdown": [
           {
             "key": "kda",
@@ -2243,6 +2466,16 @@
             "opponent": {
               "champion": "Camille",
               "ddragon_champion": "Camille",
+              "items": [
+                6653,
+                3020,
+                3157,
+                3089,
+                0,
+                0,
+                3363
+              ],
+              "role_bound_item": 0,
               "summoner_spells": [
                 4,
                 14
@@ -2252,6 +2485,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 2311.7,
+            "lobby_ranked": 10,
             "lp_change": 34,
             "rank_after": {
               "tier": "EMERALD",
@@ -2263,7 +2498,13 @@
             "is_valor": false,
             "carry_score": 6.5,
             "is_mvp": true,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "DIAMOND",
+              "division": "IV",
+              "display": "Diamond IV",
+              "score": 2492
+            }
           },
           {
             "match_id": "NA1_I3",
@@ -2304,6 +2545,16 @@
             "opponent": {
               "champion": "Garen",
               "ddragon_champion": "Garen",
+              "items": [
+                6653,
+                3020,
+                3157,
+                3089,
+                0,
+                0,
+                3363
+              ],
+              "role_bound_item": 0,
               "summoner_spells": [
                 4,
                 14
@@ -2313,6 +2564,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 2272.3,
+            "lobby_ranked": 10,
             "lp_change": 43,
             "rank_after": {
               "tier": "EMERALD",
@@ -2324,7 +2577,13 @@
             "is_valor": false,
             "carry_score": 6.5,
             "is_mvp": true,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "DIAMOND",
+              "division": "IV",
+              "display": "Diamond IV",
+              "score": 2452
+            }
           },
           {
             "match_id": "NA1_I2",
@@ -2365,6 +2624,16 @@
             "opponent": {
               "champion": "Jax",
               "ddragon_champion": "Jax",
+              "items": [
+                6653,
+                3020,
+                3157,
+                3089,
+                0,
+                0,
+                3363
+              ],
+              "role_bound_item": 0,
               "summoner_spells": [
                 4,
                 14
@@ -2374,6 +2643,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 2232.0,
+            "lobby_ranked": 10,
             "lp_change": -19,
             "rank_after": {
               "tier": "EMERALD",
@@ -2385,7 +2656,13 @@
             "is_valor": false,
             "carry_score": 0.2,
             "is_mvp": false,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "PLATINUM",
+              "division": "IV",
+              "display": "Platinum IV",
+              "score": 1656
+            }
           },
           {
             "match_id": "NA1_I1",
@@ -2426,6 +2703,16 @@
             "opponent": {
               "champion": "Darius",
               "ddragon_champion": "Darius",
+              "items": [
+                6653,
+                3020,
+                3157,
+                3089,
+                0,
+                0,
+                3363
+              ],
+              "role_bound_item": 0,
               "summoner_spells": [
                 4,
                 14
@@ -2435,6 +2722,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 2251.9,
+            "lobby_ranked": 10,
             "lp_change": 24,
             "rank_after": {
               "tier": "EMERALD",
@@ -2446,7 +2735,13 @@
             "is_valor": false,
             "carry_score": 9.7,
             "is_mvp": true,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "MASTER",
+              "division": null,
+              "display": "Master",
+              "score": 2816
+            }
           }
         ],
         "snapshots": [
@@ -2526,6 +2821,7 @@
         "net_lp": 0,
         "lp_per_game": null,
         "carry_score": null,
+        "performance": null,
         "carry_breakdown": [
           {
             "key": "kda",
@@ -2639,6 +2935,12 @@
         "net_lp": 82,
         "lp_per_game": 20.5,
         "carry_score": 8.3,
+        "performance": {
+          "tier": "PLATINUM",
+          "division": "I",
+          "display": "Platinum I",
+          "score": 1969
+        },
         "carry_breakdown": [
           {
             "key": "kda",
@@ -2765,6 +3067,16 @@
             "opponent": {
               "champion": "Milio",
               "ddragon_champion": "Milio",
+              "items": [
+                3870,
+                3158,
+                3504,
+                0,
+                0,
+                0,
+                3364
+              ],
+              "role_bound_item": 3870,
               "summoner_spells": [
                 4,
                 14
@@ -2774,6 +3086,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 1610.2,
+            "lobby_ranked": 10,
             "lp_change": 52,
             "rank_after": {
               "tier": "PLATINUM",
@@ -2785,7 +3099,13 @@
             "is_valor": false,
             "carry_score": 6.8,
             "is_mvp": true,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "PLATINUM",
+              "division": "II",
+              "display": "Platinum II",
+              "score": 1826
+            }
           },
           {
             "match_id": "NA1_S3",
@@ -2826,6 +3146,16 @@
             "opponent": {
               "champion": "Karma",
               "ddragon_champion": "Karma",
+              "items": [
+                3870,
+                3158,
+                3107,
+                0,
+                0,
+                0,
+                3364
+              ],
+              "role_bound_item": 3870,
               "summoner_spells": [
                 4,
                 14
@@ -2835,6 +3165,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 1524.0,
+            "lobby_ranked": 10,
             "lp_change": -18,
             "rank_after": {
               "tier": "GOLD",
@@ -2846,7 +3178,13 @@
             "is_valor": false,
             "carry_score": 6.8,
             "is_mvp": false,
-            "is_ace": true
+            "is_ace": true,
+            "performance": {
+              "tier": "PLATINUM",
+              "division": "III",
+              "display": "Platinum III",
+              "score": 1740
+            }
           },
           {
             "match_id": "NA1_S2",
@@ -2887,6 +3225,16 @@
             "opponent": {
               "champion": "Lulu",
               "ddragon_champion": "Lulu",
+              "items": [
+                3870,
+                3158,
+                3504,
+                0,
+                0,
+                0,
+                3364
+              ],
+              "role_bound_item": 3870,
               "summoner_spells": [
                 4,
                 14
@@ -2896,6 +3244,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 1543.8,
+            "lobby_ranked": 10,
             "lp_change": 24,
             "rank_after": {
               "tier": "GOLD",
@@ -2907,7 +3257,13 @@
             "is_valor": false,
             "carry_score": 9.8,
             "is_mvp": true,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "EMERALD",
+              "division": "III",
+              "display": "Emerald III",
+              "score": 2120
+            }
           },
           {
             "match_id": "NA1_S1",
@@ -2948,6 +3304,16 @@
             "opponent": {
               "champion": "Nautilus",
               "ddragon_champion": "Nautilus",
+              "items": [
+                3870,
+                3117,
+                3190,
+                0,
+                0,
+                0,
+                3364
+              ],
+              "role_bound_item": 3870,
               "summoner_spells": [
                 4,
                 14
@@ -2957,6 +3323,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 1613.4,
+            "lobby_ranked": 10,
             "lp_change": 24,
             "rank_after": {
               "tier": "GOLD",
@@ -2968,7 +3336,13 @@
             "is_valor": false,
             "carry_score": 9.8,
             "is_mvp": true,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "EMERALD",
+              "division": "III",
+              "display": "Emerald III",
+              "score": 2189
+            }
           }
         ],
         "snapshots": [
@@ -3048,6 +3422,12 @@
         "net_lp": 47,
         "lp_per_game": 23.5,
         "carry_score": 9.7,
+        "performance": {
+          "tier": "PLATINUM",
+          "division": "I",
+          "display": "Platinum I",
+          "score": 1990
+        },
         "carry_breakdown": [
           {
             "key": "kda",
@@ -3164,6 +3544,16 @@
             "opponent": {
               "champion": "Mordekaiser",
               "ddragon_champion": "Mordekaiser",
+              "items": [
+                6653,
+                3020,
+                3157,
+                3089,
+                0,
+                0,
+                3363
+              ],
+              "role_bound_item": 0,
               "summoner_spells": [
                 4,
                 14
@@ -3173,6 +3563,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 1427.2,
+            "lobby_ranked": 10,
             "lp_change": 24,
             "rank_after": {
               "tier": "GOLD",
@@ -3184,7 +3576,13 @@
             "is_valor": false,
             "carry_score": 9.7,
             "is_mvp": true,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "PLATINUM",
+              "division": "I",
+              "display": "Platinum I",
+              "score": 1991
+            }
           },
           {
             "match_id": "NA1_D1",
@@ -3225,6 +3623,16 @@
             "opponent": {
               "champion": "Sett",
               "ddragon_champion": "Sett",
+              "items": [
+                6653,
+                3020,
+                3157,
+                3089,
+                0,
+                0,
+                3363
+              ],
+              "role_bound_item": 0,
               "summoner_spells": [
                 4,
                 14
@@ -3234,6 +3642,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 1424.8,
+            "lobby_ranked": 10,
             "lp_change": 23,
             "rank_after": {
               "tier": "SILVER",
@@ -3245,7 +3655,13 @@
             "is_valor": false,
             "carry_score": 9.7,
             "is_mvp": true,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "PLATINUM",
+              "division": "I",
+              "display": "Platinum I",
+              "score": 1989
+            }
           }
         ],
         "snapshots": [
@@ -3309,6 +3725,12 @@
         "net_lp": 95,
         "lp_per_game": 19.0,
         "carry_score": 9.0,
+        "performance": {
+          "tier": "GRANDMASTER",
+          "division": null,
+          "display": "Grandmaster",
+          "score": 3323
+        },
         "carry_breakdown": [
           {
             "key": "kda",
@@ -3441,6 +3863,16 @@
             "opponent": {
               "champion": "Lucian",
               "ddragon_champion": "Lucian",
+              "items": [
+                6653,
+                3020,
+                3157,
+                3089,
+                0,
+                0,
+                3363
+              ],
+              "role_bound_item": 0,
               "summoner_spells": [
                 4,
                 14
@@ -3450,6 +3882,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 2636.0,
+            "lobby_ranked": 10,
             "lp_change": 35,
             "rank_after": {
               "tier": "DIAMOND",
@@ -3461,7 +3895,13 @@
             "is_valor": false,
             "carry_score": 6.4,
             "is_mvp": true,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "MASTER",
+              "division": null,
+              "display": "Master",
+              "score": 2804
+            }
           },
           {
             "match_id": "NA1_C4",
@@ -3502,6 +3942,16 @@
             "opponent": {
               "champion": "Ashe",
               "ddragon_champion": "Ashe",
+              "items": [
+                6653,
+                3020,
+                3157,
+                3089,
+                0,
+                0,
+                3363
+              ],
+              "role_bound_item": 0,
               "summoner_spells": [
                 4,
                 14
@@ -3511,6 +3961,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 2947.5,
+            "lobby_ranked": 10,
             "lp_change": 27,
             "rank_after": {
               "tier": "DIAMOND",
@@ -3522,7 +3974,13 @@
             "is_valor": false,
             "carry_score": 9.6,
             "is_mvp": true,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "GRANDMASTER",
+              "division": null,
+              "display": "Grandmaster",
+              "score": 3500
+            }
           },
           {
             "match_id": "NA1_C3",
@@ -3563,6 +4021,16 @@
             "opponent": {
               "champion": "Jhin",
               "ddragon_champion": "Jhin",
+              "items": [
+                6653,
+                3020,
+                3157,
+                3089,
+                0,
+                0,
+                3363
+              ],
+              "role_bound_item": 0,
               "summoner_spells": [
                 4,
                 14
@@ -3572,6 +4040,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 2728.8,
+            "lobby_ranked": 10,
             "lp_change": -18,
             "rank_after": {
               "tier": "DIAMOND",
@@ -3583,7 +4053,13 @@
             "is_valor": false,
             "carry_score": 9.6,
             "is_mvp": false,
-            "is_ace": true
+            "is_ace": true,
+            "performance": {
+              "tier": "MASTER",
+              "division": null,
+              "display": "Master",
+              "score": 3281
+            }
           },
           {
             "match_id": "NA1_C2",
@@ -3624,6 +4100,16 @@
             "opponent": {
               "champion": "Caitlyn",
               "ddragon_champion": "Caitlyn",
+              "items": [
+                6653,
+                3020,
+                3157,
+                3089,
+                0,
+                0,
+                3363
+              ],
+              "role_bound_item": 0,
               "summoner_spells": [
                 4,
                 14
@@ -3633,6 +4119,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 2874.6,
+            "lobby_ranked": 10,
             "lp_change": 26,
             "rank_after": {
               "tier": "DIAMOND",
@@ -3644,7 +4132,13 @@
             "is_valor": false,
             "carry_score": 9.6,
             "is_mvp": true,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "GRANDMASTER",
+              "division": null,
+              "display": "Grandmaster",
+              "score": 3427
+            }
           },
           {
             "match_id": "NA1_C1",
@@ -3685,6 +4179,16 @@
             "opponent": {
               "champion": "KaiSa",
               "ddragon_champion": "KaiSa",
+              "items": [
+                6653,
+                3020,
+                3157,
+                3089,
+                0,
+                0,
+                3363
+              ],
+              "role_bound_item": 0,
               "summoner_spells": [
                 4,
                 14
@@ -3694,6 +4198,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 3052.0,
+            "lobby_ranked": 10,
             "lp_change": 25,
             "rank_after": {
               "tier": "DIAMOND",
@@ -3705,7 +4211,13 @@
             "is_valor": false,
             "carry_score": 9.6,
             "is_mvp": true,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "CHALLENGER",
+              "division": null,
+              "display": "Challenger",
+              "score": 3604
+            }
           }
         ],
         "snapshots": [
@@ -4052,6 +4564,12 @@
         "net_lp": 175,
         "lp_per_game": 25.0,
         "carry_score": 6.1,
+        "performance": {
+          "tier": "PLATINUM",
+          "division": "IV",
+          "display": "Platinum IV",
+          "score": 1618
+        },
         "carry_breakdown": [
           {
             "key": "kda",
@@ -4176,6 +4694,16 @@
             "opponent": {
               "champion": "Sylas",
               "ddragon_champion": "Sylas",
+              "items": [
+                6653,
+                3158,
+                3157,
+                0,
+                0,
+                0,
+                3363
+              ],
+              "role_bound_item": 0,
               "summoner_spells": [
                 4,
                 14
@@ -4185,12 +4713,20 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 1611.5,
+            "lobby_ranked": 10,
             "lp_change": null,
             "rank_after": null,
             "is_valor": false,
             "carry_score": 6.5,
             "is_mvp": true,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "PLATINUM",
+              "division": "III",
+              "display": "Platinum III",
+              "score": 1792
+            }
           },
           {
             "match_id": "NA1_F7",
@@ -4231,6 +4767,16 @@
             "opponent": {
               "champion": "Hwei",
               "ddragon_champion": "Hwei",
+              "items": [
+                6653,
+                3020,
+                3157,
+                3089,
+                0,
+                0,
+                3363
+              ],
+              "role_bound_item": 0,
               "summoner_spells": [
                 4,
                 14
@@ -4240,12 +4786,20 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 1548.5,
+            "lobby_ranked": 10,
             "lp_change": null,
             "rank_after": null,
             "is_valor": false,
             "carry_score": 6.5,
             "is_mvp": true,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "PLATINUM",
+              "division": "III",
+              "display": "Platinum III",
+              "score": 1728
+            }
           },
           {
             "match_id": "NA1_F5",
@@ -4286,6 +4840,16 @@
             "opponent": {
               "champion": "Yasuo",
               "ddragon_champion": "Yasuo",
+              "items": [
+                3031,
+                3087,
+                3006,
+                3072,
+                0,
+                0,
+                3363
+              ],
+              "role_bound_item": 0,
               "summoner_spells": [
                 4,
                 14
@@ -4295,6 +4859,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 1163.8,
+            "lobby_ranked": 10,
             "lp_change": -18,
             "rank_after": {
               "tier": "GOLD",
@@ -4306,7 +4872,13 @@
             "is_valor": false,
             "carry_score": 0.2,
             "is_mvp": false,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "BRONZE",
+              "division": "III",
+              "display": "Bronze III",
+              "score": 588
+            }
           },
           {
             "match_id": "NA1_F4",
@@ -4347,6 +4919,16 @@
             "opponent": {
               "champion": "Zed",
               "ddragon_champion": "Zed",
+              "items": [
+                6692,
+                3158,
+                3142,
+                6694,
+                3814,
+                0,
+                3364
+              ],
+              "role_bound_item": 0,
               "summoner_spells": [
                 4,
                 14
@@ -4356,6 +4938,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 1516.6,
+            "lobby_ranked": 10,
             "lp_change": 50,
             "rank_after": {
               "tier": "GOLD",
@@ -4367,7 +4951,13 @@
             "is_valor": true,
             "carry_score": 6.5,
             "is_mvp": true,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "PLATINUM",
+              "division": "IV",
+              "display": "Platinum IV",
+              "score": 1697
+            }
           },
           {
             "match_id": "NA1_F3",
@@ -4408,6 +4998,16 @@
             "opponent": {
               "champion": "Lux",
               "ddragon_champion": "Lux",
+              "items": [
+                6653,
+                3020,
+                4645,
+                0,
+                0,
+                0,
+                3363
+              ],
+              "role_bound_item": 0,
               "summoner_spells": [
                 4,
                 14
@@ -4417,6 +5017,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 1430.6,
+            "lobby_ranked": 10,
             "lp_change": 24,
             "rank_after": {
               "tier": "GOLD",
@@ -4428,7 +5030,13 @@
             "is_valor": false,
             "carry_score": 6.5,
             "is_mvp": true,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "PLATINUM",
+              "division": "IV",
+              "display": "Platinum IV",
+              "score": 1611
+            }
           },
           {
             "match_id": "NA1_F2",
@@ -4469,6 +5077,16 @@
             "opponent": {
               "champion": "Orianna",
               "ddragon_champion": "Orianna",
+              "items": [
+                6655,
+                3020,
+                3116,
+                3089,
+                0,
+                0,
+                3363
+              ],
+              "role_bound_item": 0,
               "summoner_spells": [
                 4,
                 14
@@ -4478,6 +5096,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 1626.2,
+            "lobby_ranked": 10,
             "lp_change": 28,
             "rank_after": {
               "tier": "GOLD",
@@ -4489,7 +5109,13 @@
             "is_valor": false,
             "carry_score": 9.7,
             "is_mvp": true,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "EMERALD",
+              "division": "III",
+              "display": "Emerald III",
+              "score": 2190
+            }
           },
           {
             "match_id": "NA1_F1",
@@ -4530,6 +5156,16 @@
             "opponent": {
               "champion": "Syndra",
               "ddragon_champion": "Syndra",
+              "items": [
+                6653,
+                3020,
+                3157,
+                0,
+                0,
+                0,
+                3363
+              ],
+              "role_bound_item": 0,
               "summoner_spells": [
                 4,
                 14
@@ -4539,6 +5175,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 1542.4,
+            "lobby_ranked": 10,
             "lp_change": 24,
             "rank_after": {
               "tier": "GOLD",
@@ -4550,7 +5188,13 @@
             "is_valor": false,
             "carry_score": 6.5,
             "is_mvp": true,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "PLATINUM",
+              "division": "III",
+              "display": "Platinum III",
+              "score": 1722
+            }
           }
         ],
         "snapshots": [
@@ -4646,6 +5290,12 @@
         "net_lp": -32,
         "lp_per_game": -8.0,
         "carry_score": 3.3,
+        "performance": {
+          "tier": "GOLD",
+          "division": "IV",
+          "display": "Gold IV",
+          "score": 1266
+        },
         "carry_breakdown": [
           {
             "key": "kda",
@@ -4778,6 +5428,16 @@
             "opponent": {
               "champion": "Nocturne",
               "ddragon_champion": "Nocturne",
+              "items": [
+                6653,
+                3020,
+                3157,
+                3089,
+                0,
+                0,
+                3363
+              ],
+              "role_bound_item": 0,
               "summoner_spells": [
                 4,
                 14
@@ -4787,6 +5447,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 1463.8,
+            "lobby_ranked": 10,
             "lp_change": -16,
             "rank_after": {
               "tier": "GOLD",
@@ -4798,7 +5460,13 @@
             "is_valor": false,
             "carry_score": 6.6,
             "is_mvp": false,
-            "is_ace": true
+            "is_ace": true,
+            "performance": {
+              "tier": "PLATINUM",
+              "division": "IV",
+              "display": "Platinum IV",
+              "score": 1656
+            }
           },
           {
             "match_id": "NA1_A3",
@@ -4839,6 +5507,16 @@
             "opponent": {
               "champion": "Khazix",
               "ddragon_champion": "Khazix",
+              "items": [
+                6653,
+                3020,
+                3157,
+                3089,
+                0,
+                0,
+                3363
+              ],
+              "role_bound_item": 0,
               "summoner_spells": [
                 4,
                 14
@@ -4848,6 +5526,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 1465.4,
+            "lobby_ranked": 10,
             "lp_change": 22,
             "rank_after": {
               "tier": "PLATINUM",
@@ -4859,7 +5539,13 @@
             "is_valor": false,
             "carry_score": 6.6,
             "is_mvp": true,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "PLATINUM",
+              "division": "IV",
+              "display": "Platinum IV",
+              "score": 1657
+            }
           },
           {
             "match_id": "NA1_A2",
@@ -4900,6 +5586,16 @@
             "opponent": {
               "champion": "Graves",
               "ddragon_champion": "Graves",
+              "items": [
+                6653,
+                3020,
+                3157,
+                3089,
+                0,
+                0,
+                3363
+              ],
+              "role_bound_item": 0,
               "summoner_spells": [
                 4,
                 14
@@ -4909,6 +5605,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 1463.2,
+            "lobby_ranked": 10,
             "lp_change": -18,
             "rank_after": {
               "tier": "GOLD",
@@ -4920,7 +5618,13 @@
             "is_valor": false,
             "carry_score": 0.1,
             "is_mvp": false,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "SILVER",
+              "division": "IV",
+              "display": "Silver IV",
+              "score": 875
+            }
           },
           {
             "match_id": "NA1_A1",
@@ -4961,6 +5665,16 @@
             "opponent": {
               "champion": "Viego",
               "ddragon_champion": "Viego",
+              "items": [
+                6653,
+                3020,
+                3157,
+                3089,
+                0,
+                0,
+                3363
+              ],
+              "role_bound_item": 0,
               "summoner_spells": [
                 4,
                 14
@@ -4970,6 +5684,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 1465.0,
+            "lobby_ranked": 10,
             "lp_change": -20,
             "rank_after": {
               "tier": "PLATINUM",
@@ -4981,7 +5697,13 @@
             "is_valor": false,
             "carry_score": 0.1,
             "is_mvp": false,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "SILVER",
+              "division": "IV",
+              "display": "Silver IV",
+              "score": 877
+            }
           }
         ],
         "snapshots": [
@@ -5061,6 +5783,12 @@
         "net_lp": 82,
         "lp_per_game": 20.5,
         "carry_score": 5.7,
+        "performance": {
+          "tier": "EMERALD",
+          "division": "I",
+          "display": "Emerald I",
+          "score": 2354
+        },
         "carry_breakdown": [
           {
             "key": "kda",
@@ -5193,6 +5921,16 @@
             "opponent": {
               "champion": "Camille",
               "ddragon_champion": "Camille",
+              "items": [
+                6653,
+                3020,
+                3157,
+                3089,
+                0,
+                0,
+                3363
+              ],
+              "role_bound_item": 0,
               "summoner_spells": [
                 4,
                 14
@@ -5202,6 +5940,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 2311.7,
+            "lobby_ranked": 10,
             "lp_change": 34,
             "rank_after": {
               "tier": "EMERALD",
@@ -5213,7 +5953,13 @@
             "is_valor": false,
             "carry_score": 6.5,
             "is_mvp": true,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "DIAMOND",
+              "division": "IV",
+              "display": "Diamond IV",
+              "score": 2492
+            }
           },
           {
             "match_id": "NA1_I3",
@@ -5254,6 +6000,16 @@
             "opponent": {
               "champion": "Garen",
               "ddragon_champion": "Garen",
+              "items": [
+                6653,
+                3020,
+                3157,
+                3089,
+                0,
+                0,
+                3363
+              ],
+              "role_bound_item": 0,
               "summoner_spells": [
                 4,
                 14
@@ -5263,6 +6019,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 2272.3,
+            "lobby_ranked": 10,
             "lp_change": 43,
             "rank_after": {
               "tier": "EMERALD",
@@ -5274,7 +6032,13 @@
             "is_valor": false,
             "carry_score": 6.5,
             "is_mvp": true,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "DIAMOND",
+              "division": "IV",
+              "display": "Diamond IV",
+              "score": 2452
+            }
           },
           {
             "match_id": "NA1_I2",
@@ -5315,6 +6079,16 @@
             "opponent": {
               "champion": "Jax",
               "ddragon_champion": "Jax",
+              "items": [
+                6653,
+                3020,
+                3157,
+                3089,
+                0,
+                0,
+                3363
+              ],
+              "role_bound_item": 0,
               "summoner_spells": [
                 4,
                 14
@@ -5324,6 +6098,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 2232.0,
+            "lobby_ranked": 10,
             "lp_change": -19,
             "rank_after": {
               "tier": "EMERALD",
@@ -5335,7 +6111,13 @@
             "is_valor": false,
             "carry_score": 0.2,
             "is_mvp": false,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "PLATINUM",
+              "division": "IV",
+              "display": "Platinum IV",
+              "score": 1656
+            }
           },
           {
             "match_id": "NA1_I1",
@@ -5376,6 +6158,16 @@
             "opponent": {
               "champion": "Darius",
               "ddragon_champion": "Darius",
+              "items": [
+                6653,
+                3020,
+                3157,
+                3089,
+                0,
+                0,
+                3363
+              ],
+              "role_bound_item": 0,
               "summoner_spells": [
                 4,
                 14
@@ -5385,6 +6177,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 2251.9,
+            "lobby_ranked": 10,
             "lp_change": 24,
             "rank_after": {
               "tier": "EMERALD",
@@ -5396,7 +6190,13 @@
             "is_valor": false,
             "carry_score": 9.7,
             "is_mvp": true,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "MASTER",
+              "division": null,
+              "display": "Master",
+              "score": 2816
+            }
           }
         ],
         "snapshots": [
@@ -5476,6 +6276,12 @@
         "net_lp": 30,
         "lp_per_game": 10.0,
         "carry_score": 4.4,
+        "performance": {
+          "tier": "GOLD",
+          "division": "III",
+          "display": "Gold III",
+          "score": 1356
+        },
         "carry_breakdown": [
           {
             "key": "kda",
@@ -5600,6 +6406,16 @@
             "opponent": {
               "champion": "Malzahar",
               "ddragon_champion": "Malzahar",
+              "items": [
+                6653,
+                3020,
+                3157,
+                3089,
+                0,
+                0,
+                3363
+              ],
+              "role_bound_item": 0,
               "summoner_spells": [
                 4,
                 14
@@ -5609,6 +6425,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 1429.0,
+            "lobby_ranked": 10,
             "lp_change": 24,
             "rank_after": {
               "tier": "GOLD",
@@ -5620,7 +6438,13 @@
             "is_valor": false,
             "carry_score": 6.5,
             "is_mvp": true,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "PLATINUM",
+              "division": "IV",
+              "display": "Platinum IV",
+              "score": 1609
+            }
           },
           {
             "match_id": "NA1_W2",
@@ -5661,6 +6485,16 @@
             "opponent": {
               "champion": "Fizz",
               "ddragon_champion": "Fizz",
+              "items": [
+                6653,
+                3020,
+                3157,
+                3089,
+                0,
+                0,
+                3363
+              ],
+              "role_bound_item": 0,
               "summoner_spells": [
                 4,
                 14
@@ -5670,6 +6504,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 1426.6,
+            "lobby_ranked": 10,
             "lp_change": -18,
             "rank_after": {
               "tier": "GOLD",
@@ -5681,7 +6517,13 @@
             "is_valor": false,
             "carry_score": 0.2,
             "is_mvp": false,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "SILVER",
+              "division": "IV",
+              "display": "Silver IV",
+              "score": 851
+            }
           },
           {
             "match_id": "NA1_W1",
@@ -5722,6 +6564,16 @@
             "opponent": {
               "champion": "Veigar",
               "ddragon_champion": "Veigar",
+              "items": [
+                6653,
+                3020,
+                3157,
+                3089,
+                0,
+                0,
+                3363
+              ],
+              "role_bound_item": 0,
               "summoner_spells": [
                 4,
                 14
@@ -5731,6 +6583,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 1428.4,
+            "lobby_ranked": 10,
             "lp_change": 24,
             "rank_after": {
               "tier": "GOLD",
@@ -5742,7 +6596,13 @@
             "is_valor": false,
             "carry_score": 6.5,
             "is_mvp": true,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "PLATINUM",
+              "division": "IV",
+              "display": "Platinum IV",
+              "score": 1608
+            }
           }
         ],
         "snapshots": [
@@ -5814,6 +6674,12 @@
         "net_lp": 82,
         "lp_per_game": 20.5,
         "carry_score": 8.3,
+        "performance": {
+          "tier": "PLATINUM",
+          "division": "I",
+          "display": "Platinum I",
+          "score": 1969
+        },
         "carry_breakdown": [
           {
             "key": "kda",
@@ -5940,6 +6806,16 @@
             "opponent": {
               "champion": "Milio",
               "ddragon_champion": "Milio",
+              "items": [
+                3870,
+                3158,
+                3504,
+                0,
+                0,
+                0,
+                3364
+              ],
+              "role_bound_item": 3870,
               "summoner_spells": [
                 4,
                 14
@@ -5949,6 +6825,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 1610.2,
+            "lobby_ranked": 10,
             "lp_change": 52,
             "rank_after": {
               "tier": "PLATINUM",
@@ -5960,7 +6838,13 @@
             "is_valor": false,
             "carry_score": 6.8,
             "is_mvp": true,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "PLATINUM",
+              "division": "II",
+              "display": "Platinum II",
+              "score": 1826
+            }
           },
           {
             "match_id": "NA1_S3",
@@ -6001,6 +6885,16 @@
             "opponent": {
               "champion": "Karma",
               "ddragon_champion": "Karma",
+              "items": [
+                3870,
+                3158,
+                3107,
+                0,
+                0,
+                0,
+                3364
+              ],
+              "role_bound_item": 3870,
               "summoner_spells": [
                 4,
                 14
@@ -6010,6 +6904,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 1524.0,
+            "lobby_ranked": 10,
             "lp_change": -18,
             "rank_after": {
               "tier": "GOLD",
@@ -6021,7 +6917,13 @@
             "is_valor": false,
             "carry_score": 6.8,
             "is_mvp": false,
-            "is_ace": true
+            "is_ace": true,
+            "performance": {
+              "tier": "PLATINUM",
+              "division": "III",
+              "display": "Platinum III",
+              "score": 1740
+            }
           },
           {
             "match_id": "NA1_S2",
@@ -6062,6 +6964,16 @@
             "opponent": {
               "champion": "Lulu",
               "ddragon_champion": "Lulu",
+              "items": [
+                3870,
+                3158,
+                3504,
+                0,
+                0,
+                0,
+                3364
+              ],
+              "role_bound_item": 3870,
               "summoner_spells": [
                 4,
                 14
@@ -6071,6 +6983,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 1543.8,
+            "lobby_ranked": 10,
             "lp_change": 24,
             "rank_after": {
               "tier": "GOLD",
@@ -6082,7 +6996,13 @@
             "is_valor": false,
             "carry_score": 9.8,
             "is_mvp": true,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "EMERALD",
+              "division": "III",
+              "display": "Emerald III",
+              "score": 2120
+            }
           },
           {
             "match_id": "NA1_S1",
@@ -6123,6 +7043,16 @@
             "opponent": {
               "champion": "Nautilus",
               "ddragon_champion": "Nautilus",
+              "items": [
+                3870,
+                3117,
+                3190,
+                0,
+                0,
+                0,
+                3364
+              ],
+              "role_bound_item": 3870,
               "summoner_spells": [
                 4,
                 14
@@ -6132,6 +7062,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 1613.4,
+            "lobby_ranked": 10,
             "lp_change": 24,
             "rank_after": {
               "tier": "GOLD",
@@ -6143,7 +7075,13 @@
             "is_valor": false,
             "carry_score": 9.8,
             "is_mvp": true,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "EMERALD",
+              "division": "III",
+              "display": "Emerald III",
+              "score": 2189
+            }
           }
         ],
         "snapshots": [
@@ -6223,6 +7161,12 @@
         "net_lp": 71,
         "lp_per_game": 23.67,
         "carry_score": 8.6,
+        "performance": {
+          "tier": "PLATINUM",
+          "division": "II",
+          "display": "Platinum II",
+          "score": 1863
+        },
         "carry_breakdown": [
           {
             "key": "kda",
@@ -6339,6 +7283,16 @@
             "opponent": {
               "champion": "Urgot",
               "ddragon_champion": "Urgot",
+              "items": [
+                6653,
+                3020,
+                3157,
+                3089,
+                0,
+                0,
+                3363
+              ],
+              "role_bound_item": 0,
               "summoner_spells": [
                 4,
                 14
@@ -6348,6 +7302,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 1429.6,
+            "lobby_ranked": 10,
             "lp_change": 24,
             "rank_after": {
               "tier": "GOLD",
@@ -6359,7 +7315,13 @@
             "is_valor": false,
             "carry_score": 6.5,
             "is_mvp": true,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "PLATINUM",
+              "division": "IV",
+              "display": "Platinum IV",
+              "score": 1610
+            }
           },
           {
             "match_id": "NA1_D2",
@@ -6400,6 +7362,16 @@
             "opponent": {
               "champion": "Mordekaiser",
               "ddragon_champion": "Mordekaiser",
+              "items": [
+                6653,
+                3020,
+                3157,
+                3089,
+                0,
+                0,
+                3363
+              ],
+              "role_bound_item": 0,
               "summoner_spells": [
                 4,
                 14
@@ -6409,6 +7381,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 1427.2,
+            "lobby_ranked": 10,
             "lp_change": 24,
             "rank_after": {
               "tier": "GOLD",
@@ -6420,7 +7394,13 @@
             "is_valor": false,
             "carry_score": 9.7,
             "is_mvp": true,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "PLATINUM",
+              "division": "I",
+              "display": "Platinum I",
+              "score": 1991
+            }
           },
           {
             "match_id": "NA1_D1",
@@ -6461,6 +7441,16 @@
             "opponent": {
               "champion": "Sett",
               "ddragon_champion": "Sett",
+              "items": [
+                6653,
+                3020,
+                3157,
+                3089,
+                0,
+                0,
+                3363
+              ],
+              "role_bound_item": 0,
               "summoner_spells": [
                 4,
                 14
@@ -6470,6 +7460,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 1424.8,
+            "lobby_ranked": 10,
             "lp_change": 23,
             "rank_after": {
               "tier": "SILVER",
@@ -6481,7 +7473,13 @@
             "is_valor": false,
             "carry_score": 9.7,
             "is_mvp": true,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "PLATINUM",
+              "division": "I",
+              "display": "Platinum I",
+              "score": 1989
+            }
           }
         ],
         "snapshots": [
@@ -6553,6 +7551,12 @@
         "net_lp": 95,
         "lp_per_game": 19.0,
         "carry_score": 9.0,
+        "performance": {
+          "tier": "GRANDMASTER",
+          "division": null,
+          "display": "Grandmaster",
+          "score": 3323
+        },
         "carry_breakdown": [
           {
             "key": "kda",
@@ -6685,6 +7689,16 @@
             "opponent": {
               "champion": "Lucian",
               "ddragon_champion": "Lucian",
+              "items": [
+                6653,
+                3020,
+                3157,
+                3089,
+                0,
+                0,
+                3363
+              ],
+              "role_bound_item": 0,
               "summoner_spells": [
                 4,
                 14
@@ -6694,6 +7708,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 2636.0,
+            "lobby_ranked": 10,
             "lp_change": 35,
             "rank_after": {
               "tier": "DIAMOND",
@@ -6705,7 +7721,13 @@
             "is_valor": false,
             "carry_score": 6.4,
             "is_mvp": true,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "MASTER",
+              "division": null,
+              "display": "Master",
+              "score": 2804
+            }
           },
           {
             "match_id": "NA1_C4",
@@ -6746,6 +7768,16 @@
             "opponent": {
               "champion": "Ashe",
               "ddragon_champion": "Ashe",
+              "items": [
+                6653,
+                3020,
+                3157,
+                3089,
+                0,
+                0,
+                3363
+              ],
+              "role_bound_item": 0,
               "summoner_spells": [
                 4,
                 14
@@ -6755,6 +7787,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 2947.5,
+            "lobby_ranked": 10,
             "lp_change": 27,
             "rank_after": {
               "tier": "DIAMOND",
@@ -6766,7 +7800,13 @@
             "is_valor": false,
             "carry_score": 9.6,
             "is_mvp": true,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "GRANDMASTER",
+              "division": null,
+              "display": "Grandmaster",
+              "score": 3500
+            }
           },
           {
             "match_id": "NA1_C3",
@@ -6807,6 +7847,16 @@
             "opponent": {
               "champion": "Jhin",
               "ddragon_champion": "Jhin",
+              "items": [
+                6653,
+                3020,
+                3157,
+                3089,
+                0,
+                0,
+                3363
+              ],
+              "role_bound_item": 0,
               "summoner_spells": [
                 4,
                 14
@@ -6816,6 +7866,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 2728.8,
+            "lobby_ranked": 10,
             "lp_change": -18,
             "rank_after": {
               "tier": "DIAMOND",
@@ -6827,7 +7879,13 @@
             "is_valor": false,
             "carry_score": 9.6,
             "is_mvp": false,
-            "is_ace": true
+            "is_ace": true,
+            "performance": {
+              "tier": "MASTER",
+              "division": null,
+              "display": "Master",
+              "score": 3281
+            }
           },
           {
             "match_id": "NA1_C2",
@@ -6868,6 +7926,16 @@
             "opponent": {
               "champion": "Caitlyn",
               "ddragon_champion": "Caitlyn",
+              "items": [
+                6653,
+                3020,
+                3157,
+                3089,
+                0,
+                0,
+                3363
+              ],
+              "role_bound_item": 0,
               "summoner_spells": [
                 4,
                 14
@@ -6877,6 +7945,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 2874.6,
+            "lobby_ranked": 10,
             "lp_change": 26,
             "rank_after": {
               "tier": "DIAMOND",
@@ -6888,7 +7958,13 @@
             "is_valor": false,
             "carry_score": 9.6,
             "is_mvp": true,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "GRANDMASTER",
+              "division": null,
+              "display": "Grandmaster",
+              "score": 3427
+            }
           },
           {
             "match_id": "NA1_C1",
@@ -6929,6 +8005,16 @@
             "opponent": {
               "champion": "KaiSa",
               "ddragon_champion": "KaiSa",
+              "items": [
+                6653,
+                3020,
+                3157,
+                3089,
+                0,
+                0,
+                3363
+              ],
+              "role_bound_item": 0,
               "summoner_spells": [
                 4,
                 14
@@ -6938,6 +8024,8 @@
               "secondary_style": 8200,
               "champ_level": 15
             },
+            "lobby_avg": 3052.0,
+            "lobby_ranked": 10,
             "lp_change": 25,
             "rank_after": {
               "tier": "DIAMOND",
@@ -6949,7 +8037,13 @@
             "is_valor": false,
             "carry_score": 9.6,
             "is_mvp": true,
-            "is_ace": false
+            "is_ace": false,
+            "performance": {
+              "tier": "CHALLENGER",
+              "division": null,
+              "display": "Challenger",
+              "score": 3604
+            }
           }
         ],
         "snapshots": [

@@ -66,6 +66,12 @@ DEFAULT_KP_CEILING = 0.70
 DEFAULT_UTILITY_CC_WEIGHT = 200.0
 DEFAULT_UTILITY_MIT_WEIGHT = 0.25
 DEFAULT_CARRY_ROLE = "MIDDLE"
+DEFAULT_PERFORMANCE_LP_PER_POINT = 120.0
+DEFAULT_PERFORMANCE_GM_LP = 500
+DEFAULT_PERFORMANCE_CHALL_LP = 800
+DEFAULT_PERFORMANCE_MIN_RANKED = 4
+MAX_LOBBY_LOOKUPS_PER_RUN = 8
+MAX_LOBBY_RETRY_ATTEMPTS = 3
 CARRY_STAT_META: tuple[tuple[str, str], ...] = (
     ("kda", "KDA"),
     ("kp", "Kill participation"),
@@ -675,7 +681,141 @@ def _extract_participant_loadout(participant: dict[str, Any]) -> dict[str, Any]:
 
 def _game_needs_details_backfill(game_record: dict[str, Any]) -> bool:
     """Return True if an older saved game is missing any rich match detail fields."""
-    return any(k not in game_record for k in _DETAIL_KEYS)
+    if any(k not in game_record for k in _DETAIL_KEYS):
+        return True
+    opp = game_record.get("opponent")
+    if isinstance(opp, dict) and ("items" not in opp or "role_bound_item" not in opp):
+        return True
+    return False
+
+
+def _game_needs_lobby_lookup(game_record: dict[str, Any]) -> bool:
+    """Return True if a game still needs a lobby average rank lookup (or retry)."""
+    if "lobby_ranked" not in game_record:
+        return True
+    attempts = int(game_record.get("lobby_attempts", 0) or 0)
+    return 0 < attempts < MAX_LOBBY_RETRY_ATTEMPTS
+
+
+def performance_score_to_rank(score: float, perf_cfg: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Convert a numeric performance score (>= 0) into a display rank without LP."""
+    cfg = perf_cfg if isinstance(perf_cfg, dict) else {}
+    gm_lp = float(cfg.get("grandmaster_lp", DEFAULT_PERFORMANCE_GM_LP))
+    chall_lp = float(cfg.get("challenger_lp", DEFAULT_PERFORMANCE_CHALL_LP))
+    s = max(0.0, float(score))
+    if s >= APEX_BASE:
+        apex_lp = s - APEX_BASE
+        if apex_lp >= chall_lp:
+            tier = "CHALLENGER"
+            display = "Challenger"
+        elif apex_lp >= gm_lp:
+            tier = "GRANDMASTER"
+            display = "Grandmaster"
+        else:
+            tier = "MASTER"
+            display = "Master"
+        return {"tier": tier, "division": None, "display": display, "score": round(s)}
+
+    tiers = ("IRON", "BRONZE", "SILVER", "GOLD", "PLATINUM", "EMERALD", "DIAMOND")
+    divs = ("IV", "III", "II", "I")
+    tier_idx = min(len(tiers) - 1, int(s // 400))
+    div_idx = min(3, int((s % 400) // 100))
+    tier = tiers[tier_idx]
+    div = divs[div_idx]
+    return {"tier": tier, "division": div, "display": f"{tier.capitalize()} {div}", "score": round(s)}
+
+
+def compute_performance_score(
+    lobby_avg: float,
+    carry_score: float,
+    perf_cfg: dict[str, Any] | None = None,
+) -> float:
+    """Compute numeric Performance score clamped at >= 0."""
+    cfg = perf_cfg if isinstance(perf_cfg, dict) else {}
+    lp_per_pt = float(cfg.get("lp_per_point", DEFAULT_PERFORMANCE_LP_PER_POINT))
+    return max(0.0, float(lobby_avg) + (float(carry_score) - 5.0) * lp_per_pt)
+
+
+def _lookup_match_lobby_ranks(
+    client: RiotAPIClient,
+    participants: list[dict[str, Any]],
+    queue_type: str,
+    run_rank_cache: dict[str, int | None],
+    min_ranked: int,
+) -> tuple[float | None, int, bool]:
+    """Look up solo rank for each participant through the rate limiter; never raises non-auth errors."""
+    scores: list[int] = []
+    errors = 0
+    for p in participants:
+        p_puuid = p.get("puuid")
+        if not isinstance(p_puuid, str) or not p_puuid:
+            continue
+        if p_puuid in run_rank_cache:
+            cached = run_rank_cache[p_puuid]
+            if cached is not None:
+                scores.append(cached)
+            continue
+        try:
+            entry = client.get_solo_rank_by_puuid(p_puuid, queue_type)
+            if entry is not None:
+                sc = rank_to_score(entry["tier"], entry["rank"], entry["leaguePoints"])
+                run_rank_cache[p_puuid] = sc
+                scores.append(sc)
+            else:
+                run_rank_cache[p_puuid] = None
+        except RiotAuthError:
+            raise
+        except Exception:
+            errors += 1
+            continue
+
+    lobby_ranked = len(scores)
+    if lobby_ranked >= min_ranked:
+        return round(sum(scores) / lobby_ranked, 1), lobby_ranked, False
+    if errors == 0:
+        return None, lobby_ranked, False
+    return None, lobby_ranked, True
+
+
+def _apply_lobby_result_to_game(
+    game_rec: dict[str, Any],
+    lobby_avg: float | None,
+    lobby_ranked: int,
+    incomplete: bool,
+) -> None:
+    game_rec["lobby_avg"] = lobby_avg
+    game_rec["lobby_ranked"] = lobby_ranked
+    if incomplete:
+        game_rec["lobby_attempts"] = int(game_rec.get("lobby_attempts", 0) or 0) + 1
+    else:
+        game_rec.pop("lobby_attempts", None)
+
+
+def _player_rank_score_at_game(
+    game_rec: dict[str, Any],
+    snapshots: list[dict[str, Any]],
+    current_rank: dict[str, Any] | None,
+    start_rank: dict[str, Any] | None,
+) -> float | None:
+    rank_after = game_rec.get("rank_after")
+    if isinstance(rank_after, dict) and rank_after.get("score") is not None:
+        return float(rank_after["score"])
+    ranked_snaps = [s for s in snapshots if s.get("score") is not None]
+    if ranked_snaps:
+        end_ms = game_rec.get("game_end_ms")
+        if end_ms is not None:
+            end_ep = float(end_ms) / 1000.0
+        else:
+            end_ep = (float(game_rec.get("game_start_ms", 0)) / 1000.0) + float(game_rec.get("game_duration", 0))
+        before = [s for s in ranked_snaps if float(s.get("epoch", 0)) <= end_ep]
+        if before:
+            return float(before[-1]["score"])
+        return float(ranked_snaps[0]["score"])
+    if current_rank is not None and current_rank.get("score") is not None:
+        return float(current_rank["score"])
+    if start_rank is not None and start_rank.get("score") is not None:
+        return float(start_rank["score"])
+    return None
 
 
 def _extract_player_game(
@@ -717,6 +857,8 @@ def _extract_player_game(
                 opponent = {
                     "champion": opp_champ,
                     "ddragon_champion": normalize_ddragon_champion(opp_champ),
+                    "items": opp_loadout["items"],
+                    "role_bound_item": opp_loadout["role_bound_item"],
                     "summoner_spells": opp_loadout["summoner_spells"],
                     "keystone_rune": opp_loadout["keystone_rune"],
                     "primary_style": opp_loadout["primary_style"],
@@ -1206,11 +1348,14 @@ def _compute_player_summary(
         key=lambda c: (-c["games"], -c["wins"], -c["kda"], c["champion"]),
     )[:3]
 
-    # Carry Score (0 to 10 per game, averaged across scorable games)
+    # Carry Score & Performance (0 to 10 per game, plus lobby-adjusted Performance rank)
     scoring_cfg = config.get("scoring")
+    perf_cfg = config.get("performance") if isinstance(config.get("performance"), dict) else {}
+    min_ranked = int(perf_cfg.get("min_ranked_players", DEFAULT_PERFORMANCE_MIN_RANKED))
     weights, _, _, _, _, _, default_role = _resolve_carry_config(scoring_cfg)
 
     game_scores: list[float] = []
+    perf_scores: list[float] = []
     scored_components: list[dict[str, float]] = []
     mvp_count = 0
     ace_count = 0
@@ -1218,6 +1363,7 @@ def _compute_player_summary(
     for g in enriched_games:
         res = score_game_for_player(g.get("match_players"), scoring_cfg)
         g.pop("match_players", None)  # Never copy raw 10-player stats into site/data.json
+        g.pop("lobby_attempts", None)
         if res is not None:
             g["carry_score"] = res["score"]
             g["is_mvp"] = res["is_mvp"]
@@ -1228,13 +1374,33 @@ def _compute_player_summary(
                 mvp_count += 1
             if res["is_ace"]:
                 ace_count += 1
+
+            lobby_ranked = int(g.get("lobby_ranked") or 0)
+            lobby_avg = g.get("lobby_avg")
+            if lobby_ranked >= min_ranked and lobby_avg is not None:
+                base_score: float | None = float(lobby_avg)
+            else:
+                base_score = _player_rank_score_at_game(g, snapshots, current_rank, start_rank)
+
+            if base_score is not None:
+                perf_val = compute_performance_score(base_score, res["score"], perf_cfg)
+                g["performance"] = performance_score_to_rank(perf_val, perf_cfg)
+                perf_scores.append(perf_val)
+            else:
+                g["performance"] = None
         else:
             g["carry_score"] = None
             g["is_mvp"] = False
             g["is_ace"] = False
+            g["performance"] = None
 
     carry_score: float | None = (
         round(sum(game_scores) / len(game_scores), 1) if game_scores else None
+    )
+    avg_performance: dict[str, Any] | None = (
+        performance_score_to_rank(sum(perf_scores) / len(perf_scores), perf_cfg)
+        if perf_scores
+        else None
     )
 
     effective_role = main_role if (main_role and main_role in weights) else default_role
@@ -1278,6 +1444,7 @@ def _compute_player_summary(
         "net_lp": net_lp,
         "lp_per_game": lp_per_game,
         "carry_score": carry_score,
+        "performance": avg_performance,
         "carry_breakdown": carry_breakdown,
         "stats": {
             "games": num_games,
@@ -1796,6 +1963,11 @@ def run_tracker(
     queue_type = str(t_cfg["queue_type"])
 
     run_match_cache: dict[str, dict[str, Any]] = {}
+    run_rank_cache: dict[str, int | None] = {}
+    run_lobby_cache: dict[str, tuple[float | None, int, bool]] = {}
+    lobby_lookups_this_run: set[str] = set()
+    perf_cfg = config.get("performance") if isinstance(config.get("performance"), dict) else {}
+    min_ranked = int(perf_cfg.get("min_ranked_players", DEFAULT_PERFORMANCE_MIN_RANKED))
     configured_keys: list[str] = []
 
     for raw_cfg in config["players"]:
@@ -1845,6 +2017,7 @@ def run_tracker(
 
             rank_entry = client.get_solo_rank_by_puuid(puuid, queue_type)
             new_snap = _snapshot_from_rank_entry(rank_entry, now_dt, is_final=is_final_run)
+            run_rank_cache[puuid] = new_snap["score"]
 
             snapshots: list[dict[str, Any]] = p_state.setdefault("snapshots", [])
             if not snapshots or _snapshot_signature(snapshots[-1]) != _snapshot_signature(new_snap):
@@ -1863,12 +2036,62 @@ def run_tracker(
                     if saved_id not in seen_candidates and _game_needs_details_backfill(saved_rec):
                         candidate_ids.append(saved_id)
                         seen_candidates.add(saved_id)
+                lobby_backfill_ids = [
+                    saved_id
+                    for saved_id, saved_rec in sorted(
+                        known_games.items(),
+                        key=lambda kv: -int(kv[1].get("game_start_ms", 0)),
+                    )
+                    if saved_id not in seen_candidates and _game_needs_lobby_lookup(saved_rec)
+                ]
+                for saved_id in lobby_backfill_ids:
+                    candidate_ids.append(saved_id)
+                    seen_candidates.add(saved_id)
 
                 for match_id in candidate_ids:
                     if match_id in skipped_set:
                         continue
-                    is_backfill = match_id in known_games
-                    if is_backfill and not _game_needs_details_backfill(known_games[match_id]):
+                    is_known = match_id in known_games
+                    needs_details = (not is_known) or _game_needs_details_backfill(known_games[match_id])
+                    needs_lobby = (not is_known) or _game_needs_lobby_lookup(known_games[match_id])
+                    if is_known and not needs_details and not needs_lobby:
+                        continue
+
+                    if is_known and not needs_details and needs_lobby:
+                        # Lobby-only backfill: respect 8-game cap and never mark player with error
+                        if match_id in run_lobby_cache:
+                            l_avg, l_cnt, l_inc = run_lobby_cache[match_id]
+                            _apply_lobby_result_to_game(known_games[match_id], l_avg, l_cnt, l_inc)
+                            continue
+                        if len(lobby_lookups_this_run) >= MAX_LOBBY_LOOKUPS_PER_RUN:
+                            continue
+                        try:
+                            if match_id not in run_match_cache:
+                                fetched = client.get_match(match_id)
+                                if (
+                                    not isinstance(fetched, dict)
+                                    or not isinstance(fetched.get("info"), dict)
+                                    or not isinstance(fetched["info"].get("participants"), list)
+                                ):
+                                    raise RiotAPIError("Unexpected match payload from Riot API")
+                                run_match_cache[match_id] = fetched
+                            participants = run_match_cache[match_id]["info"]["participants"]
+                            lobby_lookups_this_run.add(match_id)
+                            l_avg, l_cnt, l_inc = _lookup_match_lobby_ranks(
+                                client, participants, queue_type, run_rank_cache, min_ranked
+                            )
+                            run_lobby_cache[match_id] = (l_avg, l_cnt, l_inc)
+                            _apply_lobby_result_to_game(known_games[match_id], l_avg, l_cnt, l_inc)
+                        except RiotAuthError:
+                            raise
+                        except Exception:
+                            existing_rec = known_games[match_id]
+                            _apply_lobby_result_to_game(
+                                existing_rec,
+                                existing_rec.get("lobby_avg"),
+                                int(existing_rec.get("lobby_ranked", 0) or 0),
+                                True,
+                            )
                         continue
 
                     try:
@@ -1886,13 +2109,28 @@ def run_tracker(
                         info = match_data["info"]
                         participants = info["participants"]
 
-                        if is_backfill:
+                        if is_known:
                             record = _extract_player_game(match_id, match_data, puuid)
                             if record is not None:
                                 existing_rec = known_games[match_id]
                                 for dk in _DETAIL_KEYS:
                                     if dk not in existing_rec:
                                         existing_rec[dk] = record[dk]
+                                if isinstance(existing_rec.get("opponent"), dict) and isinstance(record.get("opponent"), dict):
+                                    for opp_k in ("items", "role_bound_item"):
+                                        if opp_k not in existing_rec["opponent"]:
+                                            existing_rec["opponent"][opp_k] = record["opponent"][opp_k]
+                            if _game_needs_lobby_lookup(known_games[match_id]):
+                                if match_id in run_lobby_cache:
+                                    l_avg, l_cnt, l_inc = run_lobby_cache[match_id]
+                                    _apply_lobby_result_to_game(known_games[match_id], l_avg, l_cnt, l_inc)
+                                elif len(lobby_lookups_this_run) < MAX_LOBBY_LOOKUPS_PER_RUN:
+                                    lobby_lookups_this_run.add(match_id)
+                                    l_avg, l_cnt, l_inc = _lookup_match_lobby_ranks(
+                                        client, participants, queue_type, run_rank_cache, min_ranked
+                                    )
+                                    run_lobby_cache[match_id] = (l_avg, l_cnt, l_inc)
+                                    _apply_lobby_result_to_game(known_games[match_id], l_avg, l_cnt, l_inc)
                             continue
 
                         if _is_remake(info, participants):
@@ -1910,6 +2148,16 @@ def run_tracker(
                         record = _extract_player_game(match_id, match_data, puuid)
                         if record is not None:
                             known_games[match_id] = record
+                            if match_id in run_lobby_cache:
+                                l_avg, l_cnt, l_inc = run_lobby_cache[match_id]
+                                _apply_lobby_result_to_game(record, l_avg, l_cnt, l_inc)
+                            elif len(lobby_lookups_this_run) < MAX_LOBBY_LOOKUPS_PER_RUN:
+                                lobby_lookups_this_run.add(match_id)
+                                l_avg, l_cnt, l_inc = _lookup_match_lobby_ranks(
+                                    client, participants, queue_type, run_rank_cache, min_ranked
+                                )
+                                run_lobby_cache[match_id] = (l_avg, l_cnt, l_inc)
+                                _apply_lobby_result_to_game(record, l_avg, l_cnt, l_inc)
                     except RiotAuthError:
                         raise
                     except Exception:

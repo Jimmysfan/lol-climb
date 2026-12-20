@@ -186,6 +186,7 @@
     img.className = "aegis-icon";
     img.width = sz;
     img.height = sz;
+    img.addEventListener("error", () => img.remove());
     return img;
   }
 
@@ -524,7 +525,9 @@
     return wrap;
   }
 
-  function buildItemsBlock(items, roleBoundItem) {
+  const PERF_TOOLTIP = "Estimated from Carry Score and the average rank in this lobby. Not an official rank.";
+
+  function buildItemsBlock(items, roleBoundItem, extraClass) {
     const list = Array.isArray(items) ? items : [0, 0, 0, 0, 0, 0, 0];
     const orderedIds = [
       Number(list[0] || 0),
@@ -536,7 +539,7 @@
       Number(list[5] || 0),
       Number(roleBoundItem || 0),
     ];
-    const grid = el("div", "items-grid-4x2");
+    const grid = el("div", `items-grid-4x2${extraClass ? ` ${extraClass}` : ""}`);
 
     orderedIds.forEach((id, idx) => {
       const slot = el("div", "item-slot");
@@ -554,6 +557,19 @@
       grid.appendChild(slot);
     });
     return grid;
+  }
+
+  function buildPerformanceNode(perf, compact) {
+    const wrap = el("div", "match-perf-stack");
+    if (!perf || !perf.display) return wrap;
+    wrap.title = PERF_TOOLTIP;
+    wrap.appendChild(el("span", "match-perf-label", "Performance"));
+    const rankLine = el("span", "match-perf-rank");
+    const crest = createRankCrest(perf.tier, "match-perf-crest", compact ? 15 : 17);
+    if (crest) rankLine.appendChild(crest);
+    rankLine.appendChild(el("span", tierClassName(perf.tier), perf.display));
+    wrap.appendChild(rankLine);
+    return wrap;
   }
 
   function buildLpCellNode(g, player) {
@@ -754,6 +770,12 @@
     return { lpLeaderKeys, carryLeaderKeys };
   }
 
+  // Columns are hidden on narrower screens, so the open row must span only the visible ones.
+  function visibleColumnCount() {
+    const heads = Array.from(document.querySelectorAll(".lb-table thead th"));
+    return heads.filter((th) => getComputedStyle(th).display !== "none").length || 13;
+  }
+
   function buildExpandedRow(player, colCount, payload) {
     const tr = el("tr", "expanded-row");
     const td = el("td");
@@ -793,6 +815,15 @@
       addStripItem("Peak rank", peakWrap);
     } else {
       addStripItem("Peak rank", "Unranked");
+    }
+
+    if (player.performance && player.performance.display) {
+      const perfWrap = el("span", "strip-val");
+      perfWrap.title = PERF_TOOLTIP;
+      const pCrest = createRankCrest(player.performance.tier, "fact-crest", 16);
+      if (pCrest) perfWrap.appendChild(pCrest);
+      perfWrap.appendChild(el("span", tierClassName(player.performance.tier), player.performance.display));
+      addStripItem("Performance", perfWrap);
     }
 
     const roleName = player.stats.main_role ? (ROLE_LABELS[player.stats.main_role] || player.stats.main_role) : "None yet";
@@ -843,14 +874,18 @@
 
           const line2 = el("div", "match-line2");
           line2.appendChild(buildItemsBlock(g.items, g.role_bound_item));
-          const timeSpan = el("span", "match-time", `${formatTimeAgo(g.game_start_ms, nowMs)} (${formatDuration(g.game_duration)})`);
-          line2.appendChild(timeSpan);
+          line2.appendChild(buildPerformanceNode(g.performance, true));
+          const timeStack = el("div", "match-time-stack");
+          timeStack.appendChild(el("span", "match-time", formatTimeAgo(g.game_start_ms, nowMs)));
+          timeStack.appendChild(el("span", "match-dur", formatDuration(g.game_duration)));
+          line2.appendChild(timeStack);
 
           row.appendChild(line1);
           row.appendChild(line2);
         } else {
           row.appendChild(el("span", "match-time", formatTimeAgo(g.game_start_ms, nowMs)));
           row.appendChild(el("span", "match-dur", formatDuration(g.game_duration)));
+          row.appendChild(buildItemsBlock(g.items, g.role_bound_item, "match-our-build"));
           row.appendChild(buildLoadoutSide(cName, g.summoner_spells, g.keystone_rune, g.secondary_style, false));
           row.appendChild(el("span", "match-vs", g.opponent ? "vs" : ""));
           if (g.opponent && g.opponent.champion) {
@@ -858,8 +893,10 @@
             row.appendChild(
               buildLoadoutSide(oName, g.opponent.summoner_spells, g.opponent.keystone_rune, g.opponent.secondary_style, true)
             );
+            row.appendChild(buildItemsBlock(g.opponent.items, g.opponent.role_bound_item, "match-opp-build"));
           } else {
             row.appendChild(el("span", "match-muted", ""));
+            row.appendChild(el("span", "match-opp-build", ""));
           }
 
           const kdaStack = el("div", "match-kda-stack");
@@ -868,7 +905,7 @@
           row.appendChild(kdaStack);
 
           row.appendChild(buildMatchScoreNode(g));
-          row.appendChild(buildItemsBlock(g.items, g.role_bound_item));
+          row.appendChild(buildPerformanceNode(g.performance, false));
           row.appendChild(buildLpCellNode(g, player));
         }
 
@@ -942,7 +979,7 @@
     const isFinalLocked = payload.phase === "finished" || Boolean(payload.frozen);
     const maxGames = Math.max(1, ...playersList.map((p) => Number(p.stats.games || 0)));
     const minGames = Number((payload.tournament && payload.tournament.min_games) || 3);
-    const colCount = 13;
+    const colCount = visibleColumnCount();
 
     sortedPlayers.forEach((p, idx) => {
       const isExpanded = state.expandedKey === p.key;
@@ -1097,7 +1134,7 @@
       // 6..13. Remaining columns (or quiet "No games yet" across all 8)
       if (p.stats.games === 0) {
         const tdQuiet = el("td", "cell-no-games", "No games yet");
-        tdQuiet.colSpan = 8;
+        tdQuiet.colSpan = Math.max(1, colCount - 5);
         tr.appendChild(tdQuiet);
       } else {
         // 5. Trend
@@ -1902,6 +1939,11 @@
           state.lastIsPhone = isPhoneNow;
           if (state.expandedKey) renderLeaderboard(state.payload);
         }
+        const openCell = document.querySelector(".expanded-row > td");
+        if (openCell) openCell.colSpan = visibleColumnCount();
+        document.querySelectorAll(".lb-row > .cell-no-games").forEach((td) => {
+          td.colSpan = Math.max(1, visibleColumnCount() - 5);
+        });
         if (state.payload) renderClimbChart(state.payload);
       }, 120);
     });

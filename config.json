@@ -103,5 +103,11 @@
         "util": 15
       }
     }
+  },
+  "performance": {
+    "lp_per_point": 120,
+    "grandmaster_lp": 500,
+    "challenger_lp": 800,
+    "min_ranked_players": 4
   }
 }
