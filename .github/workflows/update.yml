@@ -4,6 +4,13 @@ on:
   schedule:
     - cron: '4,14,24,34,44,54 * * * *'
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - 'tracker.py'
+      - 'config.json'
+      - '.github/workflows/update.yml'
 
 permissions:
   contents: write
@@ -23,6 +30,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
+        with:
+          ref: main
 
       - name: Run tracker
         env:
@@ -39,6 +48,7 @@ jobs:
             echo "No data changes to commit."
           else
             git commit -m "Update LoL Climb Race data"
+            git pull --rebase origin main
             git push
           fi
 
