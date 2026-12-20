@@ -18,7 +18,7 @@
   "phase": "active",
   "frozen": false,
   "frozen_at": null,
-  "last_updated": "2026-12-20T15:35:18.326498-06:00",
+  "last_updated": "2026-12-20T15:40:21.521412-06:00",
   "leaders": {
     "lp_race": null,
     "all_around": null
@@ -780,7 +780,7 @@
         "champion": "Caitlyn",
         "ddragon_champion": "Caitlyn",
         "started_ms": 1797801521460,
-        "checked_ms": 1797802518326,
+        "checked_ms": 1797802821521,
         "match_id": "NA1_5702426644"
       },
       "eligible": false,
