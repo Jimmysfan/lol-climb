@@ -54,10 +54,18 @@
     chartMode: "lp",
     awardTab: "today",
     expandedKey: null,
+    closingRows: new Map(),
+    openingJob: null,
+    chartTooltipEntered: false,
+    lastAwardTabIndex: 0,
     hoveredKey: null,
     countdownTimer: null,
     chartRenderFn: null,
   };
+
+  function prefersReducedMotion() {
+    return Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
 
   function el(tag, className, text) {
     const node = document.createElement(tag);
@@ -813,12 +821,16 @@
     return heads.filter((th) => getComputedStyle(th).display !== "none").length || 13;
   }
 
-  function buildExpandedRow(player, colCount, payload) {
+  function buildExpandedRow(player, colCount, payload, startOpen) {
     const tr = el("tr", "expanded-row");
+    tr.dataset.playerKey = player.key;
     const td = el("td");
     td.colSpan = colCount;
 
+    const collapse = el("div", `expanded-collapse${startOpen ? " is-open" : ""}`);
+    const clip = el("div", "expanded-clip");
     const inner = el("div", "expanded-inner");
+    const body = el("div", "expanded-body");
     const nowMs = getReferenceNowMs(payload);
     const isPhone = window.innerWidth <= 768;
 
@@ -883,15 +895,21 @@
       vWrap.appendChild(el("span", "", `x${player.stats.valor_count}`));
       addStripItem("Valor wins", vWrap);
     }
-    inner.appendChild(strip);
+    body.appendChild(strip);
 
     // 2. Scrollable match list
     if (allGames.length === 0) {
-      inner.appendChild(el("div", "match-muted", "No games played yet"));
+      body.appendChild(el("div", "match-muted", "No games played yet"));
     } else {
       const scroll = el("div", "match-scroll");
       allGames.forEach((g) => {
         const row = el("div", `match-row${g.win ? "" : " is-loss"}`);
+        const outcomeWord = g.win ? "Win" : "Loss";
+        const wlBar = el("span", "match-wl-bar");
+        wlBar.title = outcomeWord;
+        wlBar.setAttribute("aria-hidden", "true");
+        row.appendChild(wlBar);
+        row.appendChild(el("span", "sr-only", outcomeWord));
         const cName = g.ddragon_champion || g.champion || "Unknown";
         const kdaVal = (Number(g.kills) + Number(g.assists)) / Math.max(1, Number(g.deaths));
         const kpVal = g.team_kills > 0 ? (Number(g.kills) + Number(g.assists)) / Number(g.team_kills) : 0;
@@ -959,7 +977,7 @@
 
         scroll.appendChild(row);
       });
-      inner.appendChild(scroll);
+      body.appendChild(scroll);
     }
 
     // 3. Carry Score breakdown below the list
@@ -995,14 +1013,210 @@
       });
       bdBlock.appendChild(bdGrid);
     }
-    inner.appendChild(bdBlock);
+    body.appendChild(bdBlock);
 
-    td.appendChild(inner);
+    inner.appendChild(body);
+    clip.appendChild(inner);
+    collapse.appendChild(clip);
+    td.appendChild(collapse);
     tr.appendChild(td);
     return tr;
   }
 
+  function cleanupExpandedAnimations() {
+    state.closingRows.forEach((entry) => {
+      clearTimeout(entry.timer);
+      if (entry.collapse && entry.onEnd) {
+        entry.collapse.removeEventListener("transitionend", entry.onEnd);
+      }
+    });
+    state.closingRows.clear();
+    if (state.openingJob) {
+      clearTimeout(state.openingJob.timer);
+      if (state.openingJob.collapse && state.openingJob.onEnd) {
+        state.openingJob.collapse.removeEventListener("transitionend", state.openingJob.onEnd);
+      }
+      state.openingJob = null;
+    }
+  }
+
+  function findRowByKey(tbody, className, key) {
+    const children = tbody.children;
+    for (let i = 0; i < children.length; i++) {
+      const node = children[i];
+      if (node.classList.contains(className) && node.dataset.playerKey === key) {
+        return node;
+      }
+    }
+    return null;
+  }
+
+  function pruneOrphanExpandedRows(tbody) {
+    Array.from(tbody.querySelectorAll(".expanded-row")).forEach((row) => {
+      const k = row.dataset.playerKey;
+      if (k !== state.expandedKey && !state.closingRows.has(k)) {
+        row.remove();
+      }
+    });
+  }
+
+  function setExpanded(nextKey, options) {
+    const key = nextKey || null;
+    const scrollAfterOpen = Boolean(options && options.scrollAfterOpen);
+    const tbody = document.getElementById("leaderboard-body");
+    if (!tbody || !state.payload) return;
+
+    if (key === state.expandedKey) {
+      if (key !== null && scrollAfterOpen) {
+        const existingRow = findRowByKey(tbody, "lb-row", key);
+        if (existingRow) {
+          existingRow.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "center" });
+        }
+      }
+      return;
+    }
+
+    if (state.openingJob) {
+      clearTimeout(state.openingJob.timer);
+      if (state.openingJob.collapse && state.openingJob.onEnd) {
+        state.openingJob.collapse.removeEventListener("transitionend", state.openingJob.onEnd);
+      }
+      state.openingJob = null;
+    }
+
+    const prevKey = state.expandedKey;
+    const reduced = prefersReducedMotion();
+
+    if (prevKey !== null) {
+      const prevLbRow = findRowByKey(tbody, "lb-row", prevKey);
+      const prevDetails = findRowByKey(tbody, "expanded-row", prevKey);
+      if (prevLbRow) {
+        prevLbRow.classList.remove("is-expanded");
+        prevLbRow.setAttribute("aria-expanded", "false");
+      }
+      if (reduced || !prevDetails) {
+        if (prevLbRow) prevLbRow.classList.remove("is-closing");
+        if (prevDetails) prevDetails.remove();
+        state.closingRows.delete(prevKey);
+      } else {
+        const existingClose = state.closingRows.get(prevKey);
+        if (existingClose) {
+          clearTimeout(existingClose.timer);
+          if (existingClose.collapse && existingClose.onEnd) {
+            existingClose.collapse.removeEventListener("transitionend", existingClose.onEnd);
+          }
+          state.closingRows.delete(prevKey);
+        }
+        if (prevLbRow) prevLbRow.classList.add("is-closing");
+        const prevCollapse = prevDetails.querySelector(".expanded-collapse");
+        let done = false;
+        const finalizeClose = () => {
+          if (done) return;
+          done = true;
+          clearTimeout(closeEntry.timer);
+          if (prevCollapse) prevCollapse.removeEventListener("transitionend", onCloseEnd);
+          if (prevLbRow) prevLbRow.classList.remove("is-closing");
+          if (prevDetails.parentNode) prevDetails.remove();
+          if (state.closingRows.get(prevKey) === closeEntry) {
+            state.closingRows.delete(prevKey);
+          }
+          pruneOrphanExpandedRows(tbody);
+        };
+        const onCloseEnd = (ev) => {
+          if (ev.target === prevCollapse && ev.propertyName === "grid-template-rows") {
+            finalizeClose();
+          }
+        };
+        const closeEntry = {
+          detailsTr: prevDetails,
+          collapse: prevCollapse,
+          onEnd: onCloseEnd,
+          timer: setTimeout(finalizeClose, 240),
+        };
+        state.closingRows.set(prevKey, closeEntry);
+        if (prevCollapse) {
+          prevCollapse.addEventListener("transitionend", onCloseEnd);
+          prevCollapse.classList.remove("is-open");
+        } else {
+          finalizeClose();
+        }
+      }
+    }
+
+    if (key !== null) {
+      const nextLbRow = findRowByKey(tbody, "lb-row", key);
+      const player = (state.payload.players || []).find((p) => p.key === key);
+      if (!nextLbRow || !player) {
+        state.expandedKey = null;
+        pruneOrphanExpandedRows(tbody);
+        return;
+      }
+
+      state.expandedKey = key;
+      let detailsTr = null;
+      let collapse = null;
+
+      const reversingEntry = state.closingRows.get(key);
+      if (reversingEntry) {
+        clearTimeout(reversingEntry.timer);
+        if (reversingEntry.collapse && reversingEntry.onEnd) {
+          reversingEntry.collapse.removeEventListener("transitionend", reversingEntry.onEnd);
+        }
+        state.closingRows.delete(key);
+        nextLbRow.classList.remove("is-closing");
+        detailsTr = reversingEntry.detailsTr;
+        collapse = reversingEntry.collapse;
+      } else {
+        const staleDetails = findRowByKey(tbody, "expanded-row", key);
+        if (staleDetails) staleDetails.remove();
+        detailsTr = buildExpandedRow(player, visibleColumnCount(), state.payload, reduced);
+        nextLbRow.insertAdjacentElement("afterend", detailsTr);
+        collapse = detailsTr.querySelector(".expanded-collapse");
+        if (!reduced) {
+          void detailsTr.offsetHeight;
+        }
+      }
+
+      nextLbRow.setAttribute("aria-expanded", "true");
+      nextLbRow.classList.add("is-expanded");
+      if (collapse) collapse.classList.add("is-open");
+
+      if (scrollAfterOpen) {
+        if (reduced) {
+          nextLbRow.scrollIntoView({ behavior: "auto", block: "center" });
+        } else {
+          let scrolled = false;
+          const finishOpenScroll = () => {
+            if (scrolled) return;
+            scrolled = true;
+            if (state.openingJob && state.openingJob.timer) clearTimeout(state.openingJob.timer);
+            if (collapse) collapse.removeEventListener("transitionend", onOpenEnd);
+            state.openingJob = null;
+            if (state.expandedKey === key) {
+              nextLbRow.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+          };
+          const onOpenEnd = (ev) => {
+            if (ev.target === collapse && ev.propertyName === "grid-template-rows") {
+              finishOpenScroll();
+            }
+          };
+          state.openingJob = {
+            collapse,
+            onEnd: onOpenEnd,
+            timer: setTimeout(finishOpenScroll, 290),
+          };
+          if (collapse) collapse.addEventListener("transitionend", onOpenEnd);
+        }
+      }
+    } else {
+      state.expandedKey = null;
+      if (reduced) pruneOrphanExpandedRows(tbody);
+    }
+  }
+
   function renderLeaderboard(payload) {
+    cleanupExpandedAnimations();
     const tbody = document.getElementById("leaderboard-body");
     clearNode(tbody);
 
@@ -1032,12 +1246,12 @@
     sortedPlayers.forEach((p, idx) => {
       const isExpanded = state.expandedKey === p.key;
       const tr = el("tr", `lb-row${p.eligible ? "" : " ineligible"}${isExpanded ? " is-expanded" : ""}`);
+      tr.dataset.playerKey = p.key;
       tr.tabIndex = 0;
       tr.setAttribute("aria-expanded", String(isExpanded));
 
       const toggleExpand = () => {
-        state.expandedKey = state.expandedKey === p.key ? null : p.key;
-        renderLeaderboard(state.payload);
+        setExpanded(state.expandedKey === p.key ? null : p.key);
       };
       tr.addEventListener("click", toggleExpand);
       tr.addEventListener("keydown", (ev) => {
@@ -1280,7 +1494,7 @@
       tbody.appendChild(tr);
 
       if (isExpanded) {
-        tbody.appendChild(buildExpandedRow(p, colCount, payload));
+        tbody.appendChild(buildExpandedRow(p, colCount, payload, true));
       }
     });
   }
@@ -1540,7 +1754,14 @@
             el("div", `tooltip-val ${lpClass(pt.lpDelta)}`, `${pt.display} (${formatSignedLp(pt.lpDelta)})`)
           );
           tooltip.appendChild(el("div", "tooltip-time", formatExactTime(pt.timestamp, tzName)));
+          const shouldAnimate = !state.chartTooltipEntered;
+          state.chartTooltipEntered = true;
+          tooltip.classList.remove("is-entering");
           tooltip.classList.remove("hidden");
+          if (shouldAnimate) {
+            void tooltip.offsetWidth;
+            tooltip.classList.add("is-entering");
+          }
 
           const rect = svg.getBoundingClientRect();
           const relX = (cx / W) * rect.width;
@@ -1552,7 +1773,10 @@
 
         dot.addEventListener("mouseenter", showTip);
         dot.addEventListener("click", showTip);
-        dot.addEventListener("mouseleave", () => tooltip.classList.add("hidden"));
+        dot.addEventListener("mouseleave", () => {
+          tooltip.classList.add("hidden");
+          tooltip.classList.remove("is-entering");
+        });
         svg.appendChild(dot);
       });
 
@@ -1644,7 +1868,7 @@
       const nameTxt = svgEl("text", {
         x: labelX + 24,
         y: lbl.y + 4,
-        fill: "#f4f4f2",
+        fill: "#f4f4f6",
         "font-size": 12,
         "font-weight": 500,
       });
@@ -1721,7 +1945,7 @@
     return periods;
   }
 
-  function renderAwards(payload) {
+  function renderAwards(payload, slideDir) {
     const section = document.getElementById("awards-section");
     const tabsEl = document.getElementById("awards-tabs");
     const listEl = document.getElementById("awards-list");
@@ -1753,18 +1977,30 @@
     if (!tabs.some((t) => t.id === state.awardTab)) {
       state.awardTab = "today";
     }
+    const activeTabIndex = Math.max(0, tabs.findIndex((t) => t.id === state.awardTab));
+    if (!slideDir) {
+      state.lastAwardTabIndex = activeTabIndex;
+    }
 
-    tabs.forEach((t) => {
+    tabs.forEach((t, idx) => {
       const btn = el("button", `seg-btn${state.awardTab === t.id ? " active" : ""}`, t.label);
       btn.type = "button";
       btn.setAttribute("role", "tab");
       btn.setAttribute("aria-selected", String(state.awardTab === t.id));
       btn.addEventListener("click", () => {
+        if (state.awardTab === t.id) return;
+        const dir = idx > state.lastAwardTabIndex ? "right" : "left";
+        state.lastAwardTabIndex = idx;
         state.awardTab = t.id;
-        renderAwards(state.payload);
+        renderAwards(state.payload, dir);
       });
       tabsEl.appendChild(btn);
     });
+
+    const listInner = el(
+      "div",
+      `awards-list-inner${slideDir === "right" ? " slide-from-right" : slideDir === "left" ? " slide-from-left" : ""}`
+    );
 
     let awardMap = null;
     let groupTitle = null;
@@ -1782,12 +2018,13 @@
     }
 
     if (!awardMap || Object.keys(awardMap).length === 0) {
-      listEl.appendChild(el("div", "awards-empty", "No qualifying awards for this period yet."));
+      listInner.appendChild(el("div", "awards-empty", "No qualifying awards for this period yet."));
+      listEl.appendChild(listInner);
       return;
     }
 
     if (groupTitle) {
-      listEl.appendChild(el("div", "award-group-header", groupTitle));
+      listInner.appendChild(el("div", "award-group-header", groupTitle));
     }
 
     Object.keys(awardMap).forEach((k) => {
@@ -1798,11 +2035,17 @@
       const [gName] = splitRiotId(item.riot_id);
 
       const row = el("div", "award-row");
-      row.addEventListener("click", () => {
-        state.expandedKey = item.key;
-        renderLeaderboard(state.payload);
-        const target = document.querySelector(".lb-row.is-expanded");
-        if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
+      row.tabIndex = 0;
+      row.setAttribute("role", "button");
+      const openWinner = () => {
+        setExpanded(item.key, { scrollAfterOpen: true });
+      };
+      row.addEventListener("click", openWinner);
+      row.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          openWinner();
+        }
       });
 
       row.appendChild(el("span", "award-name", meta.label));
@@ -1821,14 +2064,16 @@
       row.appendChild(winner);
 
       row.appendChild(el("span", "award-value", meta.format(item.value)));
-      listEl.appendChild(row);
+      listInner.appendChild(row);
     });
+    listEl.appendChild(listInner);
   }
 
   function renderAll(payload) {
     state.payload = payload;
     state.expandedKey = null;
     state.hoveredKey = null;
+    state.chartTooltipEntered = false;
 
     const sampleBar = document.getElementById("sample-bar");
     sampleBar.classList.toggle("hidden", !payload.is_sample);
@@ -1981,9 +2226,25 @@
       });
     });
 
+    const chartWrap = document.getElementById("chart-wrap");
+    if (chartWrap) {
+      chartWrap.addEventListener("mouseleave", () => {
+        state.chartTooltipEntered = false;
+        const tip = document.getElementById("chart-tooltip");
+        if (tip) {
+          tip.classList.add("hidden");
+          tip.classList.remove("is-entering");
+        }
+      });
+    }
+
     document.addEventListener("click", () => {
+      state.chartTooltipEntered = false;
       const tip = document.getElementById("chart-tooltip");
-      if (tip) tip.classList.add("hidden");
+      if (tip) {
+        tip.classList.add("hidden");
+        tip.classList.remove("is-entering");
+      }
     });
 
     let resizeTimer = null;
@@ -1995,10 +2256,12 @@
           state.lastIsPhone = isPhoneNow;
           if (state.expandedKey) renderLeaderboard(state.payload);
         }
-        const openCell = document.querySelector(".expanded-row > td");
-        if (openCell) openCell.colSpan = visibleColumnCount();
+        const cols = visibleColumnCount();
+        document.querySelectorAll(".expanded-row > td").forEach((cell) => {
+          cell.colSpan = cols;
+        });
         document.querySelectorAll(".lb-row > .cell-no-games").forEach((td) => {
-          td.colSpan = Math.max(1, visibleColumnCount() - 5);
+          td.colSpan = Math.max(1, cols - 5);
         });
         if (state.payload) renderClimbChart(state.payload);
       }, 120);
