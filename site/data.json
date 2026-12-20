@@ -18,7 +18,7 @@
   "phase": "active",
   "frozen": false,
   "frozen_at": null,
-  "last_updated": "2026-12-19T23:55:11.213458-06:00",
+  "last_updated": "2026-12-20T00:12:18.392327-06:00",
   "leaders": {
     "lp_race": null,
     "all_around": null
@@ -81,49 +81,49 @@
         "riot_id": "AgentED15#1501",
         "place": null,
         "eligible": false,
-        "points": 4.0
+        "carry_score": null
       },
       {
         "key": "cn adking#ruki",
         "riot_id": "CN ADKING#ruki",
         "place": null,
         "eligible": false,
-        "points": 4.0
+        "carry_score": null
       },
       {
         "key": "danielzbozz#lol",
         "riot_id": "Danielzbozz#LoL",
         "place": null,
         "eligible": false,
-        "points": 4.0
-      },
-      {
-        "key": "ibg emperor#7600",
-        "riot_id": "IBG Emperor#7600",
-        "place": null,
-        "eligible": false,
-        "points": 4.0
-      },
-      {
-        "key": "wyattcool#2013",
-        "riot_id": "Wyattcool#2013",
-        "place": null,
-        "eligible": false,
-        "points": 4.0
+        "carry_score": null
       },
       {
         "key": "firebird#bravo",
         "riot_id": "Firebird#bravo",
         "place": null,
         "eligible": false,
-        "points": 0.0
+        "carry_score": null
+      },
+      {
+        "key": "ibg emperor#7600",
+        "riot_id": "IBG Emperor#7600",
+        "place": null,
+        "eligible": false,
+        "carry_score": null
       },
       {
         "key": "theseatbelt#five2",
         "riot_id": "TheSeatbelt#Five2",
         "place": null,
         "eligible": false,
-        "points": 0.0
+        "carry_score": null
+      },
+      {
+        "key": "wyattcool#2013",
+        "riot_id": "Wyattcool#2013",
+        "place": null,
+        "eligible": false,
+        "carry_score": null
       }
     ]
   },
@@ -142,6 +142,51 @@
       "peak_rank": null,
       "net_lp": null,
       "lp_per_game": null,
+      "carry_score": null,
+      "carry_breakdown": [
+        {
+          "key": "kda",
+          "label": "KDA",
+          "weight": 20,
+          "score": null
+        },
+        {
+          "key": "kp",
+          "label": "Kill participation",
+          "weight": 15,
+          "score": null
+        },
+        {
+          "key": "dmg",
+          "label": "Damage",
+          "weight": 30,
+          "score": null
+        },
+        {
+          "key": "gold",
+          "label": "Gold",
+          "weight": 15,
+          "score": null
+        },
+        {
+          "key": "cs",
+          "label": "CS",
+          "weight": 10,
+          "score": null
+        },
+        {
+          "key": "vis",
+          "label": "Vision",
+          "weight": 5,
+          "score": null
+        },
+        {
+          "key": "obj",
+          "label": "Objectives",
+          "weight": 5,
+          "score": null
+        }
+      ],
       "stats": {
         "games": 0,
         "wins": 0,
@@ -160,69 +205,9 @@
         "is_support": false,
         "avg_win_lp": null,
         "avg_loss_lp": null,
-        "valor_count": 0
-      },
-      "points": {
-        "total": 0.0,
-        "max_total": 60.0,
-        "role_track": "non_support",
-        "breakdown": [
-          {
-            "label": "Net LP",
-            "value": null,
-            "floor": -100.0,
-            "ceiling": 400.0,
-            "weight": 2.0,
-            "raw_points": 0.0,
-            "weighted_points": 0.0,
-            "max_points": 20.0,
-            "key": "net_lp"
-          },
-          {
-            "label": "KDA",
-            "value": null,
-            "floor": 1.0,
-            "ceiling": 5.0,
-            "weight": 1.0,
-            "raw_points": 0.0,
-            "weighted_points": 0.0,
-            "max_points": 10.0,
-            "key": "kda"
-          },
-          {
-            "label": "Win rate",
-            "value": null,
-            "floor": 0.4,
-            "ceiling": 0.65,
-            "weight": 1.0,
-            "raw_points": 0.0,
-            "weighted_points": 0.0,
-            "max_points": 10.0,
-            "key": "win_rate"
-          },
-          {
-            "label": "GPM",
-            "value": null,
-            "floor": 300.0,
-            "ceiling": 500.0,
-            "weight": 1.0,
-            "raw_points": 0.0,
-            "weighted_points": 0.0,
-            "max_points": 10.0,
-            "key": "gpm"
-          },
-          {
-            "label": "CSM",
-            "value": null,
-            "floor": 5.0,
-            "ceiling": 9.0,
-            "weight": 1.0,
-            "raw_points": 0.0,
-            "weighted_points": 0.0,
-            "max_points": 10.0,
-            "key": "csm"
-          }
-        ]
+        "valor_count": 0,
+        "mvp_count": 0,
+        "ace_count": 0
       },
       "top_champions": [],
       "recent_games": [],
@@ -269,6 +254,51 @@
       },
       "net_lp": 0,
       "lp_per_game": null,
+      "carry_score": null,
+      "carry_breakdown": [
+        {
+          "key": "kda",
+          "label": "KDA",
+          "weight": 20,
+          "score": null
+        },
+        {
+          "key": "kp",
+          "label": "Kill participation",
+          "weight": 15,
+          "score": null
+        },
+        {
+          "key": "dmg",
+          "label": "Damage",
+          "weight": 30,
+          "score": null
+        },
+        {
+          "key": "gold",
+          "label": "Gold",
+          "weight": 15,
+          "score": null
+        },
+        {
+          "key": "cs",
+          "label": "CS",
+          "weight": 10,
+          "score": null
+        },
+        {
+          "key": "vis",
+          "label": "Vision",
+          "weight": 5,
+          "score": null
+        },
+        {
+          "key": "obj",
+          "label": "Objectives",
+          "weight": 5,
+          "score": null
+        }
+      ],
       "stats": {
         "games": 0,
         "wins": 0,
@@ -287,69 +317,9 @@
         "is_support": false,
         "avg_win_lp": null,
         "avg_loss_lp": null,
-        "valor_count": 0
-      },
-      "points": {
-        "total": 4.0,
-        "max_total": 60.0,
-        "role_track": "non_support",
-        "breakdown": [
-          {
-            "label": "Net LP",
-            "value": 0.0,
-            "floor": -100.0,
-            "ceiling": 400.0,
-            "weight": 2.0,
-            "raw_points": 2.0,
-            "weighted_points": 4.0,
-            "max_points": 20.0,
-            "key": "net_lp"
-          },
-          {
-            "label": "KDA",
-            "value": null,
-            "floor": 1.0,
-            "ceiling": 5.0,
-            "weight": 1.0,
-            "raw_points": 0.0,
-            "weighted_points": 0.0,
-            "max_points": 10.0,
-            "key": "kda"
-          },
-          {
-            "label": "Win rate",
-            "value": null,
-            "floor": 0.4,
-            "ceiling": 0.65,
-            "weight": 1.0,
-            "raw_points": 0.0,
-            "weighted_points": 0.0,
-            "max_points": 10.0,
-            "key": "win_rate"
-          },
-          {
-            "label": "GPM",
-            "value": null,
-            "floor": 300.0,
-            "ceiling": 500.0,
-            "weight": 1.0,
-            "raw_points": 0.0,
-            "weighted_points": 0.0,
-            "max_points": 10.0,
-            "key": "gpm"
-          },
-          {
-            "label": "CSM",
-            "value": null,
-            "floor": 5.0,
-            "ceiling": 9.0,
-            "weight": 1.0,
-            "raw_points": 0.0,
-            "weighted_points": 0.0,
-            "max_points": 10.0,
-            "key": "csm"
-          }
-        ]
+        "valor_count": 0,
+        "mvp_count": 0,
+        "ace_count": 0
       },
       "top_champions": [],
       "recent_games": [],
@@ -396,6 +366,51 @@
       },
       "net_lp": 0,
       "lp_per_game": null,
+      "carry_score": null,
+      "carry_breakdown": [
+        {
+          "key": "kda",
+          "label": "KDA",
+          "weight": 20,
+          "score": null
+        },
+        {
+          "key": "kp",
+          "label": "Kill participation",
+          "weight": 15,
+          "score": null
+        },
+        {
+          "key": "dmg",
+          "label": "Damage",
+          "weight": 30,
+          "score": null
+        },
+        {
+          "key": "gold",
+          "label": "Gold",
+          "weight": 15,
+          "score": null
+        },
+        {
+          "key": "cs",
+          "label": "CS",
+          "weight": 10,
+          "score": null
+        },
+        {
+          "key": "vis",
+          "label": "Vision",
+          "weight": 5,
+          "score": null
+        },
+        {
+          "key": "obj",
+          "label": "Objectives",
+          "weight": 5,
+          "score": null
+        }
+      ],
       "stats": {
         "games": 0,
         "wins": 0,
@@ -414,69 +429,9 @@
         "is_support": false,
         "avg_win_lp": null,
         "avg_loss_lp": null,
-        "valor_count": 0
-      },
-      "points": {
-        "total": 4.0,
-        "max_total": 60.0,
-        "role_track": "non_support",
-        "breakdown": [
-          {
-            "label": "Net LP",
-            "value": 0.0,
-            "floor": -100.0,
-            "ceiling": 400.0,
-            "weight": 2.0,
-            "raw_points": 2.0,
-            "weighted_points": 4.0,
-            "max_points": 20.0,
-            "key": "net_lp"
-          },
-          {
-            "label": "KDA",
-            "value": null,
-            "floor": 1.0,
-            "ceiling": 5.0,
-            "weight": 1.0,
-            "raw_points": 0.0,
-            "weighted_points": 0.0,
-            "max_points": 10.0,
-            "key": "kda"
-          },
-          {
-            "label": "Win rate",
-            "value": null,
-            "floor": 0.4,
-            "ceiling": 0.65,
-            "weight": 1.0,
-            "raw_points": 0.0,
-            "weighted_points": 0.0,
-            "max_points": 10.0,
-            "key": "win_rate"
-          },
-          {
-            "label": "GPM",
-            "value": null,
-            "floor": 300.0,
-            "ceiling": 500.0,
-            "weight": 1.0,
-            "raw_points": 0.0,
-            "weighted_points": 0.0,
-            "max_points": 10.0,
-            "key": "gpm"
-          },
-          {
-            "label": "CSM",
-            "value": null,
-            "floor": 5.0,
-            "ceiling": 9.0,
-            "weight": 1.0,
-            "raw_points": 0.0,
-            "weighted_points": 0.0,
-            "max_points": 10.0,
-            "key": "csm"
-          }
-        ]
+        "valor_count": 0,
+        "mvp_count": 0,
+        "ace_count": 0
       },
       "top_champions": [],
       "recent_games": [],
@@ -523,6 +478,51 @@
       },
       "net_lp": 0,
       "lp_per_game": null,
+      "carry_score": null,
+      "carry_breakdown": [
+        {
+          "key": "kda",
+          "label": "KDA",
+          "weight": 20,
+          "score": null
+        },
+        {
+          "key": "kp",
+          "label": "Kill participation",
+          "weight": 15,
+          "score": null
+        },
+        {
+          "key": "dmg",
+          "label": "Damage",
+          "weight": 30,
+          "score": null
+        },
+        {
+          "key": "gold",
+          "label": "Gold",
+          "weight": 15,
+          "score": null
+        },
+        {
+          "key": "cs",
+          "label": "CS",
+          "weight": 10,
+          "score": null
+        },
+        {
+          "key": "vis",
+          "label": "Vision",
+          "weight": 5,
+          "score": null
+        },
+        {
+          "key": "obj",
+          "label": "Objectives",
+          "weight": 5,
+          "score": null
+        }
+      ],
       "stats": {
         "games": 0,
         "wins": 0,
@@ -541,69 +541,9 @@
         "is_support": false,
         "avg_win_lp": null,
         "avg_loss_lp": null,
-        "valor_count": 0
-      },
-      "points": {
-        "total": 4.0,
-        "max_total": 60.0,
-        "role_track": "non_support",
-        "breakdown": [
-          {
-            "label": "Net LP",
-            "value": 0.0,
-            "floor": -100.0,
-            "ceiling": 400.0,
-            "weight": 2.0,
-            "raw_points": 2.0,
-            "weighted_points": 4.0,
-            "max_points": 20.0,
-            "key": "net_lp"
-          },
-          {
-            "label": "KDA",
-            "value": null,
-            "floor": 1.0,
-            "ceiling": 5.0,
-            "weight": 1.0,
-            "raw_points": 0.0,
-            "weighted_points": 0.0,
-            "max_points": 10.0,
-            "key": "kda"
-          },
-          {
-            "label": "Win rate",
-            "value": null,
-            "floor": 0.4,
-            "ceiling": 0.65,
-            "weight": 1.0,
-            "raw_points": 0.0,
-            "weighted_points": 0.0,
-            "max_points": 10.0,
-            "key": "win_rate"
-          },
-          {
-            "label": "GPM",
-            "value": null,
-            "floor": 300.0,
-            "ceiling": 500.0,
-            "weight": 1.0,
-            "raw_points": 0.0,
-            "weighted_points": 0.0,
-            "max_points": 10.0,
-            "key": "gpm"
-          },
-          {
-            "label": "CSM",
-            "value": null,
-            "floor": 5.0,
-            "ceiling": 9.0,
-            "weight": 1.0,
-            "raw_points": 0.0,
-            "weighted_points": 0.0,
-            "max_points": 10.0,
-            "key": "csm"
-          }
-        ]
+        "valor_count": 0,
+        "mvp_count": 0,
+        "ace_count": 0
       },
       "top_champions": [],
       "recent_games": [],
@@ -632,6 +572,51 @@
       "peak_rank": null,
       "net_lp": null,
       "lp_per_game": null,
+      "carry_score": null,
+      "carry_breakdown": [
+        {
+          "key": "kda",
+          "label": "KDA",
+          "weight": 20,
+          "score": null
+        },
+        {
+          "key": "kp",
+          "label": "Kill participation",
+          "weight": 15,
+          "score": null
+        },
+        {
+          "key": "dmg",
+          "label": "Damage",
+          "weight": 30,
+          "score": null
+        },
+        {
+          "key": "gold",
+          "label": "Gold",
+          "weight": 15,
+          "score": null
+        },
+        {
+          "key": "cs",
+          "label": "CS",
+          "weight": 10,
+          "score": null
+        },
+        {
+          "key": "vis",
+          "label": "Vision",
+          "weight": 5,
+          "score": null
+        },
+        {
+          "key": "obj",
+          "label": "Objectives",
+          "weight": 5,
+          "score": null
+        }
+      ],
       "stats": {
         "games": 0,
         "wins": 0,
@@ -650,69 +635,9 @@
         "is_support": false,
         "avg_win_lp": null,
         "avg_loss_lp": null,
-        "valor_count": 0
-      },
-      "points": {
-        "total": 0.0,
-        "max_total": 60.0,
-        "role_track": "non_support",
-        "breakdown": [
-          {
-            "label": "Net LP",
-            "value": null,
-            "floor": -100.0,
-            "ceiling": 400.0,
-            "weight": 2.0,
-            "raw_points": 0.0,
-            "weighted_points": 0.0,
-            "max_points": 20.0,
-            "key": "net_lp"
-          },
-          {
-            "label": "KDA",
-            "value": null,
-            "floor": 1.0,
-            "ceiling": 5.0,
-            "weight": 1.0,
-            "raw_points": 0.0,
-            "weighted_points": 0.0,
-            "max_points": 10.0,
-            "key": "kda"
-          },
-          {
-            "label": "Win rate",
-            "value": null,
-            "floor": 0.4,
-            "ceiling": 0.65,
-            "weight": 1.0,
-            "raw_points": 0.0,
-            "weighted_points": 0.0,
-            "max_points": 10.0,
-            "key": "win_rate"
-          },
-          {
-            "label": "GPM",
-            "value": null,
-            "floor": 300.0,
-            "ceiling": 500.0,
-            "weight": 1.0,
-            "raw_points": 0.0,
-            "weighted_points": 0.0,
-            "max_points": 10.0,
-            "key": "gpm"
-          },
-          {
-            "label": "CSM",
-            "value": null,
-            "floor": 5.0,
-            "ceiling": 9.0,
-            "weight": 1.0,
-            "raw_points": 0.0,
-            "weighted_points": 0.0,
-            "max_points": 10.0,
-            "key": "csm"
-          }
-        ]
+        "valor_count": 0,
+        "mvp_count": 0,
+        "ace_count": 0
       },
       "top_champions": [],
       "recent_games": [],
@@ -759,6 +684,51 @@
       },
       "net_lp": 0,
       "lp_per_game": null,
+      "carry_score": null,
+      "carry_breakdown": [
+        {
+          "key": "kda",
+          "label": "KDA",
+          "weight": 20,
+          "score": null
+        },
+        {
+          "key": "kp",
+          "label": "Kill participation",
+          "weight": 15,
+          "score": null
+        },
+        {
+          "key": "dmg",
+          "label": "Damage",
+          "weight": 30,
+          "score": null
+        },
+        {
+          "key": "gold",
+          "label": "Gold",
+          "weight": 15,
+          "score": null
+        },
+        {
+          "key": "cs",
+          "label": "CS",
+          "weight": 10,
+          "score": null
+        },
+        {
+          "key": "vis",
+          "label": "Vision",
+          "weight": 5,
+          "score": null
+        },
+        {
+          "key": "obj",
+          "label": "Objectives",
+          "weight": 5,
+          "score": null
+        }
+      ],
       "stats": {
         "games": 0,
         "wins": 0,
@@ -777,69 +747,9 @@
         "is_support": false,
         "avg_win_lp": null,
         "avg_loss_lp": null,
-        "valor_count": 0
-      },
-      "points": {
-        "total": 4.0,
-        "max_total": 60.0,
-        "role_track": "non_support",
-        "breakdown": [
-          {
-            "label": "Net LP",
-            "value": 0.0,
-            "floor": -100.0,
-            "ceiling": 400.0,
-            "weight": 2.0,
-            "raw_points": 2.0,
-            "weighted_points": 4.0,
-            "max_points": 20.0,
-            "key": "net_lp"
-          },
-          {
-            "label": "KDA",
-            "value": null,
-            "floor": 1.0,
-            "ceiling": 5.0,
-            "weight": 1.0,
-            "raw_points": 0.0,
-            "weighted_points": 0.0,
-            "max_points": 10.0,
-            "key": "kda"
-          },
-          {
-            "label": "Win rate",
-            "value": null,
-            "floor": 0.4,
-            "ceiling": 0.65,
-            "weight": 1.0,
-            "raw_points": 0.0,
-            "weighted_points": 0.0,
-            "max_points": 10.0,
-            "key": "win_rate"
-          },
-          {
-            "label": "GPM",
-            "value": null,
-            "floor": 300.0,
-            "ceiling": 500.0,
-            "weight": 1.0,
-            "raw_points": 0.0,
-            "weighted_points": 0.0,
-            "max_points": 10.0,
-            "key": "gpm"
-          },
-          {
-            "label": "CSM",
-            "value": null,
-            "floor": 5.0,
-            "ceiling": 9.0,
-            "weight": 1.0,
-            "raw_points": 0.0,
-            "weighted_points": 0.0,
-            "max_points": 10.0,
-            "key": "csm"
-          }
-        ]
+        "valor_count": 0,
+        "mvp_count": 0,
+        "ace_count": 0
       },
       "top_champions": [],
       "recent_games": [],
@@ -886,6 +796,51 @@
       },
       "net_lp": 0,
       "lp_per_game": null,
+      "carry_score": null,
+      "carry_breakdown": [
+        {
+          "key": "kda",
+          "label": "KDA",
+          "weight": 20,
+          "score": null
+        },
+        {
+          "key": "kp",
+          "label": "Kill participation",
+          "weight": 15,
+          "score": null
+        },
+        {
+          "key": "dmg",
+          "label": "Damage",
+          "weight": 30,
+          "score": null
+        },
+        {
+          "key": "gold",
+          "label": "Gold",
+          "weight": 15,
+          "score": null
+        },
+        {
+          "key": "cs",
+          "label": "CS",
+          "weight": 10,
+          "score": null
+        },
+        {
+          "key": "vis",
+          "label": "Vision",
+          "weight": 5,
+          "score": null
+        },
+        {
+          "key": "obj",
+          "label": "Objectives",
+          "weight": 5,
+          "score": null
+        }
+      ],
       "stats": {
         "games": 0,
         "wins": 0,
@@ -904,69 +859,9 @@
         "is_support": false,
         "avg_win_lp": null,
         "avg_loss_lp": null,
-        "valor_count": 0
-      },
-      "points": {
-        "total": 4.0,
-        "max_total": 60.0,
-        "role_track": "non_support",
-        "breakdown": [
-          {
-            "label": "Net LP",
-            "value": 0.0,
-            "floor": -100.0,
-            "ceiling": 400.0,
-            "weight": 2.0,
-            "raw_points": 2.0,
-            "weighted_points": 4.0,
-            "max_points": 20.0,
-            "key": "net_lp"
-          },
-          {
-            "label": "KDA",
-            "value": null,
-            "floor": 1.0,
-            "ceiling": 5.0,
-            "weight": 1.0,
-            "raw_points": 0.0,
-            "weighted_points": 0.0,
-            "max_points": 10.0,
-            "key": "kda"
-          },
-          {
-            "label": "Win rate",
-            "value": null,
-            "floor": 0.4,
-            "ceiling": 0.65,
-            "weight": 1.0,
-            "raw_points": 0.0,
-            "weighted_points": 0.0,
-            "max_points": 10.0,
-            "key": "win_rate"
-          },
-          {
-            "label": "GPM",
-            "value": null,
-            "floor": 300.0,
-            "ceiling": 500.0,
-            "weight": 1.0,
-            "raw_points": 0.0,
-            "weighted_points": 0.0,
-            "max_points": 10.0,
-            "key": "gpm"
-          },
-          {
-            "label": "CSM",
-            "value": null,
-            "floor": 5.0,
-            "ceiling": 9.0,
-            "weight": 1.0,
-            "raw_points": 0.0,
-            "weighted_points": 0.0,
-            "max_points": 10.0,
-            "key": "csm"
-          }
-        ]
+        "valor_count": 0,
+        "mvp_count": 0,
+        "ace_count": 0
       },
       "top_champions": [],
       "recent_games": [],
