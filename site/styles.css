@@ -11,6 +11,7 @@
   --win: #34c77b;
   --loss: #e55353;
   --gold: #d4a84f;
+  --selected-outline: #ffffff;
   --aegis: #f4c874;
 
   --tier-iron: #7a7572;
@@ -755,6 +756,24 @@ html, body {
   display: none;
 }
 
+/* Outline around the open player: their row plus everything under it */
+.lb-row.is-expanded,
+.expanded-row { position: relative; }
+
+/* Drawn from a cell, since a pseudo-element on the row itself counts as an extra column */
+.lb-row.is-expanded > .cell-player::after,
+.expanded-row > td::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--selected-outline);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.lb-row.is-expanded > .cell-player::after { border-bottom: 0; }
+.expanded-row > td::after { border-top: 0; }
+.expanded-row:last-child > td::after { border-radius: 0 0 9px 9px; }
 /* Expanded Match History */
 .expanded-row td {
   padding: 0;
@@ -765,6 +784,8 @@ html, body {
 .expanded-inner {
   padding: 0;
 }
+
+.expanded-inner > .match-muted { padding: 12px 16px; }
 
 .summary-strip {
   display: flex;
@@ -1483,6 +1504,7 @@ html, body {
   }
 
   .expanded-row { display: block; }
+  .lb-row.is-expanded:first-child > .cell-player::after { border-radius: 9px 9px 0 0; }
   .expanded-row td { display: block; width: 100%; }
   .expanded-inner { padding: 0; }
   .summary-strip { padding: 10px 12px; }
