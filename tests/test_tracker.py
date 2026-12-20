@@ -284,7 +284,7 @@ class TrackerTests(unittest.TestCase):
         t = cfg["tournament"]
         self.assertEqual(t["name"], "LoL Climb Race")
         self.assertEqual(t["timezone"], "America/Chicago")
-        self.assertEqual(t["start"], "2026-12-19 23:59")
+        self.assertEqual(t["start"], "2026-12-19 23:05")
         self.assertEqual(t["end"], "2027-01-05 23:59")
         self.assertEqual(t["platform"], "na1")
         self.assertEqual(t["regional_route"], "americas")

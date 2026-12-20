@@ -2,7 +2,7 @@
   "tournament": {
     "name": "LoL Climb Race",
     "timezone": "America/Chicago",
-    "start": "2026-12-19 23:59",
+    "start": "2026-12-19 23:05",
     "end": "2027-01-05 23:59",
     "platform": "na1",
     "regional_route": "americas",

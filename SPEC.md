@@ -9,7 +9,7 @@ Work in the phases at the bottom. Stop after each phase, show me what works, and
 Put all of this in `config.json`. Nothing below may be hardcoded elsewhere.
 
 - Name: "LoL Climb Race" (placeholder, I may rename it)
-- Start: 2026-12-19 23:59, America/Chicago
+- Start: 2026-12-19 23:05, America/Chicago
 - End: 2027-01-05 23:59, America/Chicago
 - Hard limit: ranked closes January 6, 2027 at 11:59 PM server time, then visible ranks reset to Iron IV. Never track past the tournament end date.
 - Region: NA (platform `na1`, regional route `americas`)

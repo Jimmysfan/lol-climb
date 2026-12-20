@@ -3,9 +3,6 @@ name: Update LoL Climb Race
 on:
   schedule:
     - cron: '7,37 * * * *'
-    # Extra updates around the Dec 19, 11:59 PM Central start (times are UTC)
-    - cron: '43,48,53,57 5 20 12 *'
-    - cron: '3,12 6 20 12 *'
   workflow_dispatch:
 
 permissions:
