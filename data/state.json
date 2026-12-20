@@ -1144,7 +1144,14 @@
       "finalized": false,
       "finalized_at": null,
       "profile_icon_id": 6379,
-      "in_game": null
+      "in_game": {
+        "champion_id": 12,
+        "champion": "Alistar",
+        "ddragon_champion": "Alistar",
+        "started_ms": 1797807562888,
+        "checked_ms": 1797807633075,
+        "match_id": "NA1_5702492866"
+      }
     }
   }
 }
