@@ -18,7 +18,7 @@
   "phase": "active",
   "frozen": false,
   "frozen_at": null,
-  "last_updated": "2026-12-20T17:05:27.814153-06:00",
+  "last_updated": "2026-12-20T17:10:18.950756-06:00",
   "leaders": {
     "lp_race": {
       "key": "danielzbozz#lol",
@@ -1187,7 +1187,7 @@
         "champion": "Alistar",
         "ddragon_champion": "Alistar",
         "started_ms": 1797807617391,
-        "checked_ms": 1797807927814,
+        "checked_ms": 1797808218950,
         "match_id": "NA1_5702492866"
       },
       "eligible": false,
