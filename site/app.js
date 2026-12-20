@@ -61,6 +61,23 @@
     hoveredKey: null,
     headerArtKey: null,
     ladderAnimatedOnce: false,
+    rowMap: new Map(),
+    railBtnMap: new Map(),
+    chartNodes: new Map(),
+    chartSeriesLayer: null,
+    expandedCache: new Map(),
+    preloadedIconKeys: new Set(),
+    preloadedUrls: new Set(),
+    idleHandle: null,
+    idleUsesRic: false,
+    visibleCols: 13,
+    lastWindowWidth: window.innerWidth,
+    lastWindowHeight: window.innerHeight,
+    hasDdragonCache: false,
+    ddragonReady: false,
+    lastTimeLeftText: "",
+    lastUpdatedText: "",
+    activePayload: null,
     countdownTimer: null,
     chartRenderFn: null,
   };
@@ -176,8 +193,15 @@
     return `https://ddragon.leagueoflegends.com/cdn/img/${rel}`;
   }
 
-  function createAvatarImg(src, altText, fallbackLetter, className, sizePx) {
+  function createAvatarImg(src, altText, fallbackLetter, className, sizePx, ddMeta) {
     const wrap = el("span", className);
+    if (ddMeta && ddMeta.type) {
+      wrap.dataset.ddType = ddMeta.type;
+      wrap.dataset.ddId = String(ddMeta.id || "");
+      wrap.dataset.ddSize = String(sizePx);
+      wrap.dataset.ddAlt = String(altText || "");
+      wrap.dataset.ddFallback = String(fallbackLetter || "");
+    }
     if (!src) {
       wrap.textContent = fallbackLetter;
       return wrap;
@@ -188,6 +212,7 @@
     img.width = sizePx;
     img.height = sizePx;
     img.loading = "lazy";
+    img.decoding = "async";
     img.addEventListener("error", () => {
       clearNode(wrap);
       wrap.textContent = fallbackLetter;
@@ -204,6 +229,7 @@
     img.className = "aegis-icon";
     img.width = sz;
     img.height = sz;
+    img.decoding = "async";
     img.addEventListener("error", () => img.remove());
     return img;
   }
@@ -221,6 +247,7 @@
     img.width = sz;
     img.height = sz;
     img.loading = "lazy";
+    img.decoding = "async";
     img.addEventListener("error", () => img.remove());
     return img;
   }
@@ -382,8 +409,10 @@
     img.src = `./img/${t}.svg`;
     img.alt = `${tier} crest`;
     img.className = className || "rank-crest";
-    img.width = sizePx || 24;
-    img.height = sizePx || 24;
+    const sz = sizePx || 24;
+    img.width = sz;
+    img.height = sz;
+    img.decoding = "async";
     img.addEventListener("error", () => img.remove());
     return img;
   }
@@ -414,36 +443,54 @@
     const updatedEl = document.getElementById("last-updated");
     const nowMs = getReferenceNowMs(payload);
 
+    let timeLeftText;
     if (payload.phase === "finished") {
-      timeLeftEl.textContent = payload.frozen ? "Final results" : "Tournament ended";
+      timeLeftText = payload.frozen ? "Final results" : "Tournament ended";
     } else if (payload.phase === "warmup") {
       const startMs = Date.parse(payload.start_iso || "");
       const diffSec = Math.max(0, Math.floor((startMs - nowMs) / 1000));
       const h = Math.floor(diffSec / 3600);
       const m = Math.floor((diffSec % 3600) / 60);
       const s = diffSec % 60;
-      timeLeftEl.textContent = `Starts in ${h}h ${String(m).padStart(2, "0")}m ${String(s).padStart(2, "0")}s`;
+      timeLeftText = `Starts in ${h}h ${String(m).padStart(2, "0")}m ${String(s).padStart(2, "0")}s`;
     } else {
       const endMs = Date.parse(payload.end_iso || "");
       const diffMs = Math.max(0, endMs - nowMs);
       const days = Math.floor(diffMs / 86400000);
       if (days >= 1) {
-        timeLeftEl.textContent = `${days} ${days === 1 ? "day" : "days"} left`;
+        timeLeftText = `${days} ${days === 1 ? "day" : "days"} left`;
       } else {
         const diffSec = Math.floor(diffMs / 1000);
         const h = Math.floor(diffSec / 3600);
         const m = Math.floor((diffSec % 3600) / 60);
         const s = diffSec % 60;
-        timeLeftEl.textContent = `${h}h ${String(m).padStart(2, "0")}m ${String(s).padStart(2, "0")}s left`;
+        timeLeftText = `${h}h ${String(m).padStart(2, "0")}m ${String(s).padStart(2, "0")}s left`;
       }
+    }
+    if (timeLeftText !== state.lastTimeLeftText) {
+      state.lastTimeLeftText = timeLeftText;
+      timeLeftEl.textContent = timeLeftText;
     }
 
     const updatedMs = Date.parse(payload.last_updated || "");
-    if (!Number.isNaN(updatedMs)) {
-      updatedEl.textContent = `Updated ${formatTimeAgo(updatedMs, nowMs)}`;
-    } else {
-      updatedEl.textContent = "Waiting for first update";
+    const updatedText = !Number.isNaN(updatedMs)
+      ? `Updated ${formatTimeAgo(updatedMs, nowMs)}`
+      : "Waiting for first update";
+    if (updatedText !== state.lastUpdatedText) {
+      state.lastUpdatedText = updatedText;
+      updatedEl.textContent = updatedText;
     }
+  }
+
+  function startCountdownTimer() {
+    if (state.countdownTimer) {
+      clearInterval(state.countdownTimer);
+      state.countdownTimer = null;
+    }
+    if (!state.activePayload || document.hidden) return;
+    state.countdownTimer = setInterval(() => {
+      if (!document.hidden && state.activePayload) updateHeaderTimes(state.activePayload);
+    }, 1000);
   }
 
   function renderHeader(payload) {
@@ -473,9 +520,9 @@
     const tzShort = tzName === "America/Chicago" ? " CT" : "";
     document.getElementById("header-dates").textContent = `${startWord} ${startTxt}. Ends ${endTxt}${tzShort}.`;
 
-    if (state.countdownTimer) clearInterval(state.countdownTimer);
+    state.activePayload = payload;
     updateHeaderTimes(payload);
-    state.countdownTimer = setInterval(() => updateHeaderTimes(payload), 1000);
+    startCountdownTimer();
     renderHeaderArt(payload);
   }
 
@@ -545,6 +592,7 @@
 
       clearNode(backdrop);
       state.headerArtKey = desiredKey;
+      const stage = el("div", "header-art-stage");
       const img = document.createElement("img");
       img.className = "header-art-img";
       img.alt = "";
@@ -561,7 +609,9 @@
         else showCrestFallback(fallbackTier);
       });
       img.src = `https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${encodeURIComponent(champId)}_0.jpg`;
-      backdrop.appendChild(img);
+      stage.appendChild(img);
+      stage.appendChild(el("div", "header-art-fade"));
+      backdrop.appendChild(stage);
       if (img.complete && img.naturalWidth > 0) img.classList.add("is-loaded");
     };
 
@@ -577,17 +627,53 @@
     }
   }
 
+  function applyChartHover(prevKey, nextKey) {
+    const svg = document.getElementById("climb-chart");
+    if (!svg || state.chartNodes.size === 0) return;
+
+    if (prevKey && state.chartNodes.has(prevKey)) {
+      const prevNode = state.chartNodes.get(prevKey);
+      prevNode.seriesGroup.classList.remove("is-hovered");
+      prevNode.labelGrp.classList.remove("is-hovered");
+      for (let i = 0; i < prevNode.dots.length; i++) {
+        prevNode.dots[i].setAttribute("r", "3");
+      }
+    }
+
+    if (nextKey && state.chartNodes.has(nextKey)) {
+      const nextNode = state.chartNodes.get(nextKey);
+      nextNode.seriesGroup.classList.add("is-hovered");
+      nextNode.labelGrp.classList.add("is-hovered");
+      for (let i = 0; i < nextNode.dots.length; i++) {
+        nextNode.dots[i].setAttribute("r", "4.2");
+      }
+      if (state.chartSeriesLayer && state.chartSeriesLayer.lastChild !== nextNode.seriesGroup) {
+        state.chartSeriesLayer.appendChild(nextNode.seriesGroup);
+      }
+    }
+
+    svg.classList.toggle("has-hover", Boolean(nextKey));
+  }
+
   function setHoveredPlayer(key) {
     const nextKey = key || null;
-    if (state.hoveredKey === nextKey) return;
+    const prevKey = state.hoveredKey;
+    if (prevKey === nextKey) return;
     state.hoveredKey = nextKey;
-    document.querySelectorAll(".lb-row").forEach((row) => {
-      row.classList.toggle("is-rail-hovered", Boolean(nextKey && row.dataset.playerKey === nextKey));
-    });
-    document.querySelectorAll(".rail-player, .rail-unranked-btn").forEach((btn) => {
-      btn.classList.toggle("is-hovered", Boolean(nextKey && btn.dataset.playerKey === nextKey));
-    });
-    if (state.chartRenderFn) state.chartRenderFn();
+
+    if (prevKey) {
+      const prevRow = state.rowMap.get(prevKey);
+      if (prevRow) prevRow.classList.remove("is-rail-hovered");
+      const prevBtn = state.railBtnMap.get(prevKey);
+      if (prevBtn) prevBtn.classList.remove("is-hovered");
+    }
+    if (nextKey) {
+      const nextRow = state.rowMap.get(nextKey);
+      if (nextRow) nextRow.classList.add("is-rail-hovered");
+      const nextBtn = state.railBtnMap.get(nextKey);
+      if (nextBtn) nextBtn.classList.add("is-hovered");
+    }
+    applyChartHover(prevKey, nextKey);
   }
 
   function buildSparkline(player) {
@@ -659,18 +745,19 @@
       champName,
       champName.slice(0, 1).toUpperCase(),
       "match-champ-icon",
-      32
+      32,
+      { type: "champion", id: champName }
     );
     const champNode = wrapChampWithRoleBadge(champTile, role);
 
     const spellStack = el("div", "icon-stack");
     (spells || [0, 0]).slice(0, 2).forEach((sid) => {
-      spellStack.appendChild(createAvatarImg(spellIconUrl(sid), "Spell", "", "mini-sq", 15));
+      spellStack.appendChild(createAvatarImg(spellIconUrl(sid), "Spell", "", "mini-sq", 15, { type: "spell", id: sid }));
     });
 
     const runeStack = el("div", "icon-stack");
-    runeStack.appendChild(createAvatarImg(runeIconUrl(keystone), "Keystone", "", "mini-sq is-round", 15));
-    runeStack.appendChild(createAvatarImg(runeIconUrl(secStyle), "Secondary rune", "", "mini-sq is-round", 15));
+    runeStack.appendChild(createAvatarImg(runeIconUrl(keystone), "Keystone", "", "mini-sq is-round", 15, { type: "rune", id: keystone }));
+    runeStack.appendChild(createAvatarImg(runeIconUrl(secStyle), "Secondary rune", "", "mini-sq is-round", 15, { type: "rune", id: secStyle }));
 
     if (isOpponent) {
       wrap.appendChild(runeStack);
@@ -702,6 +789,11 @@
 
     orderedIds.forEach((id, idx) => {
       const slot = el("div", "item-slot");
+      if (id > 0) {
+        slot.dataset.ddType = "item";
+        slot.dataset.ddId = String(id);
+        slot.dataset.ddAlt = idx === 3 ? `Trinket ${id}` : (idx === 7 ? `Role quest item ${id}` : `Item ${id}`);
+      }
       const url = itemIconUrl(id);
       if (url) {
         const img = document.createElement("img");
@@ -710,6 +802,7 @@
         img.width = 22;
         img.height = 22;
         img.loading = "lazy";
+        img.decoding = "async";
         img.addEventListener("error", () => img.remove());
         slot.appendChild(img);
       }
@@ -942,7 +1035,7 @@
     td.colSpan = colCount;
 
     const collapse = el("div", `expanded-collapse${startOpen ? " is-open" : ""}`);
-    const clip = el("div", "expanded-clip");
+    if (startOpen) collapse.style.height = "auto";
     const inner = el("div", "expanded-inner");
     const body = el("div", "expanded-body");
     const nowMs = getReferenceNowMs(payload);
@@ -1031,14 +1124,14 @@
         if (isPhone) {
           const line1 = el("div", "match-line1");
           const l1Left = el("div", "match-line1-left");
-          const ourPhoneChamp = createAvatarImg(championIconUrl(cName), cName, cName.slice(0, 1).toUpperCase(), "match-champ-icon", 28);
+          const ourPhoneChamp = createAvatarImg(championIconUrl(cName), cName, cName.slice(0, 1).toUpperCase(), "match-champ-icon", 28, { type: "champion", id: cName });
           l1Left.appendChild(wrapChampWithRoleBadge(ourPhoneChamp, g.team_position));
           if (g.opponent && g.opponent.champion) {
             l1Left.appendChild(el("span", "match-vs", "vs"));
             const oName = g.opponent.ddragon_champion || g.opponent.champion;
             l1Left.appendChild(
               wrapChampWithRoleBadge(
-                createAvatarImg(championIconUrl(oName), oName, oName.slice(0, 1).toUpperCase(), "match-champ-icon", 28),
+                createAvatarImg(championIconUrl(oName), oName, oName.slice(0, 1).toUpperCase(), "match-champ-icon", 28, { type: "champion", id: oName }),
                 g.team_position
               )
             );
@@ -1130,15 +1223,112 @@
     body.appendChild(bdBlock);
 
     inner.appendChild(body);
-    clip.appendChild(inner);
-    collapse.appendChild(clip);
+    collapse.appendChild(inner);
     td.appendChild(collapse);
     tr.appendChild(td);
-    return tr;
+    return { tr, td, collapse, inner, body, colCount, measuredHeight: null };
+  }
+
+  function clearExpandedCache() {
+    if (state.idleHandle !== null) {
+      if (state.idleUsesRic && typeof window.cancelIdleCallback === "function") {
+        window.cancelIdleCallback(state.idleHandle);
+      } else {
+        clearTimeout(state.idleHandle);
+      }
+      state.idleHandle = null;
+    }
+    state.expandedCache.clear();
+    state.preloadedIconKeys.clear();
+  }
+
+  function getOrBuildExpandedEntry(player, colCount, startOpen) {
+    const existing = state.expandedCache.get(player.key);
+    if (existing) {
+      if (existing.colCount !== colCount) {
+        existing.td.colSpan = colCount;
+        existing.colCount = colCount;
+        existing.measuredHeight = null;
+      }
+      return existing;
+    }
+    const entry = buildExpandedRow(player, colCount, state.payload, Boolean(startOpen));
+    state.expandedCache.set(player.key, entry);
+    return entry;
+  }
+
+  function scheduleDetailsPrebuild(payload) {
+    if (state.idleHandle !== null) {
+      if (state.idleUsesRic && typeof window.cancelIdleCallback === "function") {
+        window.cancelIdleCallback(state.idleHandle);
+      } else {
+        clearTimeout(state.idleHandle);
+      }
+      state.idleHandle = null;
+    }
+    if (!payload || !Array.isArray(payload.players)) return;
+    const queue = payload.players.filter((p) => !state.expandedCache.has(p.key));
+    if (queue.length === 0) return;
+
+    const runStep = () => {
+      state.idleHandle = null;
+      if (state.payload !== payload) return;
+      while (queue.length > 0) {
+        const nextPlayer = queue.shift();
+        if (!state.expandedCache.has(nextPlayer.key)) {
+          getOrBuildExpandedEntry(nextPlayer, state.visibleCols, false);
+          break;
+        }
+      }
+      if (queue.length > 0) queueNext();
+    };
+
+    const queueNext = () => {
+      if (typeof window.requestIdleCallback === "function") {
+        state.idleUsesRic = true;
+        state.idleHandle = window.requestIdleCallback(runStep, { timeout: 1000 });
+      } else {
+        state.idleUsesRic = false;
+        state.idleHandle = setTimeout(runStep, 20);
+      }
+    };
+    queueNext();
+  }
+
+  function preloadUrl(url) {
+    if (!url || state.preloadedUrls.has(url)) return;
+    state.preloadedUrls.add(url);
+    const img = new Image();
+    img.decoding = "async";
+    img.src = url;
+  }
+
+  function preloadPlayerDetailsIcons(player) {
+    if (!player || state.preloadedIconKeys.has(player.key)) return;
+    state.preloadedIconKeys.add(player.key);
+    const games = player.recent_games || [];
+    for (let i = 0; i < games.length; i++) {
+      const g = games[i];
+      preloadUrl(championIconUrl(g.ddragon_champion || g.champion || ""));
+      (g.summoner_spells || []).forEach((s) => preloadUrl(spellIconUrl(s)));
+      preloadUrl(runeIconUrl(g.keystone_rune));
+      preloadUrl(runeIconUrl(g.secondary_style));
+      (g.items || []).forEach((id) => preloadUrl(itemIconUrl(id)));
+      if (g.role_bound_item) preloadUrl(itemIconUrl(g.role_bound_item));
+      if (g.opponent) {
+        if (g.opponent.champion) preloadUrl(championIconUrl(g.opponent.ddragon_champion || g.opponent.champion));
+        (g.opponent.summoner_spells || []).forEach((s) => preloadUrl(spellIconUrl(s)));
+        preloadUrl(runeIconUrl(g.opponent.keystone_rune));
+        preloadUrl(runeIconUrl(g.opponent.secondary_style));
+        (g.opponent.items || []).forEach((id) => preloadUrl(itemIconUrl(id)));
+        if (g.opponent.role_bound_item) preloadUrl(itemIconUrl(g.opponent.role_bound_item));
+      }
+    }
   }
 
   function cleanupExpandedAnimations() {
     state.closingRows.forEach((entry) => {
+      if (entry.rafId) cancelAnimationFrame(entry.rafId);
       clearTimeout(entry.timer);
       if (entry.collapse && entry.onEnd) {
         entry.collapse.removeEventListener("transitionend", entry.onEnd);
@@ -1146,6 +1336,7 @@
     });
     state.closingRows.clear();
     if (state.openingJob) {
+      if (state.openingJob.rafId) cancelAnimationFrame(state.openingJob.rafId);
       clearTimeout(state.openingJob.timer);
       if (state.openingJob.collapse && state.openingJob.onEnd) {
         state.openingJob.collapse.removeEventListener("transitionend", state.openingJob.onEnd);
@@ -1155,6 +1346,9 @@
   }
 
   function findRowByKey(tbody, className, key) {
+    if (className === "lb-row" && state.rowMap.has(key)) {
+      return state.rowMap.get(key);
+    }
     const children = tbody.children;
     for (let i = 0; i < children.length; i++) {
       const node = children[i];
@@ -1199,9 +1393,17 @@
     }
 
     if (state.openingJob) {
+      if (state.openingJob.rafId) cancelAnimationFrame(state.openingJob.rafId);
       clearTimeout(state.openingJob.timer);
-      if (state.openingJob.collapse && state.openingJob.onEnd) {
-        state.openingJob.collapse.removeEventListener("transitionend", state.openingJob.onEnd);
+      if (state.openingJob.collapse) {
+        if (state.openingJob.onEnd) {
+          state.openingJob.collapse.removeEventListener("transitionend", state.openingJob.onEnd);
+        }
+        state.openingJob.collapse.style.willChange = "";
+        state.openingJob.collapse.classList.remove("is-opening");
+      }
+      if (state.openingJob.body) {
+        state.openingJob.body.style.willChange = "";
       }
       state.openingJob = null;
     }
@@ -1209,20 +1411,37 @@
     const prevKey = state.expandedKey;
     const reduced = prefersReducedMotion();
 
+    // READ PHASE: measure heights before any DOM writes
+    const prevLbRow = prevKey !== null ? findRowByKey(tbody, "lb-row", prevKey) : null;
+    const prevDetails = prevKey !== null ? findRowByKey(tbody, "expanded-row", prevKey) : null;
+    const prevCollapse = prevDetails ? prevDetails.querySelector(".expanded-collapse") : null;
+    const prevBody = prevDetails ? prevDetails.querySelector(".expanded-body") : null;
+    const prevCurH = (!reduced && prevCollapse) ? prevCollapse.getBoundingClientRect().height : 0;
+
+    const nextLbRow = key !== null ? findRowByKey(tbody, "lb-row", key) : null;
+    const nextPlayer = key !== null ? (state.payload.players || []).find((p) => p.key === key) : null;
+    const nextRowH = nextLbRow ? nextLbRow.getBoundingClientRect().height : 70;
+
+    // WRITE PHASE: close previous
     if (prevKey !== null) {
-      const prevLbRow = findRowByKey(tbody, "lb-row", prevKey);
-      const prevDetails = findRowByKey(tbody, "expanded-row", prevKey);
       if (prevLbRow) {
         prevLbRow.classList.remove("is-expanded");
         prevLbRow.setAttribute("aria-expanded", "false");
       }
-      if (reduced || !prevDetails) {
+      if (reduced || !prevDetails || !prevCollapse || prevCurH <= 0) {
         if (prevLbRow) prevLbRow.classList.remove("is-closing");
-        if (prevDetails) prevDetails.remove();
+        if (prevCollapse) {
+          prevCollapse.style.willChange = "";
+          prevCollapse.style.height = "0px";
+          prevCollapse.classList.remove("is-open", "is-opening");
+        }
+        if (prevBody) prevBody.style.willChange = "";
+        if (prevDetails && prevDetails.parentNode) prevDetails.remove();
         state.closingRows.delete(prevKey);
       } else {
         const existingClose = state.closingRows.get(prevKey);
         if (existingClose) {
+          if (existingClose.rafId) cancelAnimationFrame(existingClose.rafId);
           clearTimeout(existingClose.timer);
           if (existingClose.collapse && existingClose.onEnd) {
             existingClose.collapse.removeEventListener("transitionend", existingClose.onEnd);
@@ -1230,13 +1449,20 @@
           state.closingRows.delete(prevKey);
         }
         if (prevLbRow) prevLbRow.classList.add("is-closing");
-        const prevCollapse = prevDetails.querySelector(".expanded-collapse");
+        prevCollapse.classList.remove("is-opening");
+        prevCollapse.style.willChange = "height";
+        if (prevBody) prevBody.style.willChange = "opacity, transform";
+        prevCollapse.style.height = `${prevCurH.toFixed(1)}px`;
+
         let done = false;
         const finalizeClose = () => {
           if (done) return;
           done = true;
+          if (closeEntry.rafId) cancelAnimationFrame(closeEntry.rafId);
           clearTimeout(closeEntry.timer);
-          if (prevCollapse) prevCollapse.removeEventListener("transitionend", onCloseEnd);
+          prevCollapse.removeEventListener("transitionend", onCloseEnd);
+          prevCollapse.style.willChange = "";
+          if (prevBody) prevBody.style.willChange = "";
           if (prevLbRow) prevLbRow.classList.remove("is-closing");
           if (prevDetails.parentNode) prevDetails.remove();
           if (state.closingRows.get(prevKey) === closeEntry) {
@@ -1245,93 +1471,132 @@
           pruneOrphanExpandedRows(tbody);
         };
         const onCloseEnd = (ev) => {
-          if (ev.target === prevCollapse && ev.propertyName === "grid-template-rows") {
+          if (ev.target === prevCollapse && ev.propertyName === "height") {
             finalizeClose();
           }
         };
         const closeEntry = {
           detailsTr: prevDetails,
           collapse: prevCollapse,
+          body: prevBody,
           onEnd: onCloseEnd,
-          timer: setTimeout(finalizeClose, 240),
+          rafId: 0,
+          timer: setTimeout(finalizeClose, 180),
         };
         state.closingRows.set(prevKey, closeEntry);
-        if (prevCollapse) {
-          prevCollapse.addEventListener("transitionend", onCloseEnd);
+        prevCollapse.addEventListener("transitionend", onCloseEnd);
+        closeEntry.rafId = requestAnimationFrame(() => {
+          closeEntry.rafId = 0;
+          if (done) return;
           prevCollapse.classList.remove("is-open");
-        } else {
-          finalizeClose();
-        }
+          prevCollapse.style.height = "0px";
+        });
       }
     }
 
+    // WRITE PHASE: open next
     if (key !== null) {
-      const nextLbRow = findRowByKey(tbody, "lb-row", key);
-      const player = (state.payload.players || []).find((p) => p.key === key);
-      if (!nextLbRow || !player) {
+      if (!nextLbRow || !nextPlayer) {
         state.expandedKey = null;
         pruneOrphanExpandedRows(tbody);
         return;
       }
 
       state.expandedKey = key;
-      let detailsTr = null;
-      let collapse = null;
+      const entry = getOrBuildExpandedEntry(nextPlayer, state.visibleCols, reduced);
+      const detailsTr = entry.tr;
+      const collapse = entry.collapse;
+      const body = entry.body;
 
       const reversingEntry = state.closingRows.get(key);
       if (reversingEntry) {
+        if (reversingEntry.rafId) cancelAnimationFrame(reversingEntry.rafId);
         clearTimeout(reversingEntry.timer);
         if (reversingEntry.collapse && reversingEntry.onEnd) {
           reversingEntry.collapse.removeEventListener("transitionend", reversingEntry.onEnd);
         }
         state.closingRows.delete(key);
         nextLbRow.classList.remove("is-closing");
-        detailsTr = reversingEntry.detailsTr;
-        collapse = reversingEntry.collapse;
       } else {
         const staleDetails = findRowByKey(tbody, "expanded-row", key);
-        if (staleDetails) staleDetails.remove();
-        detailsTr = buildExpandedRow(player, visibleColumnCount(), state.payload, reduced);
-        nextLbRow.insertAdjacentElement("afterend", detailsTr);
-        syncOutlineHeights();
-        collapse = detailsTr.querySelector(".expanded-collapse");
+        if (staleDetails && staleDetails !== detailsTr) staleDetails.remove();
         if (!reduced) {
-          void detailsTr.offsetHeight;
+          collapse.classList.remove("is-open", "is-opening");
+          collapse.style.height = "0px";
+        }
+        if (detailsTr.previousElementSibling !== nextLbRow) {
+          nextLbRow.insertAdjacentElement("afterend", detailsTr);
         }
       }
 
-      nextLbRow.setAttribute("aria-expanded", "true");
-      nextLbRow.classList.add("is-expanded");
-      if (collapse) collapse.classList.add("is-open");
+      detailsTr.style.setProperty("--row-h", `${nextRowH}px`);
 
-      if (scrollAfterOpen) {
-        if (reduced) {
+      if (reduced) {
+        collapse.style.willChange = "";
+        body.style.willChange = "";
+        collapse.classList.remove("is-opening");
+        collapse.classList.add("is-open");
+        collapse.style.height = "auto";
+        nextLbRow.setAttribute("aria-expanded", "true");
+        nextLbRow.classList.add("is-expanded");
+        if (scrollAfterOpen) {
           nextLbRow.scrollIntoView({ behavior: "auto", block: "center" });
-        } else {
-          let scrolled = false;
-          const finishOpenScroll = () => {
-            if (scrolled) return;
-            scrolled = true;
-            if (state.openingJob && state.openingJob.timer) clearTimeout(state.openingJob.timer);
-            if (collapse) collapse.removeEventListener("transitionend", onOpenEnd);
-            state.openingJob = null;
-            if (state.expandedKey === key) {
-              nextLbRow.scrollIntoView({ behavior: "smooth", block: "center" });
-            }
-          };
-          const onOpenEnd = (ev) => {
-            if (ev.target === collapse && ev.propertyName === "grid-template-rows") {
-              finishOpenScroll();
-            }
-          };
-          state.openingJob = {
-            collapse,
-            onEnd: onOpenEnd,
-            timer: setTimeout(finishOpenScroll, 290),
-          };
-          if (collapse) collapse.addEventListener("transitionend", onOpenEnd);
         }
+        return;
       }
+
+      const targetH = entry.measuredHeight || entry.inner.offsetHeight;
+      entry.measuredHeight = targetH;
+
+      collapse.style.willChange = "height";
+      body.style.willChange = "opacity, transform";
+
+      const applyOpenState = () => {
+        nextLbRow.setAttribute("aria-expanded", "true");
+        nextLbRow.classList.add("is-expanded");
+        collapse.classList.add("is-open");
+      };
+      let finishedOpen = false;
+      const finalizeOpen = () => {
+        if (finishedOpen) return;
+        finishedOpen = true;
+        // If no frame was drawn in time, the open state was never applied, so apply it now
+        if (openJob.rafId) cancelAnimationFrame(openJob.rafId);
+        if (state.expandedKey === key) applyOpenState();
+        clearTimeout(openJob.timer);
+        collapse.removeEventListener("transitionend", onOpenEnd);
+        collapse.style.willChange = "";
+        body.style.willChange = "";
+        collapse.classList.remove("is-opening");
+        if (state.expandedKey === key) {
+          collapse.style.height = "auto";
+          if (scrollAfterOpen) {
+            nextLbRow.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+        }
+        if (state.openingJob === openJob) state.openingJob = null;
+      };
+      const onOpenEnd = (ev) => {
+        if (ev.target === collapse && ev.propertyName === "height") {
+          finalizeOpen();
+        }
+      };
+      const openJob = {
+        collapse,
+        body,
+        onEnd: onOpenEnd,
+        rafId: 0,
+        timer: setTimeout(finalizeOpen, 230),
+      };
+      state.openingJob = openJob;
+      collapse.addEventListener("transitionend", onOpenEnd);
+      openJob.rafId = requestAnimationFrame(() => {
+        openJob.rafId = 0;
+        if (finishedOpen || state.expandedKey !== key) return;
+        collapse.classList.add("is-opening");
+        applyOpenState();
+        collapse.style.height = `${targetH}px`;
+      });
     } else {
       state.expandedKey = null;
       if (reduced) pruneOrphanExpandedRows(tbody);
@@ -1342,6 +1607,7 @@
     cleanupExpandedAnimations();
     const tbody = document.getElementById("leaderboard-body");
     clearNode(tbody);
+    state.rowMap.clear();
 
     const isCarrySort = state.sortMode === "carry_score";
     const thLp = document.getElementById("th-lp");
@@ -1365,6 +1631,8 @@
     const maxGames = Math.max(1, ...playersList.map((p) => Number(p.stats.games || 0)));
     const minGames = Number((payload.tournament && payload.tournament.min_games) || 3);
     const colCount = visibleColumnCount();
+    state.visibleCols = colCount;
+    const frag = document.createDocumentFragment();
 
     sortedPlayers.forEach((p, idx) => {
       const isExpanded = state.expandedKey === p.key;
@@ -1372,6 +1640,7 @@
       tr.dataset.playerKey = p.key;
       tr.tabIndex = 0;
       tr.setAttribute("aria-expanded", String(isExpanded));
+      state.rowMap.set(p.key, tr);
 
       const toggleExpand = () => {
         setExpanded(state.expandedKey === p.key ? null : p.key);
@@ -1383,7 +1652,12 @@
           toggleExpand();
         }
       });
-      tr.addEventListener("mouseenter", () => setHoveredPlayer(p.key));
+      tr.addEventListener("mouseenter", () => {
+        setHoveredPlayer(p.key);
+        if (!state.preloadedIconKeys.has(p.key)) {
+          setTimeout(() => preloadPlayerDetailsIcons(p), 0);
+        }
+      });
       tr.addEventListener("mouseleave", () => {
         if (state.hoveredKey === p.key) setHoveredPlayer(null);
       });
@@ -1410,7 +1684,8 @@
         `${p.riot_id} profile icon`,
         gameName.slice(0, 1).toUpperCase(),
         "avatar-circle",
-        34
+        34,
+        { type: "profile", id: p.profile_icon_id }
       );
       const avatarWrap = el("span", "avatar-wrap");
       avatarWrap.appendChild(avatar);
@@ -1592,7 +1867,7 @@
           const item = el("div", "champ-mini");
           const cName = c.ddragon_champion || c.champion;
           item.appendChild(
-            createAvatarImg(championIconUrl(cName), c.champion, c.champion.slice(0, 1).toUpperCase(), "champ-portrait", 28)
+            createAvatarImg(championIconUrl(cName), c.champion, c.champion.slice(0, 1).toUpperCase(), "champ-portrait", 28, { type: "champion", id: cName })
           );
           const losses = Number(c.games || 0) - Number(c.wins || 0);
           const wl = el("span", "champ-wl");
@@ -1606,12 +1881,19 @@
         tr.appendChild(tdChamps);
       }
 
-      tbody.appendChild(tr);
+      frag.appendChild(tr);
 
       if (isExpanded) {
-        tbody.appendChild(buildExpandedRow(p, colCount, payload, true));
+        const entry = getOrBuildExpandedEntry(p, colCount, true);
+        entry.collapse.style.willChange = "";
+        entry.body.style.willChange = "";
+        entry.collapse.classList.remove("is-opening");
+        entry.collapse.classList.add("is-open");
+        entry.collapse.style.height = "auto";
+        frag.appendChild(entry.tr);
       }
     });
+    tbody.appendChild(frag);
     syncOutlineHeights();
   }
 
@@ -1621,6 +1903,8 @@
     const wrap = document.getElementById("chart-wrap");
     const tooltip = document.getElementById("chart-tooltip");
     clearNode(svg);
+    state.chartNodes.clear();
+    state.chartSeriesLayer = null;
     tooltip.classList.add("hidden");
 
     const series = [];
@@ -1798,25 +2082,21 @@
       svg.appendChild(lbl);
     }
 
-    const ordered = [...series].sort((a, b) => {
-      if (state.hoveredKey === a.player.key) return 1;
-      if (state.hoveredKey === b.player.key) return -1;
-      return 0;
-    });
+    const seriesLayer = svgEl("g", { class: "chart-series-layer" });
+    const labelsLayer = svgEl("g", { class: "chart-labels-layer" });
+    svg.appendChild(seriesLayer);
+    svg.appendChild(labelsLayer);
+    state.chartSeriesLayer = seriesLayer;
 
     const endLabels = [];
-    ordered.forEach(({ player, points }) => {
-      const isDimmed = state.hoveredKey && state.hoveredKey !== player.key;
-      const isFocused = state.hoveredKey === player.key;
+    series.forEach(({ player, points }) => {
       const tierColor = player.current_rank ? tierColorHex(player.current_rank.tier) : "#a3a3a8";
       const lastPt = points[points.length - 1];
       const lineColor = isRankMode
         ? tierColor
         : (lastPt.lpDelta > 0 ? "#34c77b" : lastPt.lpDelta < 0 ? "#e55353" : "#a3a3a8");
 
-      const opacity = isDimmed ? 0.16 : 0.92;
-      const strokeW = isFocused ? 2.8 : 1.85;
-
+      const seriesGroup = svgEl("g", { class: "chart-series" });
       const dPath = points
         .map((pt, idx) => {
           const v = isRankMode ? pt.score : pt.lpDelta;
@@ -1825,11 +2105,10 @@
         .join(" ");
 
       const pathEl = svgEl("path", {
+        class: "chart-line",
         d: dPath,
         fill: "none",
         stroke: lineColor,
-        "stroke-width": strokeW,
-        "stroke-opacity": opacity,
         "stroke-linejoin": "round",
         "stroke-linecap": "round",
       });
@@ -1837,18 +2116,19 @@
       pathEl.addEventListener("mouseleave", () => {
         if (state.hoveredKey === player.key) setHoveredPlayer(null);
       });
-      svg.appendChild(pathEl);
+      seriesGroup.appendChild(pathEl);
 
+      const dots = [];
       points.forEach((pt) => {
         const v = isRankMode ? pt.score : pt.lpDelta;
         const cx = xOf(pt.epoch);
         const cy = yOf(v);
         const dot = svgEl("circle", {
+          class: "chart-dot",
           cx,
           cy,
-          r: isFocused ? 4.2 : 3,
+          r: 3,
           fill: lineColor,
-          "fill-opacity": opacity,
           stroke: "#17171a",
           "stroke-width": 1.2,
           style: "cursor:pointer",
@@ -1885,8 +2165,12 @@
           tooltip.classList.add("hidden");
           tooltip.classList.remove("is-entering");
         });
-        svg.appendChild(dot);
+        seriesGroup.appendChild(dot);
+        dots.push(dot);
       });
+
+      seriesLayer.appendChild(seriesGroup);
+      state.chartNodes.set(player.key, { seriesGroup, pathEl, dots, labelGrp: null });
 
       const lastVal = isRankMode ? lastPt.score : lastPt.lpDelta;
       endLabels.push({
@@ -1895,7 +2179,6 @@
         y: yOf(lastVal),
         x: xOf(lastPt.epoch),
         color: lineColor,
-        opacity,
       });
     });
 
@@ -1927,7 +2210,7 @@
     const labelX = pad.left + plotW + 14;
     endLabels.forEach((lbl, idx) => {
       const [gName] = splitRiotId(lbl.player.riot_id);
-      const grp = svgEl("g", { opacity: lbl.opacity, style: "cursor:pointer" });
+      const grp = svgEl("g", { class: "chart-label", style: "cursor:pointer" });
 
       if (Math.abs(lbl.y - lbl.rawY) > 2 || Math.abs(labelX - lbl.x) > 10) {
         grp.appendChild(
@@ -1950,16 +2233,17 @@
       grp.appendChild(svgEl("circle", { cx: labelX + 9, cy: lbl.y, r: 9, fill: "#232327" }));
       const iconUrl = profileIconUrl(lbl.player.profile_icon_id);
       if (iconUrl) {
-        grp.appendChild(
-          svgEl("image", {
-            href: iconUrl,
-            x: labelX,
-            y: lbl.y - 9,
-            width: 18,
-            height: 18,
-            "clip-path": `url(#${clipId})`,
-          })
-        );
+        const imgEl = svgEl("image", {
+          href: iconUrl,
+          x: labelX,
+          y: lbl.y - 9,
+          width: 18,
+          height: 18,
+          "clip-path": `url(#${clipId})`,
+        });
+        imgEl.dataset.ddType = "profile-svg";
+        imgEl.dataset.ddId = String(lbl.player.profile_icon_id);
+        grp.appendChild(imgEl);
       } else {
         const initTxt = svgEl("text", {
           x: labelX + 9,
@@ -1987,8 +2271,13 @@
       grp.addEventListener("mouseleave", () => {
         if (state.hoveredKey === lbl.player.key) setHoveredPlayer(null);
       });
-      svg.appendChild(grp);
+      labelsLayer.appendChild(grp);
+      const entry = state.chartNodes.get(lbl.player.key);
+      if (entry) entry.labelGrp = grp;
     });
+    if (state.hoveredKey) {
+      applyChartHover(null, state.hoveredKey);
+    }
   }
 
   function formatShortIsoDate(isoDate) {
@@ -2157,7 +2446,8 @@
           `${item.riot_id} profile icon`,
           gName.slice(0, 1).toUpperCase(),
           "award-avatar",
-          24
+          24,
+          player ? { type: "profile", id: player.profile_icon_id } : null
         )
       );
       winner.appendChild(el("span", "", gName));
@@ -2232,9 +2522,11 @@
           `${gName} avatar`,
           gName.slice(0, 1).toUpperCase(),
           "rail-player-avatar",
-          26
+          26,
+          { type: "profile", id: p.profile_icon_id }
         )
       );
+      state.railBtnMap.set(p.key, btn);
       btn.addEventListener("click", () => setExpanded(p.key, { scrollAfterOpen: true }));
       btn.addEventListener("mouseenter", () => setHoveredPlayer(p.key));
       btn.addEventListener("mouseleave", () => {
@@ -2252,6 +2544,7 @@
     if (!leftRail || !rightRail) return;
     clearNode(leftRail);
     clearNode(rightRail);
+    state.railBtnMap.clear();
 
     if (window.innerWidth < 1640) return;
 
@@ -2291,20 +2584,21 @@
     const animatedAnchors = [];
 
     const populateRail = (side, tiers, entries, trackEl) => {
-      trackEl.appendChild(el("div", "rail-line"));
+      const frag = document.createDocumentFragment();
+      frag.appendChild(el("div", "rail-line"));
 
       tiers.forEach((tier, i) => {
         const yPx = (1 - i * 0.20) * trackH;
         const tTick = el("div", "rail-tier-tick");
         tTick.style.top = `${yPx.toFixed(1)}px`;
-        trackEl.appendChild(tTick);
+        frag.appendChild(tTick);
 
         const mark = el("div", "rail-tier-mark");
         mark.style.top = `${yPx.toFixed(1)}px`;
         const crest = createRankCrest(tier, "rail-tier-crest", 20);
         if (crest) mark.appendChild(crest);
         mark.appendChild(el("span", "rail-tier-name", TIER_DISPLAY_NAMES[tier] || tier));
-        trackEl.appendChild(mark);
+        frag.appendChild(mark);
 
         const hasDivisions = side === "left" || i <= 1;
         if (hasDivisions) {
@@ -2312,7 +2606,7 @@
             const dy = (1 - (i * 0.20 + offset)) * trackH;
             const dTick = el("div", "rail-div-tick");
             dTick.style.top = `${dy.toFixed(1)}px`;
-            trackEl.appendChild(dTick);
+            frag.appendChild(dTick);
           });
         }
       });
@@ -2345,7 +2639,7 @@
             const trail = el("div", `rail-trail ${isUp ? "rail-trail-up" : "rail-trail-down"}`);
             trail.style.top = `${topPx.toFixed(1)}px`;
             trail.style.height = `${hPx.toFixed(1)}px`;
-            trackEl.appendChild(trail);
+            frag.appendChild(trail);
           }
         }
 
@@ -2414,7 +2708,7 @@
           nudgeSvg.appendChild(path);
         }
       });
-      if (hasNudge) trackEl.appendChild(nudgeSvg);
+      if (hasNudge) frag.appendChild(nudgeSvg);
 
       items.forEach((item) => {
         const p = item.player;
@@ -2425,6 +2719,7 @@
         const btn = el("button", `rail-player${state.hoveredKey === p.key ? " is-hovered" : ""}`);
         btn.type = "button";
         btn.dataset.playerKey = p.key;
+        state.railBtnMap.set(p.key, btn);
         const labelText = `${gName}, ${p.current_rank.display}`;
         btn.setAttribute("aria-label", labelText);
         btn.title = labelText;
@@ -2434,7 +2729,8 @@
           `${gName} avatar`,
           gName.slice(0, 1).toUpperCase(),
           "rail-player-avatar",
-          26
+          26,
+          { type: "profile", id: p.profile_icon_id }
         );
         avatar.style.setProperty("--tier-ring", tierColorHex(p.current_rank.tier));
         btn.appendChild(avatar);
@@ -2447,7 +2743,7 @@
         });
 
         anchor.appendChild(btn);
-        trackEl.appendChild(anchor);
+        frag.appendChild(anchor);
 
         const deltaY = item.startY - item.y;
         if (shouldAnimate && Math.abs(deltaY) > 1) {
@@ -2455,6 +2751,7 @@
           animatedAnchors.push(anchor);
         }
       });
+      trackEl.appendChild(frag);
     };
 
     populateRail("left", LEFT_TIERS, leftPlayers, leftTrack);
@@ -2479,6 +2776,7 @@
   }
 
   function renderAll(payload) {
+    clearExpandedCache();
     state.payload = payload;
     state.expandedKey = null;
     state.hoveredKey = null;
@@ -2496,6 +2794,7 @@
     renderClimbChart(payload);
     renderAwards(payload);
     renderRankLadders(payload);
+    scheduleDetailsPrebuild(payload);
   }
 
   function showLoadError(message, onRetry) {
@@ -2524,7 +2823,99 @@
     if (errBox) errBox.classList.add("hidden");
   }
 
+  const DD_CACHE_KEY = "lol_climb_dd_cache_v1";
+
+  function loadCachedDdragon() {
+    try {
+      const raw = localStorage.getItem(DD_CACHE_KEY);
+      if (!raw) return false;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed.version !== "string" || !parsed.version) return false;
+      state.ddragonVersion = parsed.version;
+      if (Array.isArray(parsed.spells)) {
+        state.spellMap = new Map(parsed.spells);
+      }
+      if (Array.isArray(parsed.runes)) {
+        state.runeMap = new Map(parsed.runes);
+      }
+      state.hasDdragonCache = state.spellMap.size > 0 && state.runeMap.size > 0;
+      return state.hasDdragonCache;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function saveCachedDdragon() {
+    try {
+      localStorage.setItem(
+        DD_CACHE_KEY,
+        JSON.stringify({
+          version: state.ddragonVersion,
+          spells: Array.from(state.spellMap.entries()),
+          runes: Array.from(state.runeMap.entries()),
+        })
+      );
+    } catch (_) {
+      // Ignore storage quota or private mode errors
+    }
+  }
+
+  function iconUrlForDdMeta(type, id) {
+    if (type === "profile" || type === "profile-svg") return profileIconUrl(id);
+    if (type === "champion") return championIconUrl(id);
+    if (type === "item") return itemIconUrl(Number(id));
+    if (type === "spell") return spellIconUrl(Number(id));
+    if (type === "rune") return runeIconUrl(Number(id));
+    return null;
+  }
+
+  function refreshDdragonNode(node) {
+    const type = node.dataset.ddType;
+    const id = node.dataset.ddId;
+    if (!type || !id) return;
+    const url = iconUrlForDdMeta(type, id);
+    if (!url) return;
+
+    if (type === "profile-svg") {
+      if (node.getAttribute("href") !== url) node.setAttribute("href", url);
+      return;
+    }
+
+    const existingImg = node.querySelector("img");
+    if (existingImg) {
+      if (existingImg.src !== url) existingImg.src = url;
+      return;
+    }
+    const img = document.createElement("img");
+    img.src = url;
+    img.alt = node.dataset.ddAlt || "";
+    const size = Number(node.dataset.ddSize || 22);
+    img.width = size;
+    img.height = size;
+    img.loading = "lazy";
+    img.decoding = "async";
+    const fb = node.dataset.ddFallback || "";
+    img.addEventListener("error", () => {
+      clearNode(node);
+      if (fb) node.textContent = fb;
+    });
+    clearNode(node);
+    node.appendChild(img);
+  }
+
+  function refreshDdragonIconsInPlace() {
+    document.querySelectorAll("[data-dd-type]").forEach(refreshDdragonNode);
+    state.expandedCache.forEach((entry) => {
+      entry.tr.querySelectorAll("[data-dd-type]").forEach(refreshDdragonNode);
+    });
+    state.preloadedIconKeys.clear();
+  }
+
   async function loadDdragonAssets() {
+    const prevVersion = state.ddragonVersion;
+    const hadMaps = state.spellMap.size > 0 && state.runeMap.size > 0;
+    let nextVersion = prevVersion;
+
     try {
       const verRes = await fetch("https://ddragon.leagueoflegends.com/api/versions.json", {
         signal: AbortSignal.timeout(3000),
@@ -2532,11 +2923,18 @@
       if (verRes.ok) {
         const versions = await verRes.json();
         if (Array.isArray(versions) && typeof versions[0] === "string" && versions[0]) {
-          state.ddragonVersion = versions[0];
+          nextVersion = versions[0];
+          state.ddragonVersion = nextVersion;
         }
       }
     } catch (_) {
-      // Keep fallback version
+      // Keep cached or fallback version
+    }
+
+    const needMaps = !hadMaps || nextVersion !== prevVersion;
+    if (!needMaps) {
+      state.ddragonReady = true;
+      return false;
     }
 
     const v = state.ddragonVersion;
@@ -2547,11 +2945,13 @@
         .then((r) => (r.ok ? r.json() : null))
         .then((json) => {
           if (!json || !json.data) return;
+          const nextSpells = new Map();
           Object.values(json.data).forEach((sp) => {
             if (sp && sp.key && sp.image && sp.image.full) {
-              state.spellMap.set(Number(sp.key), sp.image.full);
+              nextSpells.set(Number(sp.key), sp.image.full);
             }
           });
+          if (nextSpells.size > 0) state.spellMap = nextSpells;
         }),
       fetch(`https://ddragon.leagueoflegends.com/cdn/${v}/data/en_US/runesReforged.json`, {
         signal: AbortSignal.timeout(3000),
@@ -2559,47 +2959,66 @@
         .then((r) => (r.ok ? r.json() : null))
         .then((trees) => {
           if (!Array.isArray(trees)) return;
+          const nextRunes = new Map();
           trees.forEach((tree) => {
             if (tree && tree.id && tree.icon) {
-              state.runeMap.set(Number(tree.id), tree.icon);
+              nextRunes.set(Number(tree.id), tree.icon);
             }
             (tree.slots || []).forEach((slot) => {
               (slot.runes || []).forEach((r) => {
                 if (r && r.id && r.icon) {
-                  state.runeMap.set(Number(r.id), r.icon);
+                  nextRunes.set(Number(r.id), r.icon);
                 }
               });
             });
           });
+          if (nextRunes.size > 0) state.runeMap = nextRunes;
         }),
     ]);
+
+    state.ddragonReady = true;
+    saveCachedDdragon();
+    return true;
   }
 
-  async function loadData(useSample) {
-    hideLoadError();
-    try {
-      if (useSample) {
-        const sampleRes = await fetch("./sample-data.json", { cache: "no-store" });
-        if (!sampleRes.ok) throw new Error(`HTTP ${sampleRes.status}`);
-        state.sampleBundle = await sampleRes.json();
-        state.sampleLoadedAt = Date.now();
-        renderAll(state.sampleBundle[state.samplePhase]);
-        return;
-      }
-
-      const res = await fetch("./data.json", { cache: "no-store" });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const realData = await res.json();
-      renderAll(realData);
-    } catch (err) {
-      const hint =
-        window.location.protocol === "file:"
-          ? " Open via a local server instead of file:// (python -m http.server 8000 --directory site)."
-          : "";
-      showLoadError(`Couldn't load tournament data (${err.message || "network error"}).${hint}`, () =>
-        loadData(useSample)
-      );
+  async function fetchRaceData(useSample, forceNoStore) {
+    if (useSample) {
+      const sampleRes = await fetch("./sample-data.json", { cache: "no-store" });
+      if (!sampleRes.ok) throw new Error(`HTTP ${sampleRes.status}`);
+      return { isSample: true, json: await sampleRes.json() };
     }
+    // index.html starts this request early. "no-cache" always checks for newer data, so scores are never stale.
+    const early = forceNoStore ? null : window.raceDataRequest;
+    window.raceDataRequest = null;
+    const res = await (early || fetch("./data.json", { cache: forceNoStore ? "no-store" : "no-cache" }));
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return { isSample: false, json: await res.json() };
+  }
+
+  function applyLoadedRaceData(result) {
+    hideLoadError();
+    if (result.isSample) {
+      state.sampleBundle = result.json;
+      state.sampleLoadedAt = Date.now();
+      renderAll(state.sampleBundle[state.samplePhase]);
+    } else {
+      renderAll(result.json);
+    }
+  }
+
+  function showDataLoadError(err, useSample) {
+    const hint =
+      window.location.protocol === "file:"
+        ? " Open via a local server instead of file:// (python -m http.server 8000 --directory site)."
+        : "";
+    showLoadError(`Couldn't load tournament data (${err.message || "network error"}).${hint}`, async () => {
+      try {
+        const res = await fetchRaceData(useSample, true);
+        applyLoadedRaceData(res);
+      } catch (retryErr) {
+        showDataLoadError(retryErr, useSample);
+      }
+    });
   }
 
   async function init() {
@@ -2661,16 +3080,49 @@
       }
     });
 
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        if (state.countdownTimer) {
+          clearInterval(state.countdownTimer);
+          state.countdownTimer = null;
+        }
+      } else if (state.activePayload) {
+        updateHeaderTimes(state.activePayload);
+        startCountdownTimer();
+      }
+    });
+
     let resizeTimer = null;
     window.addEventListener("resize", () => {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
-        const isPhoneNow = window.innerWidth <= 768;
-        if (state.payload && isPhoneNow !== state.lastIsPhone) {
-          state.lastIsPhone = isPhoneNow;
-          if (state.expandedKey) renderLeaderboard(state.payload);
+        const widthNow = window.innerWidth;
+        const heightChanged = window.innerHeight !== state.lastWindowHeight;
+        state.lastWindowHeight = window.innerHeight;
+        if (widthNow === state.lastWindowWidth) {
+          // The ladder is sized from the window height, and it only exists on wide windows
+          if (heightChanged && widthNow >= 1640 && state.payload) renderRankLadders(state.payload);
+          return;
         }
+        state.lastWindowWidth = widthNow;
+
+        const isPhoneNow = widthNow <= 768;
         const cols = visibleColumnCount();
+        state.visibleCols = cols;
+        const crossedPhone = isPhoneNow !== state.lastIsPhone;
+        if (crossedPhone) {
+          state.lastIsPhone = isPhoneNow;
+          clearExpandedCache();
+          if (state.payload && state.expandedKey) renderLeaderboard(state.payload);
+        } else {
+          state.expandedCache.forEach((entry) => {
+            entry.measuredHeight = null;
+            if (entry.colCount !== cols) {
+              entry.td.colSpan = cols;
+              entry.colCount = cols;
+            }
+          });
+        }
         document.querySelectorAll(".expanded-row > td").forEach((cell) => {
           cell.colSpan = cols;
         });
@@ -2681,12 +3133,46 @@
         if (state.payload) {
           renderClimbChart(state.payload);
           renderRankLadders(state.payload);
+          if (crossedPhone) scheduleDetailsPrebuild(state.payload);
         }
       }, 120);
+    }, { passive: true });
+
+    const hadCache = loadCachedDdragon();
+    const dataPromise = fetchRaceData(useSample, false);
+    let ddDone = false;
+    const ddPromise = loadDdragonAssets().then((changed) => {
+      ddDone = true;
+      return changed;
     });
 
-    await loadDdragonAssets();
-    await loadData(useSample);
+    if (hadCache) {
+      try {
+        const dataResult = await dataPromise;
+        applyLoadedRaceData(dataResult);
+      } catch (err) {
+        showDataLoadError(err, useSample);
+      }
+      ddPromise.then((changed) => {
+        if (changed && state.payload) refreshDdragonIconsInPlace();
+      });
+    } else {
+      const budget = new Promise((r) => setTimeout(r, 600));
+      try {
+        const [dataResult] = await Promise.all([
+          dataPromise,
+          Promise.race([ddPromise, budget]),
+        ]);
+        applyLoadedRaceData(dataResult);
+      } catch (err) {
+        showDataLoadError(err, useSample);
+      }
+      if (!ddDone) {
+        ddPromise.then((changed) => {
+          if (changed && state.payload) refreshDdragonIconsInPlace();
+        });
+      }
+    }
   }
 
   document.addEventListener("DOMContentLoaded", init);

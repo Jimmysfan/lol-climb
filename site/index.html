@@ -17,10 +17,16 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="17 days. 2 winners. LoL Climb Race">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=16">
+  <link rel="preconnect" href="https://ddragon.leagueoflegends.com" crossorigin>
+  <link rel="preload" href="./fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    if (!new URLSearchParams(location.search).has("sample")) {
+      window.raceDataRequest = fetch("./data.json", { cache: "no-cache" });
+      window.raceDataRequest.catch(() => {});
+    }
+  </script>
+  <link rel="stylesheet" href="./styles.css?v=17">
+  <script src="./app.js?v=20" defer></script>
 </head>
 <body>
   <div id="sample-bar" class="sample-bar hidden" role="region" aria-label="Sample data preview">
@@ -128,6 +134,5 @@
     </div>
   </footer>
 
-  <script src="./app.js?v=19"></script>
 </body>
 </html>
