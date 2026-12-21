@@ -7,7 +7,8 @@
     "new_leader:lp:cn adking#ruki:1797813655",
     "streak:cn adking#ruki:win:3:NA1_5702532959",
     "new_leader:carry:agented15#1501:1797817841",
-    "new_leader:carry:cn adking#ruki:1797830098"
+    "new_leader:carry:cn adking#ruki:1797830098",
+    "daily_recap:2026-12-20"
   ],
   "players": {
     "firebird#bravo": {
@@ -98,8 +99,8 @@
     "carry_leader_key": "cn adking#ruki",
     "last_carry_post_epoch": 1797830098.4762578
   },
-  "last_recap_at": 1797761945.6324325,
-  "last_recap_date": null,
+  "last_recap_at": 1797831039.5126143,
+  "last_recap_date": "2026-12-20",
   "last_call_posted": false,
   "final_results_posted": false
 }
