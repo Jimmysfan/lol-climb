@@ -18,17 +18,17 @@
   "phase": "active",
   "frozen": false,
   "frozen_at": null,
-  "last_updated": "2026-12-21T16:00:42.481635-06:00",
+  "last_updated": "2026-12-21T16:05:19.060539-06:00",
   "leaders": {
     "lp_race": {
       "key": "cn adking#ruki",
       "riot_id": "CN ADKING#ruki",
-      "net_lp": 83
+      "net_lp": 112
     },
     "all_around": {
-      "key": "cn adking#ruki",
-      "riot_id": "CN ADKING#ruki",
-      "carry_score": 6.3
+      "key": "agented15#1501",
+      "riot_id": "AgentED15#1501",
+      "carry_score": 6.0
     }
   },
   "leaderboards": {
@@ -38,7 +38,7 @@
         "riot_id": "CN ADKING#ruki",
         "place": 1,
         "eligible": true,
-        "net_lp": 83
+        "net_lp": 112
       },
       {
         "key": "deck#fraud",
@@ -106,18 +106,18 @@
     ],
     "all_around": [
       {
-        "key": "cn adking#ruki",
-        "riot_id": "CN ADKING#ruki",
-        "place": 1,
-        "eligible": true,
-        "carry_score": 6.3
-      },
-      {
         "key": "agented15#1501",
         "riot_id": "AgentED15#1501",
-        "place": 2,
+        "place": 1,
         "eligible": true,
         "carry_score": 6.0
+      },
+      {
+        "key": "cn adking#ruki",
+        "riot_id": "CN ADKING#ruki",
+        "place": 2,
+        "eligible": true,
+        "carry_score": 5.9
       },
       {
         "key": "chimpee#chimp",
@@ -441,7 +441,7 @@
         "champion": "Naafiri",
         "ddragon_champion": "Naafiri",
         "started_ms": 1797887960322,
-        "checked_ms": 1797890442481,
+        "checked_ms": 1797890719060,
         "match_id": "NA1_5703058413"
       },
       "eligible": true,
@@ -1939,16 +1939,9 @@
       "profile_icon_id": 6379,
       "links": {},
       "update_error": null,
-      "in_game": {
-        "champion_id": 804,
-        "champion": "Yunara",
-        "ddragon_champion": "Yunara",
-        "started_ms": 1797888150877,
-        "checked_ms": 1797890442481,
-        "match_id": "NA1_5703064932"
-      },
+      "in_game": null,
       "eligible": true,
-      "eligibility_progress": "8 of 3 games",
+      "eligibility_progress": "9 of 3 games",
       "start_rank": {
         "tier": "MASTER",
         "division": null,
@@ -1961,9 +1954,9 @@
       "current_rank": {
         "tier": "MASTER",
         "division": null,
-        "lp": 439,
-        "score": 3239,
-        "display": "Master 439 LP"
+        "lp": 468,
+        "score": 3268,
+        "display": "Master 468 LP"
       },
       "peak_rank": {
         "tier": "MASTER",
@@ -1972,71 +1965,71 @@
         "score": 3274,
         "display": "Master 474 LP"
       },
-      "net_lp": 83,
-      "lp_per_game": 10.38,
-      "carry_score": 6.3,
+      "net_lp": 112,
+      "lp_per_game": 12.44,
+      "carry_score": 5.9,
       "performance": {
-        "tier": "GRANDMASTER",
+        "tier": "MASTER",
         "division": null,
-        "display": "Grandmaster",
-        "score": 3334
+        "display": "Master",
+        "score": 3296
       },
       "carry_breakdown": [
         {
           "key": "kda",
           "label": "KDA",
           "weight": 32,
-          "score": 5.7
+          "score": 5.4
         },
         {
           "key": "kp",
           "label": "Kill participation",
           "weight": 28,
-          "score": 6.0
+          "score": 5.6
         },
         {
           "key": "dmg",
           "label": "Damage",
           "weight": 19,
-          "score": 5.3
+          "score": 5.1
         },
         {
           "key": "gold",
           "label": "Gold",
           "weight": 13,
-          "score": 6.1
+          "score": 5.9
         },
         {
           "key": "cs",
           "label": "CS",
           "weight": 3,
-          "score": 5.3
+          "score": 5.2
         },
         {
           "key": "vis",
           "label": "Vision",
           "weight": 1,
-          "score": 6.4
+          "score": 6.3
         },
         {
           "key": "obj",
           "label": "Objectives",
           "weight": 4,
-          "score": 4.4
+          "score": 4.5
         }
       ],
       "stats": {
-        "games": 8,
-        "wins": 5,
+        "games": 9,
+        "wins": 6,
         "losses": 3,
-        "win_rate": 0.625,
-        "kda": 2.57,
-        "gpm": 512.9,
-        "csm": 7.02,
-        "dpm": 919.6,
-        "vision_per_min": 1.26,
-        "kill_participation": 0.555,
-        "current_streak": 2,
+        "win_rate": 0.6667,
+        "kda": 2.35,
+        "gpm": 503.9,
+        "csm": 7.01,
+        "dpm": 877.8,
+        "vision_per_min": 1.19,
+        "kill_participation": 0.5057,
+        "current_streak": 3,
         "longest_win_streak": 3,
         "longest_loss_streak": 3,
         "main_role": "BOTTOM",
@@ -2051,10 +2044,10 @@
         {
           "champion": "Yunara",
           "ddragon_champion": "Yunara",
-          "games": 3,
-          "wins": 2,
-          "win_rate": 0.6667,
-          "kda": 2.47
+          "games": 4,
+          "wins": 3,
+          "win_rate": 0.75,
+          "kda": 2.0
         },
         {
           "champion": "Alistar",
@@ -2074,6 +2067,85 @@
         }
       ],
       "recent_games": [
+        {
+          "match_id": "NA1_5703064932",
+          "game_start_ms": 1797888180983,
+          "game_end_ms": 1797890536920,
+          "game_duration": 2356,
+          "win": true,
+          "kills": 6,
+          "deaths": 10,
+          "assists": 7,
+          "team_kills": 47,
+          "cs": 272,
+          "gold_earned": 17807,
+          "damage_to_champions": 25247,
+          "vision_score": 31,
+          "team_position": "BOTTOM",
+          "champion": "Yunara",
+          "ddragon_champion": "Yunara",
+          "pentakills": 0,
+          "items": [
+            0,
+            1086,
+            3036,
+            3031,
+            2512,
+            3032,
+            3363
+          ],
+          "role_bound_item": 3006,
+          "summoner_spells": [
+            4,
+            3
+          ],
+          "keystone_rune": 8008,
+          "primary_style": 8000,
+          "secondary_style": 8300,
+          "champ_level": 18,
+          "opponent": {
+            "champion": "KogMaw",
+            "ddragon_champion": "KogMaw",
+            "items": [
+              3091,
+              3143,
+              6665,
+              3302,
+              3124,
+              6675,
+              3363
+            ],
+            "role_bound_item": 3008,
+            "summoner_spells": [
+              4,
+              21
+            ],
+            "keystone_rune": 8008,
+            "primary_style": 8000,
+            "secondary_style": 8400,
+            "champ_level": 17
+          },
+          "lobby_avg": 3287.5,
+          "lobby_ranked": 10,
+          "lp_change": 29,
+          "rank_after": {
+            "tier": "MASTER",
+            "division": null,
+            "lp": 468,
+            "score": 3268,
+            "display": "Master 468 LP"
+          },
+          "is_valor": false,
+          "carry_score": 2.5,
+          "is_mvp": false,
+          "is_ace": false,
+          "performance": {
+            "tier": "MASTER",
+            "division": null,
+            "display": "Master",
+            "score": 2988
+          }
+        },
         {
           "match_id": "NA1_5703047266",
           "game_start_ms": 1797886574750,
@@ -2779,6 +2851,14 @@
           "display": "Master 439 LP",
           "wins": 297,
           "losses": 283
+        },
+        {
+          "timestamp": "2026-12-21T16:05:19.060539-06:00",
+          "epoch": 1797890719,
+          "score": 3268,
+          "display": "Master 468 LP",
+          "wins": 298,
+          "losses": 283
         }
       ]
     },
@@ -3366,7 +3446,7 @@
         "champion": "Yorick",
         "ddragon_champion": "Yorick",
         "started_ms": 1797889144553,
-        "checked_ms": 1797890442481,
+        "checked_ms": 1797890719060,
         "match_id": "NA1_5703071157"
       },
       "eligible": true,
@@ -3946,7 +4026,7 @@
         "champion": "Jarvan IV",
         "ddragon_champion": "JarvanIV",
         "started_ms": 1797889144553,
-        "checked_ms": 1797890442481,
+        "checked_ms": 1797890719060,
         "match_id": "NA1_5703071157"
       },
       "eligible": true,
@@ -4418,7 +4498,7 @@
         "biggest_climb": {
           "key": "cn adking#ruki",
           "riot_id": "CN ADKING#ruki",
-          "value": 83
+          "value": 112
         },
         "best_kda": {
           "key": "chimpee#chimp",
@@ -4438,7 +4518,7 @@
         "most_games": {
           "key": "cn adking#ruki",
           "riot_id": "CN ADKING#ruki",
-          "value": 8
+          "value": 9
         },
         "highest_damage_game": {
           "key": "deck#fraud",
