@@ -88,6 +88,15 @@
     refreshStatusText: "",
     refreshStatusTimer: null,
     pendingRefreshPayload: null,
+    carryTooltip: {
+      timer: null,
+      playerKey: null,
+      trigger: null,
+      isMobile: false,
+      mode: null,
+      visible: false,
+      pointerDownOnTrigger: false,
+    },
   };
 
   function prefersReducedMotion() {
@@ -487,19 +496,6 @@
           const rDot = railWrap.querySelector(".rail-live-dot");
           if (live && !rDot) railWrap.appendChild(el("span", "rail-live-dot"));
           else if (!live && rDot) rDot.remove();
-        }
-      }
-
-      if (state.expandedKey === key) {
-        const entry = state.expandedCache.get(key);
-        const stripLive = entry && entry.body ? entry.body.querySelector(".strip-live-item") : null;
-        if (stripLive) {
-          if (live) {
-            const minsEl = stripLive.querySelector(".strip-live-mins");
-            if (minsEl) minsEl.textContent = `${live.mins} min`;
-          } else {
-            stripLive.remove();
-          }
         }
       }
     });
@@ -1053,6 +1049,191 @@
     return wrap;
   }
 
+  const CARRY_TOOLTIP_DESC =
+    "Each game is scored 0 to 10 against all 10 players in that game, adjusted for role and game length. 5 is an average game, and Carry Score is the average of a player's race games.";
+
+  function clearCarryTooltipTimer() {
+    if (state.carryTooltip.timer !== null) {
+      clearTimeout(state.carryTooltip.timer);
+      state.carryTooltip.timer = null;
+    }
+  }
+
+  function hideCarryTooltip() {
+    clearCarryTooltipTimer();
+    const ct = state.carryTooltip;
+    if (ct.trigger) {
+      ct.trigger.removeAttribute("aria-describedby");
+    }
+    ct.playerKey = null;
+    ct.trigger = null;
+    ct.isMobile = false;
+    ct.mode = null;
+    ct.visible = false;
+    const tipEl = document.getElementById("carry-tooltip");
+    if (tipEl) {
+      tipEl.classList.add("hidden");
+      tipEl.classList.remove("is-entering");
+    }
+  }
+
+  function populateCarryTooltip(tipEl, player) {
+    clearNode(tipEl);
+    tipEl.appendChild(el("p", "carry-tooltip-desc", CARRY_TOOLTIP_DESC));
+
+    const playerCarry = getPlayerCarryScore(player);
+    const validItems = Array.isArray(player && player.carry_breakdown)
+      ? player.carry_breakdown.filter((cat) => cat && cat.score !== null && cat.score !== undefined)
+      : [];
+
+    if (playerCarry !== null && validItems.length > 0) {
+      const grid = el("div", "carry-tooltip-grid");
+      validItems.forEach((cat) => {
+        const row = el("div", "carry-tooltip-row");
+        row.appendChild(el("span", "carry-tooltip-label", cat.label));
+        row.appendChild(el("span", `carry-tooltip-val ${carryScoreClass(cat.score)}`, Number(cat.score).toFixed(1)));
+        grid.appendChild(row);
+      });
+      tipEl.appendChild(grid);
+    }
+  }
+
+  function positionCarryTooltip(tipEl, triggerEl) {
+    const rect = triggerEl.getBoundingClientRect();
+    if (rect.width === 0 && rect.height === 0) return false;
+
+    tipEl.classList.remove("hidden");
+    const tipRect = tipEl.getBoundingClientRect();
+    const vw = document.documentElement.clientWidth || window.innerWidth;
+    const vh = document.documentElement.clientHeight || window.innerHeight;
+    const margin = 12;
+    const gap = 8;
+
+    let top = rect.bottom + gap;
+    if (top + tipRect.height > vh - margin) {
+      top = rect.top - gap - tipRect.height;
+    }
+    top = clampNum(top, margin, Math.max(margin, vh - margin - tipRect.height));
+
+    let left = rect.left + (rect.width - tipRect.width) / 2;
+    left = clampNum(left, margin, Math.max(margin, vw - margin - tipRect.width));
+
+    tipEl.style.left = `${Math.round(left)}px`;
+    tipEl.style.top = `${Math.round(top)}px`;
+    return true;
+  }
+
+  function showCarryTooltip(player, triggerEl, mode, isMobile, skipAnimate) {
+    clearCarryTooltipTimer();
+    const tipEl = document.getElementById("carry-tooltip");
+    if (!tipEl || !triggerEl || !triggerEl.isConnected) return;
+
+    const ct = state.carryTooltip;
+    if (ct.trigger && ct.trigger !== triggerEl) {
+      ct.trigger.removeAttribute("aria-describedby");
+    }
+
+    populateCarryTooltip(tipEl, player);
+    tipEl.classList.remove("is-entering");
+    if (!positionCarryTooltip(tipEl, triggerEl)) {
+      hideCarryTooltip();
+      return;
+    }
+
+    if (!skipAnimate && !prefersReducedMotion()) {
+      void tipEl.offsetWidth;
+      tipEl.classList.add("is-entering");
+    }
+
+    triggerEl.setAttribute("aria-describedby", "carry-tooltip");
+    ct.playerKey = player.key;
+    ct.trigger = triggerEl;
+    ct.isMobile = Boolean(isMobile);
+    ct.mode = mode;
+    ct.visible = true;
+  }
+
+  function buildCarryScoreTrigger(player, score, isLeader, isMobile) {
+    const cls = `carry-trigger${isMobile ? " mobile-carry-wrap" : ""}${score === null ? " is-empty" : ""}`;
+    const btn = el("button", cls);
+    btn.type = "button";
+    btn.setAttribute(
+      "aria-label",
+      score !== null ? `Carry Score ${Number(score).toFixed(1)} out of 10` : "Carry Score, no games yet"
+    );
+    if (score !== null) {
+      btn.appendChild(buildCarryScoreNode(score, isLeader));
+    }
+
+    btn.addEventListener("pointerenter", (ev) => {
+      if (ev.pointerType === "touch") return;
+      const ct = state.carryTooltip;
+      if (ct.visible && ct.trigger === btn) return;
+      clearCarryTooltipTimer();
+      ct.timer = setTimeout(() => {
+        ct.timer = null;
+        showCarryTooltip(player, btn, "hover", isMobile, false);
+      }, 500);
+    });
+
+    btn.addEventListener("pointerleave", (ev) => {
+      if (ev.pointerType === "touch") return;
+      clearCarryTooltipTimer();
+      const ct = state.carryTooltip;
+      if (ct.visible && ct.trigger === btn && ct.mode !== "focus") {
+        hideCarryTooltip();
+      }
+    });
+
+    btn.addEventListener("pointerdown", () => {
+      state.carryTooltip.pointerDownOnTrigger = true;
+      setTimeout(() => {
+        state.carryTooltip.pointerDownOnTrigger = false;
+      }, 0);
+    });
+
+    btn.addEventListener("focus", () => {
+      if (state.carryTooltip.pointerDownOnTrigger) return;
+      showCarryTooltip(player, btn, "focus", isMobile, false);
+    });
+
+    btn.addEventListener("blur", () => {
+      if (state.carryTooltip.trigger === btn) {
+        hideCarryTooltip();
+      } else {
+        clearCarryTooltipTimer();
+      }
+    });
+
+    btn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      const ct = state.carryTooltip;
+      if (ct.visible && ct.trigger === btn && ct.mode === "tap") {
+        hideCarryTooltip();
+      } else {
+        showCarryTooltip(player, btn, "tap", isMobile, false);
+      }
+    });
+
+    btn.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape") {
+        ev.stopPropagation();
+        hideCarryTooltip();
+      } else if (ev.key === "Enter" || ev.key === " ") {
+        ev.preventDefault();
+        ev.stopPropagation();
+        const ct = state.carryTooltip;
+        if (ct.visible && ct.trigger === btn) {
+          hideCarryTooltip();
+        } else {
+          showCarryTooltip(player, btn, "focus", isMobile, false);
+        }
+      }
+    });
+
+    return btn;
+  }
+
   function buildLpValueNode(player, isLeader) {
     const wrap = el("span", "metric-inline");
     if (!player.current_rank) return wrap;
@@ -1187,90 +1368,9 @@
     const body = el("div", "expanded-body");
     const nowMs = getReferenceNowMs(payload);
     const isPhone = window.innerWidth <= 768;
-
-    // 1. Compact summary strip above match list
-    const strip = el("div", "summary-strip");
-    const addStripItem = (label, valNodeOrText, extraClass) => {
-      const box = el("div", `strip-item${extraClass ? ` ${extraClass}` : ""}`);
-      box.appendChild(el("span", "strip-label", label));
-      const v = el("span", "strip-val");
-      if (typeof valNodeOrText === "string") v.textContent = valNodeOrText;
-      else v.appendChild(valNodeOrText);
-      box.appendChild(v);
-      strip.appendChild(box);
-    };
-
     const allGames = player.recent_games || [];
-    const last10 = allGames.slice(0, 10);
-    const l10W = last10.filter((g) => g.win).length;
-    const l10L = last10.length - l10W;
-    addStripItem("Last 10", last10.length > 0 ? `${l10W}W ${l10L}L` : el("span", "no-games-text", "No games yet"));
-    addStripItem("Average KDA", player.stats.games > 0 ? player.stats.kda.toFixed(2) : "0.00");
-    addStripItem("Kill participation", player.stats.games > 0 ? formatPct(player.stats.kill_participation) : "0%");
-    addStripItem("CS per minute", player.stats.games > 0 ? player.stats.csm.toFixed(1) : "0.0");
-    addStripItem("GPM", player.stats.games > 0 ? player.stats.gpm.toFixed(0) : "0");
 
-    if (player.peak_rank) {
-      const peakWrap = el("span", "strip-val");
-      const crest = createRankCrest(player.peak_rank.tier, "fact-crest", 16);
-      if (crest) peakWrap.appendChild(crest);
-      appendRankDisplayParts(peakWrap, player.peak_rank.display, tierClassName(player.peak_rank.tier));
-      addStripItem("Peak rank", peakWrap);
-    } else {
-      addStripItem("Peak rank", "Unranked");
-    }
-
-    if (player.performance && player.performance.display) {
-      const perfWrap = el("span", "strip-val");
-      perfWrap.title = PERF_TOOLTIP;
-      const pCrest = createRankCrest(player.performance.tier, "fact-crest", 16);
-      if (pCrest) perfWrap.appendChild(pCrest);
-      perfWrap.appendChild(el("span", tierClassName(player.performance.tier), player.performance.display));
-      addStripItem("Performance", perfWrap);
-    }
-
-    const mainRole = player.stats.main_role;
-    const roleName = mainRole ? (ROLE_LABELS[mainRole] || mainRole) : "None yet";
-    const mainRoleIcon = mainRole ? createRoleIcon(mainRole, "strip-role-icon", 14) : null;
-    if (mainRoleIcon) {
-      const roleWrap = el("span", "strip-role-wrap");
-      roleWrap.appendChild(mainRoleIcon);
-      roleWrap.appendChild(el("span", "", roleName));
-      addStripItem("Main role", roleWrap);
-    } else {
-      addStripItem("Main role", roleName);
-    }
-    addStripItem("Best win streak", `${player.stats.longest_win_streak || 0}W`);
-    addStripItem("MVPs", String(player.stats.mvp_count || 0), "strip-mvp");
-    addStripItem("ACEs", String(player.stats.ace_count || 0), "strip-ace");
-    if (player.stats.valor_count > 0) {
-      const vWrap = el("span", "valor-badge");
-      vWrap.appendChild(createAegisImg(20));
-      vWrap.appendChild(el("span", "", `x${player.stats.valor_count}`));
-      addStripItem("Valor wins", vWrap);
-    }
-    const live = getLiveInGame(player, payload, nowMs);
-    if (live) {
-      const lWrap = el("span", "strip-live-val");
-      const ddChamp = live.ddragon_champion || live.champion;
-      if (ddChamp) {
-        lWrap.appendChild(
-          createAvatarImg(
-            championIconUrl(ddChamp),
-            live.champName || ddChamp,
-            String(live.champName || ddChamp).slice(0, 1).toUpperCase(),
-            "strip-live-icon",
-            18,
-            { type: "champion", id: ddChamp }
-          )
-        );
-      }
-      lWrap.appendChild(el("span", "strip-live-mins", `${live.mins} min`));
-      addStripItem("In game", lWrap, "strip-live-item");
-    }
-    body.appendChild(strip);
-
-    // 2. Scrollable match list
+    // Scrollable match list
     if (allGames.length === 0) {
       body.appendChild(el("div", "match-muted", "No games played yet"));
     } else {
@@ -1352,41 +1452,6 @@
       });
       body.appendChild(scroll);
     }
-
-    // 3. Carry Score breakdown below the list
-    const bdBlock = el("div", "breakdown-block");
-    const playerCarry = getPlayerCarryScore(player);
-    bdBlock.appendChild(
-      el(
-        "h3",
-        "breakdown-heading",
-        playerCarry !== null ? `Carry Score · ${playerCarry.toFixed(1)} / 10` : "Carry Score"
-      )
-    );
-    bdBlock.appendChild(
-      el("p", "breakdown-note", "Scored against all 10 players in each game, adjusted for role. 5 is an even game.")
-    );
-    const bdList = Array.isArray(player.carry_breakdown) ? player.carry_breakdown : [];
-    if (bdList.length > 0 && playerCarry !== null) {
-      const bdGrid = el("div", "breakdown-grid");
-      bdList.forEach((cat) => {
-        if (cat.score === null || cat.score === undefined) return;
-        const item = el("div");
-        const top = el("div", "breakdown-item-top");
-        top.appendChild(el("span", "", cat.label));
-        top.appendChild(el("strong", carryScoreClass(cat.score), Number(cat.score).toFixed(1)));
-        const track = el("div", "breakdown-track");
-        const fill = el("div", `breakdown-fill ${carryScoreClass(cat.score)}`);
-        const pct = Math.max(0, Math.min(100, Number(cat.score) * 10));
-        fill.style.width = `${pct.toFixed(1)}%`;
-        track.appendChild(fill);
-        item.appendChild(top);
-        item.appendChild(track);
-        bdGrid.appendChild(item);
-      });
-      bdBlock.appendChild(bdGrid);
-    }
-    body.appendChild(bdBlock);
 
     inner.appendChild(body);
     collapse.appendChild(inner);
@@ -1547,6 +1612,7 @@
     const scrollAfterOpen = Boolean(options && options.scrollAfterOpen);
     const tbody = document.getElementById("leaderboard-body");
     if (!tbody || !state.payload) return;
+    hideCarryTooltip();
 
     if (key === state.expandedKey) {
       if (key !== null && scrollAfterOpen) {
@@ -1772,6 +1838,7 @@
   }
 
   function renderLeaderboard(payload) {
+    hideCarryTooltip();
     cleanupExpandedAnimations();
     const tbody = document.getElementById("leaderboard-body");
     clearNode(tbody);
@@ -1928,9 +1995,7 @@
         )
       );
       if (carryScore !== null) {
-        const mCarry = buildCarryScoreNode(carryScore, isCarryLeader);
-        mCarry.classList.add("mobile-carry-wrap");
-        mRight.appendChild(mCarry);
+        mRight.appendChild(buildCarryScoreTrigger(p, carryScore, isCarryLeader, true));
       }
       mobileLine2.appendChild(mRight);
       tdPlayer.appendChild(mobileLine2);
@@ -1970,7 +2035,7 @@
 
       // 5. Carry Score
       const tdCarry = el("td", "cell-carry");
-      tdCarry.appendChild(buildCarryScoreNode(carryScore, isCarryLeader));
+      tdCarry.appendChild(buildCarryScoreTrigger(p, carryScore, isCarryLeader, false));
       tr.appendChild(tdCarry);
 
       // 6..13. Remaining columns (or quiet "No games yet" across all 8)
@@ -2964,6 +3029,7 @@
   }
 
   function renderAll(payload) {
+    hideCarryTooltip();
     state.pendingRefreshPayload = null;
     clearExpandedCache();
     state.payload = payload;
@@ -3014,6 +3080,16 @@
     const active = document.activeElement;
     if (!active || active === document.body) return null;
     if (active.id === "refresh-btn") return { type: "refresh" };
+    if (active.classList && active.classList.contains("carry-trigger")) {
+      const lbRow = active.closest && active.closest(".lb-row");
+      if (lbRow && lbRow.dataset.playerKey) {
+        return {
+          type: "carry-trigger",
+          key: lbRow.dataset.playerKey,
+          isMobile: active.classList.contains("mobile-carry-wrap"),
+        };
+      }
+    }
     const lbRow = active.closest && active.closest(".lb-row");
     if (lbRow && lbRow.dataset.playerKey) return { type: "row", key: lbRow.dataset.playerKey };
     if (active.closest && active.closest("#awards-tabs") && active.dataset.awardTabId) {
@@ -3027,6 +3103,11 @@
     let target = null;
     if (desc.type === "refresh") {
       target = document.getElementById("refresh-btn");
+    } else if (desc.type === "carry-trigger") {
+      const row = state.rowMap.get(desc.key);
+      if (row) {
+        target = row.querySelector(desc.isMobile ? ".carry-trigger.mobile-carry-wrap" : ".cell-carry .carry-trigger");
+      }
     } else if (desc.type === "row") {
       target = state.rowMap.get(desc.key) || null;
     } else if (desc.type === "award-tab") {
@@ -3055,6 +3136,13 @@
     }
     const focusDesc = captureFocusDescriptor();
     const prevHovered = state.hoveredKey;
+    const prevTip = state.carryTooltip.visible
+      ? {
+          key: state.carryTooltip.playerKey,
+          mode: state.carryTooltip.mode,
+          isMobile: state.carryTooltip.isMobile,
+        }
+      : null;
 
     clearExpandedCache();
     state.payload = nextPayload;
@@ -3081,6 +3169,22 @@
 
     restoreFocusDescriptor(focusDesc);
     window.scrollTo(scrollX, scrollY);
+    if (prevTip) {
+      const nextPlayer = (nextPayload.players || []).find((p) => p.key === prevTip.key);
+      const nextRow = state.rowMap.get(prevTip.key);
+      const newTrigger = nextRow
+        ? nextRow.querySelector(prevTip.isMobile ? ".carry-trigger.mobile-carry-wrap" : ".cell-carry .carry-trigger")
+        : null;
+      if (nextPlayer && newTrigger) {
+        const shouldReopen =
+          (prevTip.mode === "focus" && document.activeElement === newTrigger) ||
+          (prevTip.mode === "hover" && newTrigger.matches && newTrigger.matches(":hover")) ||
+          prevTip.mode === "tap";
+        if (shouldReopen) {
+          showCarryTooltip(nextPlayer, newTrigger, prevTip.mode, prevTip.isMobile, true);
+        }
+      }
+    }
     scheduleDetailsPrebuild(nextPayload);
   }
 
@@ -3467,8 +3571,35 @@
       }
     });
 
+    document.addEventListener(
+      "pointerdown",
+      (ev) => {
+        if (!state.carryTooltip.visible) return;
+        if (ev.target && ev.target.closest && ev.target.closest(".carry-trigger")) return;
+        hideCarryTooltip();
+      },
+      true
+    );
+
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape" && state.carryTooltip.visible) {
+        hideCarryTooltip();
+      }
+    });
+
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (state.carryTooltip.visible || state.carryTooltip.timer !== null) {
+          hideCarryTooltip();
+        }
+      },
+      { passive: true }
+    );
+
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) {
+        hideCarryTooltip();
         if (state.countdownTimer) {
           clearInterval(state.countdownTimer);
           state.countdownTimer = null;
@@ -3493,6 +3624,7 @@
 
     let resizeTimer = null;
     window.addEventListener("resize", () => {
+      hideCarryTooltip();
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
         const widthNow = window.innerWidth;

@@ -2365,10 +2365,11 @@ class TrackerTests(unittest.TestCase):
             app_js = f.read()
         with open(os.path.join(root, "site", "index.html"), "r", encoding="utf-8") as f:
             index_html = f.read()
-        self.assertIn('if (n >= 6) return "score-high";', app_js)
-        self.assertIn('if (n < 4) return "score-low";', app_js)
-        self.assertNotIn('if (n >= 7) return "score-high";', app_js)
-        self.assertIn("./app.js?v=26", index_html)
+        # Colours: red 2.0 and under, orange to 3.9, white 4.0 to 5.9, green 6.0 and up
+        self.assertIn('if (r >= 6) return "score-high";', app_js)
+        self.assertIn('if (r <= 2) return "score-low";', app_js)
+        self.assertIn('if (r < 4) return "score-warn";', app_js)
+        self.assertRegex(index_html, r"\./app\.js\?v=\d+")
 
 if __name__ == "__main__":
     unittest.main()
