@@ -102,6 +102,16 @@
       "last_streak_id": null,
       "seen_games": [],
       "tier_cooldowns": {}
+    },
+    "chimpee#chimp": {
+      "ever_ranked": true,
+      "last_tier": "PLATINUM",
+      "last_rank_display": "Platinum IV",
+      "last_streak_type": null,
+      "last_streak_milestone": null,
+      "last_streak_id": null,
+      "seen_games": [],
+      "tier_cooldowns": {}
     }
   },
   "leaders": {
