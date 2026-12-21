@@ -18,34 +18,34 @@
   "phase": "active",
   "frozen": false,
   "frozen_at": null,
-  "last_updated": "2026-12-20T18:35:25.857677-06:00",
+  "last_updated": "2026-12-20T18:40:37.256888-06:00",
   "leaders": {
     "lp_race": {
-      "key": "danielzbozz#lol",
-      "riot_id": "Danielzbozz#LoL",
-      "net_lp": -28
+      "key": "cn adking#ruki",
+      "riot_id": "CN ADKING#ruki",
+      "net_lp": 118
     },
     "all_around": {
-      "key": "danielzbozz#lol",
-      "riot_id": "Danielzbozz#LoL",
-      "carry_score": 2.1
+      "key": "cn adking#ruki",
+      "riot_id": "CN ADKING#ruki",
+      "carry_score": 6.0
     }
   },
   "leaderboards": {
     "lp_race": [
       {
-        "key": "danielzbozz#lol",
-        "riot_id": "Danielzbozz#LoL",
-        "place": 1,
-        "eligible": true,
-        "net_lp": -28
-      },
-      {
         "key": "cn adking#ruki",
         "riot_id": "CN ADKING#ruki",
-        "place": null,
-        "eligible": false,
-        "net_lp": 89
+        "place": 1,
+        "eligible": true,
+        "net_lp": 118
+      },
+      {
+        "key": "danielzbozz#lol",
+        "riot_id": "Danielzbozz#LoL",
+        "place": 2,
+        "eligible": true,
+        "net_lp": -28
       },
       {
         "key": "agented15#1501",
@@ -85,9 +85,16 @@
     ],
     "all_around": [
       {
+        "key": "cn adking#ruki",
+        "riot_id": "CN ADKING#ruki",
+        "place": 1,
+        "eligible": true,
+        "carry_score": 6.0
+      },
+      {
         "key": "danielzbozz#lol",
         "riot_id": "Danielzbozz#LoL",
-        "place": 1,
+        "place": 2,
         "eligible": true,
         "carry_score": 2.1
       },
@@ -97,13 +104,6 @@
         "place": null,
         "eligible": false,
         "carry_score": 7.9
-      },
-      {
-        "key": "cn adking#ruki",
-        "riot_id": "CN ADKING#ruki",
-        "place": null,
-        "eligible": false,
-        "carry_score": 7.0
       },
       {
         "key": "firebird#bravo",
@@ -548,7 +548,7 @@
         "champion": "K'Sante",
         "ddragon_champion": "KSante",
         "started_ms": 1797811750865,
-        "checked_ms": 1797813325857,
+        "checked_ms": 1797813637256,
         "match_id": "NA1_5702533027"
       },
       "eligible": false,
@@ -1276,16 +1276,9 @@
       "profile_icon_id": 6379,
       "links": {},
       "update_error": null,
-      "in_game": {
-        "champion_id": 29,
-        "champion": "Twitch",
-        "ddragon_champion": "Twitch",
-        "started_ms": 1797811689058,
-        "checked_ms": 1797813325857,
-        "match_id": "NA1_5702532959"
-      },
-      "eligible": false,
-      "eligibility_progress": "2 of 3 games",
+      "in_game": null,
+      "eligible": true,
+      "eligibility_progress": "3 of 3 games",
       "start_rank": {
         "tier": "MASTER",
         "division": null,
@@ -1298,87 +1291,87 @@
       "current_rank": {
         "tier": "MASTER",
         "division": null,
-        "lp": 445,
-        "score": 3245,
-        "display": "Master 445 LP"
+        "lp": 474,
+        "score": 3274,
+        "display": "Master 474 LP"
       },
       "peak_rank": {
         "tier": "MASTER",
         "division": null,
-        "lp": 445,
-        "score": 3245,
-        "display": "Master 445 LP"
+        "lp": 474,
+        "score": 3274,
+        "display": "Master 474 LP"
       },
-      "net_lp": 89,
-      "lp_per_game": 44.5,
-      "carry_score": 7.0,
+      "net_lp": 118,
+      "lp_per_game": 39.33,
+      "carry_score": 6.0,
       "performance": {
-        "tier": "GRANDMASTER",
+        "tier": "MASTER",
         "division": null,
-        "display": "Grandmaster",
-        "score": 3437
+        "display": "Master",
+        "score": 3239
       },
       "carry_breakdown": [
         {
           "key": "kda",
           "label": "KDA",
           "weight": 20,
-          "score": 8.6
+          "score": 7.6
         },
         {
           "key": "kp",
           "label": "Kill participation",
           "weight": 10,
-          "score": 4.6
+          "score": 5.4
         },
         {
           "key": "dmg",
           "label": "Damage",
           "weight": 30,
-          "score": 4.7
+          "score": 4.2
         },
         {
           "key": "gold",
           "label": "Gold",
           "weight": 15,
-          "score": 8.2
+          "score": 6.2
         },
         {
           "key": "cs",
           "label": "CS",
           "weight": 15,
-          "score": 7.8
+          "score": 6.0
         },
         {
           "key": "vis",
           "label": "Vision",
           "weight": 5,
-          "score": 7.3
+          "score": 8.2
         },
         {
           "key": "obj",
           "label": "Objectives",
           "weight": 5,
-          "score": 10.0
+          "score": 6.7
         }
       ],
       "stats": {
-        "games": 2,
-        "wins": 2,
+        "games": 3,
+        "wins": 3,
         "losses": 0,
         "win_rate": 1.0,
-        "kda": 10.5,
-        "gpm": 368.8,
-        "csm": 3.63,
-        "dpm": 315.8,
-        "vision_per_min": 2.7,
-        "kill_participation": 0.5,
-        "current_streak": 2,
-        "longest_win_streak": 2,
+        "kda": 4.88,
+        "gpm": 404.8,
+        "csm": 5.14,
+        "dpm": 555.2,
+        "vision_per_min": 2.0,
+        "kill_participation": 0.5342,
+        "current_streak": 3,
+        "longest_win_streak": 3,
         "longest_loss_streak": 0,
         "main_role": "BOTTOM",
         "is_support": false,
-        "avg_win_lp": 44.5,
+        "avg_win_lp": 39.3,
         "avg_loss_lp": null,
         "valor_count": 0,
         "mvp_count": 2,
@@ -1400,9 +1393,96 @@
           "wins": 1,
           "win_rate": 1.0,
           "kda": 6.0
+        },
+        {
+          "champion": "Twitch",
+          "ddragon_champion": "Twitch",
+          "games": 1,
+          "wins": 1,
+          "win_rate": 1.0,
+          "kda": 3.0
         }
       ],
       "recent_games": [
+        {
+          "match_id": "NA1_5702532959",
+          "game_start_ms": 1797811719162,
+          "game_end_ms": 1797813506633,
+          "game_duration": 1787,
+          "win": true,
+          "kills": 4,
+          "deaths": 6,
+          "assists": 14,
+          "team_kills": 31,
+          "cs": 217,
+          "gold_earned": 13575,
+          "damage_to_champions": 26640,
+          "vision_score": 30,
+          "team_position": "BOTTOM",
+          "champion": "Twitch",
+          "ddragon_champion": "Twitch",
+          "pentakills": 0,
+          "items": [
+            3031,
+            1018,
+            1036,
+            1055,
+            3032,
+            3085,
+            3363
+          ],
+          "role_bound_item": 3006,
+          "summoner_spells": [
+            4,
+            21
+          ],
+          "keystone_rune": 8008,
+          "primary_style": 8000,
+          "secondary_style": 8200,
+          "champ_level": 16,
+          "opponent": {
+            "champion": "Sivir",
+            "ddragon_champion": "Sivir",
+            "items": [
+              2021,
+              3033,
+              3031,
+              3032,
+              6675,
+              2021,
+              3363
+            ],
+            "role_bound_item": 3006,
+            "summoner_spells": [
+              6,
+              4
+            ],
+            "keystone_rune": 8008,
+            "primary_style": 8000,
+            "secondary_style": 8300,
+            "champ_level": 16
+          },
+          "lobby_avg": 2973.9,
+          "lobby_ranked": 10,
+          "lp_change": 29,
+          "rank_after": {
+            "tier": "MASTER",
+            "division": null,
+            "lp": 474,
+            "score": 3274,
+            "display": "Master 474 LP"
+          },
+          "is_valor": false,
+          "carry_score": 3.9,
+          "is_mvp": false,
+          "is_ace": false,
+          "performance": {
+            "tier": "MASTER",
+            "division": null,
+            "display": "Master",
+            "score": 2842
+          }
+        },
         {
           "match_id": "NA1_5702515793",
           "game_start_ms": 1797809784412,
@@ -1586,6 +1666,14 @@
           "display": "Master 445 LP",
           "wins": 294,
           "losses": 280
+        },
+        {
+          "timestamp": "2026-12-20T18:40:37.256888-06:00",
+          "epoch": 1797813637,
+          "score": 3274,
+          "display": "Master 474 LP",
+          "wins": 295,
+          "losses": 280
         }
       ]
     }
@@ -1598,7 +1686,7 @@
         "biggest_climb": {
           "key": "cn adking#ruki",
           "riot_id": "CN ADKING#ruki",
-          "value": 89
+          "value": 118
         },
         "biggest_drop": {
           "key": "danielzbozz#lol",
@@ -1629,17 +1717,17 @@
         "biggest_climb": {
           "key": "cn adking#ruki",
           "riot_id": "CN ADKING#ruki",
-          "value": 89
+          "value": 118
         },
         "best_kda": {
-          "key": "danielzbozz#lol",
-          "riot_id": "Danielzbozz#LoL",
-          "value": 0.93
+          "key": "cn adking#ruki",
+          "riot_id": "CN ADKING#ruki",
+          "value": 4.88
         },
         "longest_win_streak": {
           "key": "cn adking#ruki",
           "riot_id": "CN ADKING#ruki",
-          "value": 2
+          "value": 3
         },
         "worst_loss_streak": {
           "key": "danielzbozz#lol",
