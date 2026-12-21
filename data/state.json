@@ -3129,10 +3129,10 @@
       "update_error": null,
       "in_game": {
         "champion_id": 221,
-        "champion": null,
-        "ddragon_champion": null,
+        "champion": "Zeri",
+        "ddragon_champion": "Zeri",
         "started_ms": 1797830811260,
-        "checked_ms": 1797832225432,
+        "checked_ms": 1797832519333,
         "match_id": "NA1_5702784181"
       },
       "finalized": false,
