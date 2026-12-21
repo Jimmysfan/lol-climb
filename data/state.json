@@ -3356,7 +3356,7 @@
         "champion": "Yunara",
         "ddragon_champion": "Yunara",
         "started_ms": 1797835735809,
-        "checked_ms": 1797836432559,
+        "checked_ms": 1797836720005,
         "match_id": "NA1_5702825617"
       }
     },
@@ -3886,7 +3886,7 @@
         "champion": "Zeri",
         "ddragon_champion": "Zeri",
         "started_ms": 1797836207264,
-        "checked_ms": 1797836432559,
+        "checked_ms": 1797836720005,
         "match_id": "NA1_5702832491"
       },
       "finalized": false,
@@ -4162,7 +4162,7 @@
         "champion": "Yone",
         "ddragon_champion": "Yone",
         "started_ms": 1797836242948,
-        "checked_ms": 1797836432559,
+        "checked_ms": 1797836720005,
         "match_id": "NA1_5702839912"
       },
       "finalized": false,
@@ -4438,7 +4438,7 @@
         "champion": "Skarner",
         "ddragon_champion": "Skarner",
         "started_ms": 1797836242948,
-        "checked_ms": 1797836432559,
+        "checked_ms": 1797836720005,
         "match_id": "NA1_5702839912"
       },
       "finalized": false,
