@@ -18,7 +18,7 @@
   "phase": "active",
   "frozen": false,
   "frozen_at": null,
-  "last_updated": "2026-12-21T11:30:29.763837-06:00",
+  "last_updated": "2026-12-21T11:35:20.964392-06:00",
   "leaders": {
     "lp_race": {
       "key": "cn adking#ruki",
@@ -2363,7 +2363,7 @@
         "champion": "Zeri",
         "ddragon_champion": "Zeri",
         "started_ms": 1797873337384,
-        "checked_ms": 1797874229763,
+        "checked_ms": 1797874520964,
         "match_id": "NA1_5702968282"
       },
       "eligible": true,
