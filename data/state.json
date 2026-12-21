@@ -3373,7 +3373,14 @@
       },
       "skipped_match_ids": [],
       "update_error": null,
-      "in_game": null,
+      "in_game": {
+        "champion_id": 221,
+        "champion": "Zeri",
+        "ddragon_champion": "Zeri",
+        "started_ms": 1797832988078,
+        "checked_ms": 1797832987001,
+        "match_id": "NA1_5702806052"
+      },
       "finalized": false,
       "finalized_at": null
     },
@@ -3390,6 +3397,29 @@
           "score": 1736,
           "wins": 103,
           "losses": 91,
+          "is_final": false
+        }
+      ],
+      "games": {},
+      "skipped_match_ids": [],
+      "update_error": null,
+      "in_game": null,
+      "finalized": false,
+      "finalized_at": null
+    },
+    "chimpee#chimp": {
+      "riot_id": "chimpee#chimp",
+      "profile_icon_id": 3592,
+      "snapshots": [
+        {
+          "timestamp": "2026-12-21T00:03:07.001072-06:00",
+          "epoch": 1797832987,
+          "tier": "PLATINUM",
+          "division": "IV",
+          "lp": 0,
+          "score": 1600,
+          "wins": 33,
+          "losses": 38,
           "is_final": false
         }
       ],
