@@ -18,7 +18,7 @@
   "phase": "active",
   "frozen": false,
   "frozen_at": null,
-  "last_updated": "2026-12-20T20:30:22.825143-06:00",
+  "last_updated": "2026-12-20T20:35:17.260538-06:00",
   "leaders": {
     "lp_race": {
       "key": "cn adking#ruki",
@@ -1471,7 +1471,7 @@
         "champion": "Corki",
         "ddragon_champion": "Corki",
         "started_ms": 1797818658083,
-        "checked_ms": 1797820222825,
+        "checked_ms": 1797820517260,
         "match_id": "NA1_5702612283"
       },
       "eligible": true,
