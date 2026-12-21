@@ -18,7 +18,7 @@
   "phase": "active",
   "frozen": false,
   "frozen_at": null,
-  "last_updated": "2026-12-21T11:45:20.505078-06:00",
+  "last_updated": "2026-12-21T11:50:19.118073-06:00",
   "leaders": {
     "lp_race": {
       "key": "cn adking#ruki",
@@ -45,7 +45,7 @@
         "riot_id": "deck#fraud",
         "place": 2,
         "eligible": true,
-        "net_lp": 51
+        "net_lp": 35
       },
       {
         "key": "goatteddy#8969",
@@ -124,7 +124,7 @@
         "riot_id": "deck#fraud",
         "place": 3,
         "eligible": true,
-        "carry_score": 4.8
+        "carry_score": 4.5
       },
       {
         "key": "goatteddy#8969",
@@ -2358,16 +2358,9 @@
       "profile_icon_id": 907,
       "links": {},
       "update_error": null,
-      "in_game": {
-        "champion_id": 221,
-        "champion": "Zeri",
-        "ddragon_champion": "Zeri",
-        "started_ms": 1797873337384,
-        "checked_ms": 1797875120505,
-        "match_id": "NA1_5702968282"
-      },
+      "in_game": null,
       "eligible": true,
-      "eligibility_progress": "4 of 3 games",
+      "eligibility_progress": "5 of 3 games",
       "start_rank": {
         "tier": "BRONZE",
         "division": "I",
@@ -2380,9 +2373,9 @@
       "current_rank": {
         "tier": "BRONZE",
         "division": "I",
-        "lp": 54,
-        "score": 754,
-        "display": "Bronze I 54 LP"
+        "lp": 38,
+        "score": 738,
+        "display": "Bronze I 38 LP"
       },
       "peak_rank": {
         "tier": "BRONZE",
@@ -2391,21 +2384,21 @@
         "score": 754,
         "display": "Bronze I 54 LP"
       },
-      "net_lp": 51,
-      "lp_per_game": 12.75,
-      "carry_score": 4.8,
+      "net_lp": 35,
+      "lp_per_game": 7.0,
+      "carry_score": 4.5,
       "performance": {
         "tier": "BRONZE",
         "division": "I",
         "display": "Bronze I",
-        "score": 762
+        "score": 749
       },
       "carry_breakdown": [
         {
           "key": "kda",
           "label": "KDA",
           "weight": 20,
-          "score": 4.7
+          "score": 4.2
         },
         {
           "key": "kp",
@@ -2423,7 +2416,7 @@
           "key": "gold",
           "label": "Gold",
           "weight": 15,
-          "score": 4.4
+          "score": 4.2
         },
         {
           "key": "cs",
@@ -2435,27 +2428,27 @@
           "key": "vis",
           "label": "Vision",
           "weight": 5,
-          "score": 6.4
+          "score": 5.1
         },
         {
           "key": "obj",
           "label": "Objectives",
           "weight": 5,
-          "score": 4.6
+          "score": 3.7
         }
       ],
       "stats": {
-        "games": 4,
+        "games": 5,
         "wins": 3,
-        "losses": 1,
-        "win_rate": 0.75,
-        "kda": 2.42,
-        "gpm": 480.4,
-        "csm": 6.46,
-        "dpm": 984.5,
-        "vision_per_min": 0.72,
-        "kill_participation": 0.5755,
-        "current_streak": 1,
+        "losses": 2,
+        "win_rate": 0.6,
+        "kda": 2.11,
+        "gpm": 469.9,
+        "csm": 6.33,
+        "dpm": 992.4,
+        "vision_per_min": 0.64,
+        "kill_participation": 0.5671,
+        "current_streak": -1,
         "longest_win_streak": 2,
         "longest_loss_streak": 1,
         "main_role": "BOTTOM",
@@ -2470,13 +2463,92 @@
         {
           "champion": "Zeri",
           "ddragon_champion": "Zeri",
-          "games": 4,
+          "games": 5,
           "wins": 3,
-          "win_rate": 0.75,
-          "kda": 2.42
+          "win_rate": 0.6,
+          "kda": 2.11
         }
       ],
       "recent_games": [
+        {
+          "match_id": "NA1_5702968282",
+          "game_start_ms": 1797873367495,
+          "game_end_ms": 1797875219677,
+          "game_duration": 1852,
+          "win": false,
+          "kills": 6,
+          "deaths": 11,
+          "assists": 7,
+          "team_kills": 25,
+          "cs": 179,
+          "gold_earned": 13263,
+          "damage_to_champions": 31577,
+          "vision_score": 11,
+          "team_position": "BOTTOM",
+          "champion": "Zeri",
+          "ddragon_champion": "Zeri",
+          "pentakills": 0,
+          "items": [
+            3031,
+            3085,
+            3032,
+            6670,
+            1036,
+            1036,
+            3363
+          ],
+          "role_bound_item": 3006,
+          "summoner_spells": [
+            4,
+            21
+          ],
+          "keystone_rune": 8008,
+          "primary_style": 8000,
+          "secondary_style": 8300,
+          "champ_level": 14,
+          "opponent": {
+            "champion": "Caitlyn",
+            "ddragon_champion": "Caitlyn",
+            "items": [
+              6676,
+              3031,
+              3035,
+              0,
+              0,
+              1055,
+              3340
+            ],
+            "role_bound_item": 3006,
+            "summoner_spells": [
+              6,
+              4
+            ],
+            "keystone_rune": 8008,
+            "primary_style": 8000,
+            "secondary_style": 8200,
+            "champ_level": 16
+          },
+          "lobby_avg": 886.9,
+          "lobby_ranked": 10,
+          "lp_change": -16,
+          "rank_after": {
+            "tier": "BRONZE",
+            "division": "I",
+            "lp": 38,
+            "score": 738,
+            "display": "Bronze I 38 LP"
+          },
+          "is_valor": false,
+          "carry_score": 3.4,
+          "is_mvp": false,
+          "is_ace": false,
+          "performance": {
+            "tier": "BRONZE",
+            "division": "II",
+            "display": "Bronze II",
+            "score": 695
+          }
+        },
         {
           "match_id": "NA1_5702839657",
           "game_start_ms": 1797837605259,
@@ -2842,6 +2914,14 @@
           "display": "Bronze I 54 LP",
           "wins": 28,
           "losses": 27
+        },
+        {
+          "timestamp": "2026-12-21T11:50:19.118073-06:00",
+          "epoch": 1797875419,
+          "score": 738,
+          "display": "Bronze I 38 LP",
+          "wins": 28,
+          "losses": 28
         }
       ]
     },
@@ -3594,7 +3674,7 @@
         "biggest_climb": {
           "key": "deck#fraud",
           "riot_id": "deck#fraud",
-          "value": 27
+          "value": 11
         },
         "biggest_drop": {
           "key": "cn adking#ruki",
@@ -3608,15 +3688,15 @@
           "detail": "Yorick · 9/6/15"
         },
         "most_deaths_game": {
-          "key": "cn adking#ruki",
-          "riot_id": "CN ADKING#ruki",
+          "key": "deck#fraud",
+          "riot_id": "deck#fraud",
           "value": 11,
-          "detail": "Zeri · 3/11/8"
+          "detail": "Zeri · 6/11/7"
         },
         "most_games": {
           "key": "deck#fraud",
           "riot_id": "deck#fraud",
-          "value": 3
+          "value": 4
         }
       }
     },
