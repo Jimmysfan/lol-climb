@@ -4805,7 +4805,7 @@
         "champion": "Yunara",
         "ddragon_champion": "Yunara",
         "started_ms": 1797886544630,
-        "checked_ms": 1797887119798,
+        "checked_ms": 1797887419930,
         "match_id": "NA1_5703047266"
       }
     },
@@ -7069,7 +7069,14 @@
       },
       "skipped_match_ids": [],
       "update_error": null,
-      "in_game": null,
+      "in_game": {
+        "champion_id": 83,
+        "champion": "Yorick",
+        "ddragon_champion": "Yorick",
+        "started_ms": 1797887361971,
+        "checked_ms": 1797887419930,
+        "match_id": "NA1_5703060913"
+      },
       "finalized": false,
       "finalized_at": null
     },
@@ -7583,7 +7590,14 @@
       },
       "skipped_match_ids": [],
       "update_error": null,
-      "in_game": null,
+      "in_game": {
+        "champion_id": 245,
+        "champion": "Ekko",
+        "ddragon_champion": "Ekko",
+        "started_ms": 1797887361971,
+        "checked_ms": 1797887419930,
+        "match_id": "NA1_5703060913"
+      },
       "finalized": false,
       "finalized_at": null
     }
