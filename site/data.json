@@ -18,7 +18,7 @@
   "phase": "active",
   "frozen": false,
   "frozen_at": null,
-  "last_updated": "2026-12-20T18:20:18.920860-06:00",
+  "last_updated": "2026-12-20T18:25:18.822501-06:00",
   "leaders": {
     "lp_race": {
       "key": "danielzbozz#lol",
@@ -244,7 +244,7 @@
         "champion": "Ahri",
         "ddragon_champion": "Ahri",
         "started_ms": 1797811238814,
-        "checked_ms": 1797812418920,
+        "checked_ms": 1797812718822,
         "match_id": "NA1_5702528953"
       },
       "eligible": false,
@@ -468,7 +468,7 @@
         "champion": "K'Sante",
         "ddragon_champion": "KSante",
         "started_ms": 1797811750865,
-        "checked_ms": 1797812418920,
+        "checked_ms": 1797812718822,
         "match_id": "NA1_5702533027"
       },
       "eligible": false,
@@ -1201,7 +1201,7 @@
         "champion": "Twitch",
         "ddragon_champion": "Twitch",
         "started_ms": 1797811689058,
-        "checked_ms": 1797812418920,
+        "checked_ms": 1797812718822,
         "match_id": "NA1_5702532959"
       },
       "eligible": false,
