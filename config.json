@@ -123,6 +123,7 @@
     "min_ranked_players": 4
   },
   "discord": {
+    "resend": ["standout:goatteddy#8969:NA1_5702839912"],
     "enabled": true,
     "recap_time": "23:30",
     "last_call_hours": 24,

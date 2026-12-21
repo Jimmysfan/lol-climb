@@ -1197,6 +1197,26 @@ def collect_events(
     return [ev for ev in events if ev["id"] not in posted_ids]
 
 
+def _apply_resend_requests(config: dict[str, Any], discord_state: dict[str, Any]) -> None:
+    """Let a card that was recorded as sent go out once more, by listing its id in config discord.resend."""
+    discord_cfg = config.get("discord") if isinstance(config.get("discord"), dict) else {}
+    requested = discord_cfg.get("resend") or []
+    done = discord_state.setdefault("resent_ids", [])
+    for rid in requested:
+        if not isinstance(rid, str) or rid in done:
+            continue
+        posted = discord_state.get("posted_ids") or []
+        if rid in posted:
+            posted.remove(rid)
+        if rid.startswith("standout:"):
+            parts = rid.split(":")
+            if len(parts) == 3:
+                seen = ((discord_state.get("players") or {}).get(parts[1]) or {}).get("seen_games") or []
+                if parts[2] in seen:
+                    seen.remove(parts[2])
+        done.append(rid)
+
+
 def run_discord_posts(
     config_path: str = "config.json",
     state_path: str = "data/state.json",
@@ -1242,6 +1262,8 @@ def run_discord_posts(
         write_json_if_changed(discord_state_path, baseline)
         print("Initialized Discord baseline state silently; posted 0 embeds.")
         return 0
+
+    _apply_resend_requests(config, discord_state)
 
     dd_version = (version_fetcher or fetch_ddragon_version)()
     events = collect_events(config, site_data, state_data, discord_state, dd_version, current_epoch)
