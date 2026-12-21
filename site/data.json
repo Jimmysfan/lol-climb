@@ -18,7 +18,7 @@
   "phase": "active",
   "frozen": false,
   "frozen_at": null,
-  "last_updated": "2026-12-21T17:25:15.942843-06:00",
+  "last_updated": "2026-12-21T17:30:27.242343-06:00",
   "leaders": {
     "lp_race": {
       "key": "cn adking#ruki",
@@ -2953,7 +2953,7 @@
         "champion": "Zeri",
         "ddragon_champion": "Zeri",
         "started_ms": 1797895386670,
-        "checked_ms": 1797895515942,
+        "checked_ms": 1797895827242,
         "match_id": "NA1_5703117440"
       },
       "eligible": true,
@@ -3533,7 +3533,7 @@
         "champion": "Yorick",
         "ddragon_champion": "Yorick",
         "started_ms": 1797894110908,
-        "checked_ms": 1797895515942,
+        "checked_ms": 1797895827242,
         "match_id": "NA1_5703103655"
       },
       "eligible": true,
@@ -4200,7 +4200,7 @@
         "champion": "Jarvan IV",
         "ddragon_champion": "JarvanIV",
         "started_ms": 1797894110908,
-        "checked_ms": 1797895515942,
+        "checked_ms": 1797895827242,
         "match_id": "NA1_5703103655"
       },
       "eligible": true,
