@@ -21,12 +21,12 @@
   <link rel="preload" href="./fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <script>
     if (!new URLSearchParams(location.search).has("sample")) {
-      window.raceDataRequest = fetch("./data.json", { cache: "no-cache" });
+      window.raceDataRequest = fetch("./data.json?t=" + Date.now(), { cache: "no-store" });
       window.raceDataRequest.catch(() => {});
     }
   </script>
   <link rel="stylesheet" href="./styles.css?v=19">
-  <script src="./app.js?v=24" defer></script>
+  <script src="./app.js?v=25" defer></script>
 </head>
 <body>
   <div id="sample-bar" class="sample-bar hidden" role="region" aria-label="Sample data preview">

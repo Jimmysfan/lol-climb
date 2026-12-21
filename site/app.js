@@ -2961,6 +2961,7 @@
   }
 
   function renderAll(payload) {
+    state.pendingRefreshPayload = null;
     clearExpandedCache();
     state.payload = payload;
     state.expandedKey = null;
@@ -2985,8 +2986,22 @@
     scheduleDetailsPrebuild(payload);
   }
 
+  // GitHub's servers keep copies of data.json for up to 10 minutes. A unique address skips
+  // those copies, so the newest published scores always come back.
+  function fetchFreshData(timeoutMs) {
+    const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs || 8000) : null;
+    return fetch(`./data.json?t=${Date.now()}`, { cache: "no-store", signal: ctrl ? ctrl.signal : undefined })
+      .finally(() => { if (timer) clearTimeout(timer); });
+  }
+
   function flushPendingRefresh() {
-    if (state.openingJob !== null || state.closingRows.size > 0 || !state.pendingRefreshPayload) return;
+    if (!state.pendingRefreshPayload) return;
+    if (state.openingJob !== null || state.closingRows.size > 0) {
+      // An animation is still running: try again shortly, so new scores are never left waiting
+      setTimeout(flushPendingRefresh, 300);
+      return;
+    }
     const next = state.pendingRefreshPayload;
     state.pendingRefreshPayload = null;
     applyRefresh(next);
@@ -3023,6 +3038,7 @@
     if (!nextPayload || !Array.isArray(nextPayload.players)) return;
     if (state.openingJob !== null || state.closingRows.size > 0) {
       state.pendingRefreshPayload = nextPayload;
+      setTimeout(flushPendingRefresh, 300);
       return;
     }
 
@@ -3095,7 +3111,10 @@
     const manual = Boolean(options && options.manual);
     if (state.isSampleMode || state.refreshInFlight) return;
     const now = Date.now();
-    if (manual && now - state.lastManualClickAt < 5000) return;
+    if (manual && now - state.lastManualClickAt < 2000) {
+      setRefreshStatus("Just checked");
+      return;
+    }
     if (manual) {
       state.lastManualClickAt = now;
       triggerRefreshSpin();
@@ -3104,16 +3123,16 @@
     state.refreshInFlight = true;
     state.lastCheckAt = now;
     try {
-      const res = await fetch("./data.json", { cache: "no-cache" });
+      const res = await fetchFreshData(8000);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const nextData = await res.json();
       if (!nextData || !Array.isArray(nextData.players)) {
         throw new Error("Invalid data");
       }
       // Only move forward: a GitHub server can briefly hand out an older copy
-      const prevMs = Date.parse((state.payload && state.payload.last_updated) || "") || 0;
-      const nextMs = Date.parse(nextData.last_updated || "") || 0;
-      if (nextMs > prevMs) {
+      const prevMs = Date.parse((state.payload && state.payload.last_updated) || "");
+      const nextMs = Date.parse(nextData.last_updated || "");
+      if (Number.isNaN(prevMs) || (!Number.isNaN(nextMs) && nextMs > prevMs)) {
         applyRefresh(nextData);
         if (manual) setRefreshStatus("Scores updated");
       } else if (manual) {
@@ -3353,7 +3372,7 @@
     // index.html starts this request early. "no-cache" always checks for newer data, so scores are never stale.
     const early = forceNoStore ? null : window.raceDataRequest;
     window.raceDataRequest = null;
-    const res = await (early || fetch("./data.json", { cache: forceNoStore ? "no-store" : "no-cache" }));
+    const res = await (early || fetchFreshData(15000));
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return { isSample: false, json: await res.json() };
   }
