@@ -15,7 +15,8 @@
     "standout:goatteddy#8969:NA1_5702839912",
     "new_leader:carry:agented15#1501:1797881133",
     "streak:chimpee#chimp:loss:3:NA1_5703060913",
-    "streak:cn adking#ruki:win:3:NA1_5703064932"
+    "streak:cn adking#ruki:win:3:NA1_5703064932",
+    "streak:agented15#1501:win:3:NA1_5703058413"
   ],
   "players": {
     "firebird#bravo": {
@@ -32,9 +33,9 @@
       "ever_ranked": true,
       "last_tier": "BRONZE",
       "last_rank_display": "Bronze IV",
-      "last_streak_type": null,
-      "last_streak_milestone": null,
-      "last_streak_id": null,
+      "last_streak_type": "win",
+      "last_streak_milestone": 3,
+      "last_streak_id": "NA1_5702978669",
       "seen_games": [],
       "tier_cooldowns": {}
     },
@@ -103,7 +104,7 @@
     "goatteddy#8969": {
       "ever_ranked": true,
       "last_tier": "PLATINUM",
-      "last_rank_display": "Platinum III",
+      "last_rank_display": "Platinum IV",
       "last_streak_type": null,
       "last_streak_milestone": null,
       "last_streak_id": null,
