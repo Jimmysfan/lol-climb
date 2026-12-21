@@ -18,7 +18,7 @@
   "phase": "active",
   "frozen": false,
   "frozen_at": null,
-  "last_updated": "2026-12-20T18:25:18.822501-06:00",
+  "last_updated": "2026-12-20T18:30:40.517563-06:00",
   "leaders": {
     "lp_race": {
       "key": "danielzbozz#lol",
@@ -48,6 +48,13 @@
         "net_lp": 89
       },
       {
+        "key": "agented15#1501",
+        "riot_id": "AgentED15#1501",
+        "place": null,
+        "eligible": false,
+        "net_lp": 0
+      },
+      {
         "key": "ibg emperor#7600",
         "riot_id": "IBG Emperor#7600",
         "place": null,
@@ -60,13 +67,6 @@
         "place": null,
         "eligible": false,
         "net_lp": 0
-      },
-      {
-        "key": "agented15#1501",
-        "riot_id": "AgentED15#1501",
-        "place": null,
-        "eligible": false,
-        "net_lp": -20
       },
       {
         "key": "firebird#bravo",
@@ -96,7 +96,7 @@
         "riot_id": "AgentED15#1501",
         "place": null,
         "eligible": false,
-        "carry_score": 7.1
+        "carry_score": 7.9
       },
       {
         "key": "cn adking#ruki",
@@ -239,16 +239,9 @@
       "profile_icon_id": 6071,
       "links": {},
       "update_error": null,
-      "in_game": {
-        "champion_id": 103,
-        "champion": "Ahri",
-        "ddragon_champion": "Ahri",
-        "started_ms": 1797811238814,
-        "checked_ms": 1797812718822,
-        "match_id": "NA1_5702528953"
-      },
+      "in_game": null,
       "eligible": false,
-      "eligibility_progress": "1 of 3 games",
+      "eligibility_progress": "2 of 3 games",
       "start_rank": {
         "tier": "BRONZE",
         "division": "IV",
@@ -261,9 +254,9 @@
       "current_rank": {
         "tier": "BRONZE",
         "division": "IV",
-        "lp": 8,
-        "score": 408,
-        "display": "Bronze IV 8 LP"
+        "lp": 28,
+        "score": 428,
+        "display": "Bronze IV 28 LP"
       },
       "peak_rank": {
         "tier": "BRONZE",
@@ -272,92 +265,171 @@
         "score": 428,
         "display": "Bronze IV 28 LP"
       },
-      "net_lp": -20,
-      "lp_per_game": -20.0,
-      "carry_score": 7.1,
+      "net_lp": 0,
+      "lp_per_game": 0.0,
+      "carry_score": 7.9,
       "performance": {
         "tier": "BRONZE",
-        "division": "III",
-        "display": "Bronze III",
-        "score": 590
+        "division": "II",
+        "display": "Bronze II",
+        "score": 669
       },
       "carry_breakdown": [
         {
           "key": "kda",
           "label": "KDA",
           "weight": 20,
-          "score": 7.2
+          "score": 8.6
         },
         {
           "key": "kp",
           "label": "Kill participation",
           "weight": 15,
-          "score": 10.0
+          "score": 6.0
         },
         {
           "key": "dmg",
           "label": "Damage",
           "weight": 30,
-          "score": 6.5
+          "score": 8.2
         },
         {
           "key": "gold",
           "label": "Gold",
           "weight": 15,
-          "score": 7.6
+          "score": 8.8
         },
         {
           "key": "cs",
           "label": "CS",
           "weight": 10,
-          "score": 6.8
+          "score": 8.1
         },
         {
           "key": "vis",
           "label": "Vision",
           "weight": 5,
-          "score": 7.1
+          "score": 8.5
         },
         {
           "key": "obj",
           "label": "Objectives",
           "weight": 5,
-          "score": 1.8
+          "score": 5.9
         }
       ],
       "stats": {
-        "games": 1,
-        "wins": 0,
+        "games": 2,
+        "wins": 1,
         "losses": 1,
-        "win_rate": 0.0,
-        "kda": 3.0,
-        "gpm": 497.0,
-        "csm": 5.25,
-        "dpm": 1347.0,
-        "vision_per_min": 0.74,
-        "kill_participation": 0.7778,
-        "current_streak": -1,
-        "longest_win_streak": 0,
+        "win_rate": 0.5,
+        "kda": 5.0,
+        "gpm": 461.0,
+        "csm": 5.54,
+        "dpm": 1144.2,
+        "vision_per_min": 0.93,
+        "kill_participation": 0.5469,
+        "current_streak": 1,
+        "longest_win_streak": 1,
         "longest_loss_streak": 1,
         "main_role": "MIDDLE",
         "is_support": false,
-        "avg_win_lp": null,
+        "avg_win_lp": 20.0,
         "avg_loss_lp": -20.0,
         "valor_count": 0,
-        "mvp_count": 0,
+        "mvp_count": 1,
         "ace_count": 1
       },
       "top_champions": [
         {
           "champion": "Ahri",
           "ddragon_champion": "Ahri",
-          "games": 1,
-          "wins": 0,
-          "win_rate": 0.0,
-          "kda": 3.0
+          "games": 2,
+          "wins": 1,
+          "win_rate": 0.5,
+          "kda": 5.0
         }
       ],
       "recent_games": [
+        {
+          "match_id": "NA1_5702528953",
+          "game_start_ms": 1797811268862,
+          "game_end_ms": 1797812774627,
+          "game_duration": 1506,
+          "win": true,
+          "kills": 6,
+          "deaths": 0,
+          "assists": 8,
+          "team_kills": 37,
+          "cs": 148,
+          "gold_earned": 10451,
+          "damage_to_champions": 22425,
+          "vision_score": 29,
+          "team_position": "MIDDLE",
+          "champion": "Ahri",
+          "ddragon_champion": "Ahri",
+          "pentakills": 0,
+          "items": [
+            3118,
+            2503,
+            3041,
+            3171,
+            3057,
+            2055,
+            3340
+          ],
+          "role_bound_item": 1206,
+          "summoner_spells": [
+            14,
+            4
+          ],
+          "keystone_rune": 8112,
+          "primary_style": 8100,
+          "secondary_style": 8200,
+          "champ_level": 15,
+          "opponent": {
+            "champion": "Galio",
+            "ddragon_champion": "Galio",
+            "items": [
+              3173,
+              3802,
+              6664,
+              1052,
+              0,
+              0,
+              3363
+            ],
+            "role_bound_item": 1206,
+            "summoner_spells": [
+              12,
+              4
+            ],
+            "keystone_rune": 8439,
+            "primary_style": 8400,
+            "secondary_style": 8200,
+            "champ_level": 13
+          },
+          "lobby_avg": 304.0,
+          "lobby_ranked": 10,
+          "lp_change": 20,
+          "rank_after": {
+            "tier": "BRONZE",
+            "division": "IV",
+            "lp": 28,
+            "score": 428,
+            "display": "Bronze IV 28 LP"
+          },
+          "is_valor": false,
+          "carry_score": 8.7,
+          "is_mvp": true,
+          "is_ace": false,
+          "performance": {
+            "tier": "BRONZE",
+            "division": "I",
+            "display": "Bronze I",
+            "score": 748
+          }
+        },
         {
           "match_id": "NA1_5702342176",
           "game_start_ms": 1797789893260,
@@ -454,6 +526,14 @@
           "display": "Bronze IV 8 LP",
           "wins": 21,
           "losses": 35
+        },
+        {
+          "timestamp": "2026-12-20T18:30:40.517563-06:00",
+          "epoch": 1797813040,
+          "score": 428,
+          "display": "Bronze IV 28 LP",
+          "wins": 22,
+          "losses": 35
         }
       ]
     },
@@ -468,7 +548,7 @@
         "champion": "K'Sante",
         "ddragon_champion": "KSante",
         "started_ms": 1797811750865,
-        "checked_ms": 1797812718822,
+        "checked_ms": 1797813040517,
         "match_id": "NA1_5702533027"
       },
       "eligible": false,
@@ -1201,7 +1281,7 @@
         "champion": "Twitch",
         "ddragon_champion": "Twitch",
         "started_ms": 1797811689058,
-        "checked_ms": 1797812718822,
+        "checked_ms": 1797813040517,
         "match_id": "NA1_5702532959"
       },
       "eligible": false,
@@ -1526,10 +1606,10 @@
           "value": -28
         },
         "best_kda_game": {
-          "key": "cn adking#ruki",
-          "riot_id": "CN ADKING#ruki",
-          "value": 7.5,
-          "detail": "Alistar · 2/2/13"
+          "key": "agented15#1501",
+          "riot_id": "AgentED15#1501",
+          "value": 14.0,
+          "detail": "Ahri · 6/0/8"
         },
         "most_deaths_game": {
           "key": "danielzbozz#lol",
