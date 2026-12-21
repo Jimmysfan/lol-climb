@@ -6,7 +6,8 @@
     "new_leader:carry:danielzbozz#lol:1797807036",
     "new_leader:lp:cn adking#ruki:1797813655",
     "streak:cn adking#ruki:win:3:NA1_5702532959",
-    "new_leader:carry:agented15#1501:1797817841"
+    "new_leader:carry:agented15#1501:1797817841",
+    "new_leader:carry:cn adking#ruki:1797830098"
   ],
   "players": {
     "firebird#bravo": {
@@ -80,12 +81,22 @@
       "last_streak_id": "NA1_5702492866",
       "seen_games": [],
       "tier_cooldowns": {}
+    },
+    "deck#fraud": {
+      "ever_ranked": true,
+      "last_tier": "BRONZE",
+      "last_rank_display": "Bronze I",
+      "last_streak_type": null,
+      "last_streak_milestone": null,
+      "last_streak_id": null,
+      "seen_games": [],
+      "tier_cooldowns": {}
     }
   },
   "leaders": {
     "lp_leader_key": "cn adking#ruki",
-    "carry_leader_key": "agented15#1501",
-    "last_carry_post_epoch": 1797817841.5310597
+    "carry_leader_key": "cn adking#ruki",
+    "last_carry_post_epoch": 1797830098.4762578
   },
   "last_recap_at": 1797761945.6324325,
   "last_recap_date": null,
