@@ -3111,7 +3111,7 @@
         "champion": "Zeri",
         "ddragon_champion": "Zeri",
         "started_ms": 1797833278486,
-        "checked_ms": 1797833431333,
+        "checked_ms": 1797833721752,
         "match_id": "NA1_5702812899"
       }
     },
@@ -3385,7 +3385,7 @@
         "champion": "Zeri",
         "ddragon_champion": "Zeri",
         "started_ms": 1797832985617,
-        "checked_ms": 1797833431333,
+        "checked_ms": 1797833721752,
         "match_id": "NA1_5702806052"
       },
       "finalized": false,
@@ -3410,7 +3410,14 @@
       "games": {},
       "skipped_match_ids": [],
       "update_error": null,
-      "in_game": null,
+      "in_game": {
+        "champion_id": 83,
+        "champion": "Yorick",
+        "ddragon_champion": "Yorick",
+        "started_ms": 1797833677984,
+        "checked_ms": 1797833721752,
+        "match_id": "NA1_5702813200"
+      },
       "finalized": false,
       "finalized_at": null
     },
@@ -3433,7 +3440,14 @@
       "games": {},
       "skipped_match_ids": [],
       "update_error": null,
-      "in_game": null,
+      "in_game": {
+        "champion_id": 200,
+        "champion": "Bel'Veth",
+        "ddragon_champion": "Belveth",
+        "started_ms": 1797833677984,
+        "checked_ms": 1797833721752,
+        "match_id": "NA1_5702813200"
+      },
       "finalized": false,
       "finalized_at": null
     }
