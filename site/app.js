@@ -2018,6 +2018,7 @@
 
         // 7. LP gains
         const tdGains = el("td", "cell-gains");
+        tdGains.title = "Average LP per win and per loss. Valor wins are left out.";
         if (p.stats.avg_win_lp !== null && p.stats.avg_win_lp !== undefined) {
           tdGains.appendChild(el("span", "gain-win", `+${Number(p.stats.avg_win_lp).toFixed(1)}`));
         }
@@ -3119,7 +3120,7 @@
         applyRefresh(nextData);
         if (manual) setRefreshStatus("Scores updated");
       } else if (manual) {
-        setRefreshStatus("Already up to date");
+        setRefreshStatus("No new games yet");
       }
     } catch (_) {
       if (manual) setRefreshStatus("Couldn't check, try again");

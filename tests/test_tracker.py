@@ -1127,11 +1127,11 @@ class TrackerTests(unittest.TestCase):
         t = tracker.datetime(2026, 12, 20, 23, 0, tzinfo=self.tz)
         tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: t)
 
-        # Play 3 wins: 22, 24, 50 (only 2 other wins -> Valor MUST NOT trigger yet)
+        # Play 2 wins: 22, 50 (only 1 other win and 0 losses -> Valor MUST NOT trigger yet)
         lp = 0
         wins = 0
         losses = 0
-        for i, delta in enumerate((22, 24, 50), start=1):
+        for i, delta in enumerate((22, 50), start=1):
             g_dt = tracker.datetime(2026, 12, 21, i, 0, tzinfo=self.tz)
             api.add_match(f"NA1_V_{i}", make_match(f"NA1_V_{i}", int(g_dt.timestamp() * 1000), 1800, [make_participant(puuid, win=True)]), puuid)
             lp += delta
@@ -1141,7 +1141,17 @@ class TrackerTests(unittest.TestCase):
 
         self.assertEqual(p["players"][0]["stats"]["valor_count"], 0)
 
-        # Add a 4th win (+25) AND a huge loss (-60) -> now 3 other wins exist, 50 >= 1.7*24 -> Valor triggers for NA1_V_3 only, never loss
+        # Play 3rd win (+24) -> now 2 other wins (22, 24) exist, median 23, 50 >= 1.7*23 -> Valor triggers on NA1_V_2
+        g3_dt = tracker.datetime(2026, 12, 21, 3, 0, tzinfo=self.tz)
+        api.add_match("NA1_V_3", make_match("NA1_V_3", int(g3_dt.timestamp() * 1000), 1800, [make_participant(puuid, win=True)]), puuid)
+        lp += 24
+        wins += 1
+        api.set_rank(puuid, make_rank_entry("GOLD", "IV", lp, wins, losses))
+        p3 = tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: g3_dt + tracker.timedelta(minutes=35))
+        self.assertEqual(p3["players"][0]["stats"]["valor_count"], 1)
+        self.assertEqual(p3["players"][0]["stats"]["avg_win_lp"], 23.0)
+
+        # Add a 4th win (+25) AND a huge loss (-60) -> Valor remains NA1_V_2 only, never loss
         g4_dt = tracker.datetime(2026, 12, 21, 4, 0, tzinfo=self.tz)
         api.add_match("NA1_V_4", make_match("NA1_V_4", int(g4_dt.timestamp() * 1000), 1800, [make_participant(puuid, win=True)]), puuid)
         lp += 25
@@ -1161,8 +1171,64 @@ class TrackerTests(unittest.TestCase):
         self.assertEqual(stats["avg_win_lp"], 23.7)
         self.assertEqual(stats["avg_loss_lp"], -60.0)
         games_by_id = {g["match_id"]: g for g in p_final["players"][0]["recent_games"]}
-        self.assertTrue(games_by_id["NA1_V_3"]["is_valor"])
+        self.assertTrue(games_by_id["NA1_V_2"]["is_valor"])
         self.assertFalse(games_by_id["NA1_L_1"]["is_valor"])
+
+    def test_valor_new_rule_table_and_avg_win_lp_exclusion(self) -> None:
+        cases = [
+            # (name, deltas, expected_valor_deltas, expected_avg_win, expected_avg_loss, expected_net_lp)
+            ("two_29_and_60", [29, 29, 60], [60], 29.0, None, 118),
+            ("three_normal_wins", [20, 20, 21], [], 20.3, None, 61),
+            ("one_60_win_two_losses", [60, -20, -21], [60], None, -20.5, 19),
+            ("one_60_win_one_loss", [60, -20], [], 60.0, -20.0, 40),
+            ("one_60_win_only", [60], [], 60.0, None, 60),
+            ("two_big_wins_cancel", [29, 60, 62], [], 50.3, None, 151),
+            ("three_25_and_two_valor", [25, 25, 25, 44, 45], [44, 45], 25.0, None, 164),
+        ]
+
+        for idx, (label, deltas, exp_valor_deltas, exp_avg_win, exp_avg_loss, exp_net_lp) in enumerate(cases):
+            with self.subTest(case=label):
+                self._write_cfg(base_config([{"riot_id": f"Master{idx}#NA1"}]))
+                api = FakeRiotAPI()
+                puuid = f"p-m-{idx}"
+                lp = 200
+                wins = 0
+                losses = 0
+                api.register_player(f"Master{idx}#NA1", puuid, make_rank_entry("MASTER", "", lp, wins, losses))
+                factory = self._make_client_factory(api)
+                st_path = os.path.join(self.tmpdir.name, f"state_v_{idx}.json")
+                out_path = os.path.join(self.tmpdir.name, f"out_v_{idx}.json")
+
+                t0 = tracker.datetime(2026, 12, 20, 23, 0, tzinfo=self.tz)
+                tracker.run_tracker(self.cfg_path, st_path, out_path, "RGAPI-test-valid", factory, lambda _: t0)
+
+                payload = None
+                for g_i, delta in enumerate(deltas, start=1):
+                    is_win = delta > 0
+                    g_dt = tracker.datetime(2026, 12, 21, g_i, 0, tzinfo=self.tz)
+                    mid = f"NA1_T{idx}_{g_i}"
+                    api.add_match(mid, make_match(mid, int(g_dt.timestamp() * 1000), 1800, [make_participant(puuid, win=is_win)]), puuid)
+                    lp += delta
+                    if is_win:
+                        wins += 1
+                    else:
+                        losses += 1
+                    api.set_rank(puuid, make_rank_entry("MASTER", "", lp, wins, losses))
+                    payload = tracker.run_tracker(
+                        self.cfg_path, st_path, out_path, "RGAPI-test-valid",
+                        factory, lambda _tz, d=g_dt: d + tracker.timedelta(minutes=35),
+                    )
+
+                player = payload["players"][0]
+                stats = player["stats"]
+                valor_deltas = sorted(
+                    g["lp_change"] for g in player["recent_games"] if g["is_valor"]
+                )
+                self.assertEqual(valor_deltas, sorted(exp_valor_deltas))
+                self.assertEqual(stats["valor_count"], len(exp_valor_deltas))
+                self.assertEqual(stats["avg_win_lp"], exp_avg_win)
+                self.assertEqual(stats["avg_loss_lp"], exp_avg_loss)
+                self.assertEqual(player["net_lp"], exp_net_lp)
 
     def test_match_details_missing_opponent_and_backfill_older_games(self) -> None:
         self._write_cfg(base_config([{"riot_id": "PlayerA#1"}]))

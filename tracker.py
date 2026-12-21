@@ -1351,13 +1351,15 @@ def _attach_lp_and_valor(
             matched["rank_after"] = _snap_to_rank_obj(curr_s)
 
     measured_wins = [g for g in enriched if g["win"] and g["lp_change"] is not None]
-    if len(measured_wins) >= 4:
-        for g in measured_wins:
-            others = [int(o["lp_change"]) for o in measured_wins if o["match_id"] != g["match_id"]]
-            if len(others) >= 3:
-                med = statistics.median(others)
-                if med > 0 and int(g["lp_change"]) >= 1.7 * med:
-                    g["is_valor"] = True
+    measured_losses = [g for g in enriched if (not g["win"]) and g["lp_change"] is not None]
+    for g in measured_wins:
+        comparison = [int(o["lp_change"]) for o in measured_wins if o["match_id"] != g["match_id"]]
+        if len(comparison) < 2:
+            comparison.extend(abs(int(loss_g["lp_change"])) for loss_g in measured_losses)
+        if len(comparison) >= 2:
+            med = statistics.median(comparison)
+            if med > 0 and int(g["lp_change"]) >= 1.7 * med:
+                g["is_valor"] = True
 
     non_valor_wins = [
         int(g["lp_change"]) for g in enriched
