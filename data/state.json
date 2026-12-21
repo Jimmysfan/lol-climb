@@ -1992,7 +1992,7 @@
         "champion": "Naafiri",
         "ddragon_champion": "Naafiri",
         "started_ms": 1797887960322,
-        "checked_ms": 1797889220867,
+        "checked_ms": 1797889519376,
         "match_id": "NA1_5703058413"
       }
     },
@@ -5057,7 +5057,7 @@
         "champion": "Yunara",
         "ddragon_champion": "Yunara",
         "started_ms": 1797888150877,
-        "checked_ms": 1797889220867,
+        "checked_ms": 1797889519376,
         "match_id": "NA1_5703064932"
       }
     },
@@ -7571,7 +7571,7 @@
         "champion": "Yorick",
         "ddragon_champion": "Yorick",
         "started_ms": 1797889144553,
-        "checked_ms": 1797889220867,
+        "checked_ms": 1797889519376,
         "match_id": "NA1_5703071157"
       },
       "finalized": false,
@@ -8337,7 +8337,7 @@
         "champion": "Jarvan IV",
         "ddragon_champion": "JarvanIV",
         "started_ms": 1797889144553,
-        "checked_ms": 1797889220867,
+        "checked_ms": 1797889519376,
         "match_id": "NA1_5703071157"
       },
       "finalized": false,
