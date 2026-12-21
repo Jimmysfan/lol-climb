@@ -265,8 +265,12 @@ def build_webhook_payload(
 ) -> dict[str, Any]:
     """Wrap embeds into a safe Discord webhook JSON payload."""
     final_embeds = []
-    for embed in embeds:
+    for index, embed in enumerate(embeds):
         copy_embed = dict(embed)
+        # Discord merges cards that share a link into one and drops the rest,
+        # so each card in a message gets its own address
+        if index > 0 and copy_embed.get("url"):
+            copy_embed["url"] = f"{copy_embed['url']}#card-{index + 1}"
         if footer_text:
             copy_embed["footer"] = {"text": footer_text}
         final_embeds.append(copy_embed)

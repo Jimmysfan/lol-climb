@@ -497,5 +497,14 @@ class TestReviewFixes(unittest.TestCase):
             self.assertEqual(dp.champion_display_name(raw), shown)
 
 
+class DiscordCardLinkTests(unittest.TestCase):
+    def test_each_card_in_a_discord_message_has_its_own_link(self):
+        import discord_posts as dp
+        cards = [dp.build_embed(title=f"Card {i}", color=1) for i in range(3)]
+        urls = [e["url"] for e in dp.build_webhook_payload(cards)["embeds"]]
+        self.assertEqual(len(set(urls)), 3)
+        self.assertTrue(all(u.startswith(dp.SITE_URL) for u in urls))
+
+
 if __name__ == "__main__":
     unittest.main()
