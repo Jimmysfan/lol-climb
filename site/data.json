@@ -18,12 +18,12 @@
   "phase": "active",
   "frozen": false,
   "frozen_at": null,
-  "last_updated": "2026-12-20T20:40:36.890032-06:00",
+  "last_updated": "2026-12-20T20:45:33.045278-06:00",
   "leaders": {
     "lp_race": {
       "key": "cn adking#ruki",
       "riot_id": "CN ADKING#ruki",
-      "net_lp": 118
+      "net_lp": 87
     },
     "all_around": {
       "key": "agented15#1501",
@@ -38,7 +38,7 @@
         "riot_id": "CN ADKING#ruki",
         "place": 1,
         "eligible": true,
-        "net_lp": 118
+        "net_lp": 87
       },
       {
         "key": "agented15#1501",
@@ -96,7 +96,7 @@
         "riot_id": "CN ADKING#ruki",
         "place": 2,
         "eligible": true,
-        "carry_score": 6.0
+        "carry_score": 5.8
       },
       {
         "key": "danielzbozz#lol",
@@ -1466,16 +1466,9 @@
       "profile_icon_id": 6379,
       "links": {},
       "update_error": null,
-      "in_game": {
-        "champion_id": 42,
-        "champion": "Corki",
-        "ddragon_champion": "Corki",
-        "started_ms": 1797818658083,
-        "checked_ms": 1797820836890,
-        "match_id": "NA1_5702612283"
-      },
+      "in_game": null,
       "eligible": true,
-      "eligibility_progress": "3 of 3 games",
+      "eligibility_progress": "4 of 3 games",
       "start_rank": {
         "tier": "MASTER",
         "division": null,
@@ -1488,9 +1481,9 @@
       "current_rank": {
         "tier": "MASTER",
         "division": null,
-        "lp": 474,
-        "score": 3274,
-        "display": "Master 474 LP"
+        "lp": 443,
+        "score": 3243,
+        "display": "Master 443 LP"
       },
       "peak_rank": {
         "tier": "MASTER",
@@ -1499,77 +1492,77 @@
         "score": 3274,
         "display": "Master 474 LP"
       },
-      "net_lp": 118,
-      "lp_per_game": 39.33,
-      "carry_score": 6.0,
+      "net_lp": 87,
+      "lp_per_game": 21.75,
+      "carry_score": 5.8,
       "performance": {
-        "tier": "MASTER",
+        "tier": "GRANDMASTER",
         "division": null,
-        "display": "Master",
-        "score": 3239
+        "display": "Grandmaster",
+        "score": 3307
       },
       "carry_breakdown": [
         {
           "key": "kda",
           "label": "KDA",
           "weight": 20,
-          "score": 7.6
+          "score": 6.8
         },
         {
           "key": "kp",
           "label": "Kill participation",
           "weight": 10,
-          "score": 5.4
+          "score": 6.0
         },
         {
           "key": "dmg",
           "label": "Damage",
           "weight": 30,
-          "score": 4.2
+          "score": 3.9
         },
         {
           "key": "gold",
           "label": "Gold",
           "weight": 15,
-          "score": 6.2
+          "score": 6.1
         },
         {
           "key": "cs",
           "label": "CS",
           "weight": 15,
-          "score": 6.0
+          "score": 6.2
         },
         {
           "key": "vis",
           "label": "Vision",
           "weight": 5,
-          "score": 8.2
+          "score": 8.6
         },
         {
           "key": "obj",
           "label": "Objectives",
           "weight": 5,
-          "score": 6.7
+          "score": 6.9
         }
       ],
       "stats": {
-        "games": 3,
+        "games": 4,
         "wins": 3,
-        "losses": 0,
-        "win_rate": 1.0,
-        "kda": 4.88,
-        "gpm": 404.8,
-        "csm": 5.14,
-        "dpm": 555.2,
-        "vision_per_min": 2.0,
-        "kill_participation": 0.5342,
-        "current_streak": 3,
+        "losses": 1,
+        "win_rate": 0.75,
+        "kda": 3.48,
+        "gpm": 478.8,
+        "csm": 5.5,
+        "dpm": 743.6,
+        "vision_per_min": 1.65,
+        "kill_participation": 0.5703,
+        "current_streak": -1,
         "longest_win_streak": 3,
-        "longest_loss_streak": 0,
+        "longest_loss_streak": 1,
         "main_role": "BOTTOM",
         "is_support": false,
         "avg_win_lp": 29.0,
-        "avg_loss_lp": null,
+        "avg_loss_lp": -31.0,
         "valor_count": 1,
         "mvp_count": 2,
         "ace_count": 0
@@ -1601,6 +1594,85 @@
         }
       ],
       "recent_games": [
+        {
+          "match_id": "NA1_5702612283",
+          "game_start_ms": 1797818688151,
+          "game_end_ms": 1797820989540,
+          "game_duration": 2301,
+          "win": false,
+          "kills": 19,
+          "deaths": 13,
+          "assists": 15,
+          "team_kills": 55,
+          "cs": 237,
+          "gold_earned": 23694,
+          "damage_to_champions": 42077,
+          "vision_score": 38,
+          "team_position": "BOTTOM",
+          "champion": "Corki",
+          "ddragon_champion": "Corki",
+          "pentakills": 0,
+          "items": [
+            3031,
+            3036,
+            3156,
+            3042,
+            3078,
+            6676,
+            3363
+          ],
+          "role_bound_item": 3047,
+          "summoner_spells": [
+            4,
+            21
+          ],
+          "keystone_rune": 8010,
+          "primary_style": 8000,
+          "secondary_style": 8300,
+          "champ_level": 17,
+          "opponent": {
+            "champion": "Twitch",
+            "ddragon_champion": "Twitch",
+            "items": [
+              3072,
+              6676,
+              2512,
+              3031,
+              3036,
+              3026,
+              3363
+            ],
+            "role_bound_item": 1001,
+            "summoner_spells": [
+              4,
+              1
+            ],
+            "keystone_rune": 8008,
+            "primary_style": 8000,
+            "secondary_style": 8200,
+            "champ_level": 18
+          },
+          "lobby_avg": 3463.0,
+          "lobby_ranked": 10,
+          "lp_change": -31,
+          "rank_after": {
+            "tier": "MASTER",
+            "division": null,
+            "lp": 443,
+            "score": 3243,
+            "display": "Master 443 LP"
+          },
+          "is_valor": false,
+          "carry_score": 5.4,
+          "is_mvp": false,
+          "is_ace": false,
+          "performance": {
+            "tier": "GRANDMASTER",
+            "division": null,
+            "display": "Grandmaster",
+            "score": 3511
+          }
+        },
         {
           "match_id": "NA1_5702532959",
           "game_start_ms": 1797811719162,
@@ -1871,6 +1943,14 @@
           "display": "Master 474 LP",
           "wins": 295,
           "losses": 280
+        },
+        {
+          "timestamp": "2026-12-20T20:45:33.045278-06:00",
+          "epoch": 1797821133,
+          "score": 3243,
+          "display": "Master 443 LP",
+          "wins": 295,
+          "losses": 281
         }
       ]
     }
@@ -1883,7 +1963,7 @@
         "biggest_climb": {
           "key": "cn adking#ruki",
           "riot_id": "CN ADKING#ruki",
-          "value": 118
+          "value": 87
         },
         "biggest_drop": {
           "key": "danielzbozz#lol",
@@ -1897,15 +1977,15 @@
           "detail": "Ahri · 6/0/8"
         },
         "most_deaths_game": {
-          "key": "danielzbozz#lol",
-          "riot_id": "Danielzbozz#LoL",
-          "value": 12,
-          "detail": "Caitlyn · 3/12/1"
+          "key": "cn adking#ruki",
+          "riot_id": "CN ADKING#ruki",
+          "value": 13,
+          "detail": "Corki · 19/13/15"
         },
         "most_games": {
-          "key": "danielzbozz#lol",
-          "riot_id": "Danielzbozz#LoL",
-          "value": 3
+          "key": "cn adking#ruki",
+          "riot_id": "CN ADKING#ruki",
+          "value": 4
         }
       }
     },
@@ -1914,12 +1994,12 @@
         "biggest_climb": {
           "key": "cn adking#ruki",
           "riot_id": "CN ADKING#ruki",
-          "value": 118
+          "value": 87
         },
         "best_kda": {
           "key": "cn adking#ruki",
           "riot_id": "CN ADKING#ruki",
-          "value": 4.88
+          "value": 3.48
         },
         "longest_win_streak": {
           "key": "cn adking#ruki",
@@ -1932,15 +2012,15 @@
           "value": 1
         },
         "most_games": {
-          "key": "danielzbozz#lol",
-          "riot_id": "Danielzbozz#LoL",
-          "value": 3
+          "key": "cn adking#ruki",
+          "riot_id": "CN ADKING#ruki",
+          "value": 4
         },
         "highest_damage_game": {
-          "key": "agented15#1501",
-          "riot_id": "AgentED15#1501",
-          "value": 41823,
-          "detail": "Ahri · 41,823 dmg"
+          "key": "cn adking#ruki",
+          "riot_id": "CN ADKING#ruki",
+          "value": 42077,
+          "detail": "Corki · 42,077 dmg"
         }
       }
     },
