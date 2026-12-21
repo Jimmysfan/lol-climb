@@ -2512,7 +2512,14 @@
       "finalized": false,
       "finalized_at": null,
       "profile_icon_id": 3539,
-      "in_game": null
+      "in_game": {
+        "champion_id": 82,
+        "champion": "Mordekaiser",
+        "ddragon_champion": "Mordekaiser",
+        "started_ms": 1797896409015,
+        "checked_ms": 1797896421551,
+        "match_id": "NA1_5703125546"
+      }
     },
     "wyattcool#2013": {
       "riot_id": "Wyattcool#2013",
@@ -6809,7 +6816,7 @@
         "champion": "Zeri",
         "ddragon_champion": "Zeri",
         "started_ms": 1797895386670,
-        "checked_ms": 1797896121957,
+        "checked_ms": 1797896421551,
         "match_id": "NA1_5703117440"
       },
       "finalized": false,
@@ -8550,7 +8557,14 @@
       },
       "skipped_match_ids": [],
       "update_error": null,
-      "in_game": null,
+      "in_game": {
+        "champion_id": 83,
+        "champion": "Yorick",
+        "ddragon_champion": "Yorick",
+        "started_ms": 1797896350456,
+        "checked_ms": 1797896421551,
+        "match_id": "NA1_5703130298"
+      },
       "finalized": false,
       "finalized_at": null
     },
@@ -9799,7 +9813,14 @@
       },
       "skipped_match_ids": [],
       "update_error": null,
-      "in_game": null,
+      "in_game": {
+        "champion_id": 59,
+        "champion": "Jarvan IV",
+        "ddragon_champion": "JarvanIV",
+        "started_ms": 1797896350456,
+        "checked_ms": 1797896421551,
+        "match_id": "NA1_5703130298"
+      },
       "finalized": false,
       "finalized_at": null
     }

@@ -18,7 +18,7 @@
   "phase": "active",
   "frozen": false,
   "frozen_at": null,
-  "last_updated": "2026-12-21T17:35:21.957370-06:00",
+  "last_updated": "2026-12-21T17:40:21.551705-06:00",
   "leaders": {
     "lp_race": {
       "key": "cn adking#ruki",
@@ -1191,7 +1191,14 @@
       "profile_icon_id": 3539,
       "links": {},
       "update_error": null,
-      "in_game": null,
+      "in_game": {
+        "champion_id": 82,
+        "champion": "Mordekaiser",
+        "ddragon_champion": "Mordekaiser",
+        "started_ms": 1797896409015,
+        "checked_ms": 1797896421551,
+        "match_id": "NA1_5703125546"
+      },
       "eligible": false,
       "eligibility_progress": "1 of 3 games",
       "start_rank": {
@@ -2961,7 +2968,7 @@
         "champion": "Zeri",
         "ddragon_champion": "Zeri",
         "started_ms": 1797895386670,
-        "checked_ms": 1797896121957,
+        "checked_ms": 1797896421551,
         "match_id": "NA1_5703117440"
       },
       "eligible": true,
@@ -3536,7 +3543,14 @@
       "profile_icon_id": 3804,
       "links": {},
       "update_error": null,
-      "in_game": null,
+      "in_game": {
+        "champion_id": 83,
+        "champion": "Yorick",
+        "ddragon_champion": "Yorick",
+        "started_ms": 1797896350456,
+        "checked_ms": 1797896421551,
+        "match_id": "NA1_5703130298"
+      },
       "eligible": true,
       "eligibility_progress": "7 of 3 games",
       "start_rank": {
@@ -4283,7 +4297,14 @@
       "profile_icon_id": 3592,
       "links": {},
       "update_error": null,
-      "in_game": null,
+      "in_game": {
+        "champion_id": 59,
+        "champion": "Jarvan IV",
+        "ddragon_champion": "JarvanIV",
+        "started_ms": 1797896350456,
+        "checked_ms": 1797896421551,
+        "match_id": "NA1_5703130298"
+      },
       "eligible": true,
       "eligibility_progress": "5 of 3 games",
       "start_rank": {
