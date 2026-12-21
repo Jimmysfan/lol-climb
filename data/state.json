@@ -259,7 +259,14 @@
       "finalized": false,
       "finalized_at": null,
       "profile_icon_id": 7249,
-      "in_game": null
+      "in_game": {
+        "champion_id": 111,
+        "champion": "Nautilus",
+        "ddragon_champion": "Nautilus",
+        "started_ms": 1797878873626,
+        "checked_ms": 1797879019733,
+        "match_id": "NA1_5702989719"
+      }
     },
     "agented15#1501": {
       "riot_id": "AgentED15#1501",
@@ -1508,7 +1515,14 @@
       "finalized": false,
       "finalized_at": null,
       "profile_icon_id": 6071,
-      "in_game": null
+      "in_game": {
+        "champion_id": 950,
+        "champion": "Naafiri",
+        "ddragon_champion": "Naafiri",
+        "started_ms": 1797878873626,
+        "checked_ms": 1797879019733,
+        "match_id": "NA1_5702989719"
+      }
     },
     "ibg emperor#7600": {
       "riot_id": "IBG Emperor#7600",

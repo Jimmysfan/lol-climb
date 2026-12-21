@@ -18,7 +18,7 @@
   "phase": "active",
   "frozen": false,
   "frozen_at": null,
-  "last_updated": "2026-12-21T12:45:22.058348-06:00",
+  "last_updated": "2026-12-21T12:50:19.733298-06:00",
   "leaders": {
     "lp_race": {
       "key": "cn adking#ruki",
@@ -184,7 +184,14 @@
       "profile_icon_id": 7249,
       "links": {},
       "update_error": null,
-      "in_game": null,
+      "in_game": {
+        "champion_id": 111,
+        "champion": "Nautilus",
+        "ddragon_champion": "Nautilus",
+        "started_ms": 1797878873626,
+        "checked_ms": 1797879019733,
+        "match_id": "NA1_5702989719"
+      },
       "eligible": false,
       "eligibility_progress": "1 of 3 games",
       "start_rank": null,
@@ -363,7 +370,14 @@
       "profile_icon_id": 6071,
       "links": {},
       "update_error": null,
-      "in_game": null,
+      "in_game": {
+        "champion_id": 950,
+        "champion": "Naafiri",
+        "ddragon_champion": "Naafiri",
+        "started_ms": 1797878873626,
+        "checked_ms": 1797879019733,
+        "match_id": "NA1_5702989719"
+      },
       "eligible": true,
       "eligibility_progress": "5 of 3 games",
       "start_rank": {
