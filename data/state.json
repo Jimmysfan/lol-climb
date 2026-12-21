@@ -6817,7 +6817,14 @@
       },
       "skipped_match_ids": [],
       "update_error": null,
-      "in_game": null,
+      "in_game": {
+        "champion_id": 83,
+        "champion": "Yorick",
+        "ddragon_champion": "Yorick",
+        "started_ms": 1797884858944,
+        "checked_ms": 1797885045260,
+        "match_id": "NA1_5703033436"
+      },
       "finalized": false,
       "finalized_at": null
     },
