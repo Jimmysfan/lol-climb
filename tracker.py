@@ -2135,6 +2135,16 @@ def run_tracker(
         key = safe_player_key(riot_id)
         configured_keys.append(key)
 
+        # A player who joins late only counts games from their "joined" time
+        p_start_epoch = start_epoch
+        if p_cfg.get("joined"):
+            try:
+                joined_dt = parse_config_datetime(str(p_cfg["joined"]), tz)
+                p_start_epoch = max(start_epoch, int(joined_dt.timestamp()))
+            except (ValueError, TypeError):
+                pass
+        p_start_ms = p_start_epoch * 1000
+
         p_state = state["players"].setdefault(
             key,
             {
@@ -2186,7 +2196,7 @@ def run_tracker(
 
             failed_matches: list[str] = []
             if phase in ("active", "finished"):
-                match_ids = client.get_match_ids(puuid, queue_id, start_epoch, end_epoch)
+                match_ids = client.get_match_ids(puuid, queue_id, p_start_epoch, end_epoch)
                 known_games: dict[str, Any] = p_state.setdefault("games", {})
                 skipped_list: list[str] = p_state.setdefault("skipped_match_ids", [])
                 skipped_set = set(skipped_list)
@@ -2301,7 +2311,7 @@ def run_tracker(
 
                         game_start_ms = int(info.get("gameStartTimestamp") or info.get("gameCreation") or 0)
                         match_queue = int(info.get("queueId", 0) or 0)
-                        if match_queue != queue_id or not (start_ms <= game_start_ms <= end_ms):
+                        if match_queue != queue_id or not (p_start_ms <= game_start_ms <= end_ms):
                             skipped_list.append(match_id)
                             skipped_set.add(match_id)
                             continue

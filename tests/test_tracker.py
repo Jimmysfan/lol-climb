@@ -382,7 +382,7 @@ class TrackerTests(unittest.TestCase):
             "Wyattcool#2013",
             "TheSeatbelt#Five2",
             "Danielzbozz#LoL",
-            "CN ADKING#ruki",
+            "CN ADKING#ruki", "deck#fraud"
         ]
         self.assertEqual([p["riot_id"] for p in cfg["players"]], expected_players)
         sc = cfg["scoring"]
@@ -2244,6 +2244,32 @@ class TrackerTests(unittest.TestCase):
             b_copy = {k: v for k, v in b.items() if k != "in_game"}
             self.assertEqual(a_copy, b_copy)
 
+    def test_late_joiner_only_counts_games_after_joining(self) -> None:
+        self._write_cfg(base_config([{"riot_id": "A#1"}, {"riot_id": "L#1", "joined": "2026-12-21 15:00"}]))
+        api = FakeRiotAPI()
+        api.register_player("A#1", "p-a", make_rank_entry("GOLD", "II", 50, 10, 10))
+        api.register_player("L#1", "p-l", make_rank_entry("GOLD", "II", 20, 10, 10))
+
+        def match(mid: str, hour: int) -> None:
+            ms = int(tracker.datetime(2026, 12, 21, hour, 0, tzinfo=self.tz).timestamp() * 1000)
+            parts = [make_participant("p-l", 100, True, 9, 1, 7, position="MIDDLE"),
+                     make_participant("p-a", 200, False, 2, 6, 3, position="MIDDLE")]
+            for i in range(8):
+                parts.append(make_participant(f"o-{mid}-{i}", 100 if i < 4 else 200, i < 4, 4, 5, 4, position="TOP"))
+            api.add_match(mid, make_match(mid, ms, 1800, parts), "p-l", "p-a")
+
+        match("NA1_EARLY", 12)
+        match("NA1_LATE", 16)
+        payload = tracker.run_tracker(
+            self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid",
+            self._make_client_factory(api), lambda _: tracker.datetime(2026, 12, 21, 17, 0, tzinfo=self.tz),
+        )
+        by_id = {p["riot_id"]: p for p in payload["players"]}
+        self.assertEqual(by_id["L#1"]["stats"]["games"], 1)
+        self.assertEqual([g["match_id"] for g in by_id["L#1"]["recent_games"]], ["NA1_LATE"])
+        self.assertFalse(by_id["L#1"]["eligible"])
+        # Everyone else is unaffected and still counts both games
+        self.assertEqual(by_id["A#1"]["stats"]["games"], 2)
 
 if __name__ == "__main__":
     unittest.main()
