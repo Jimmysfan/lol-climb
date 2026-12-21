@@ -16,7 +16,10 @@
     "new_leader:carry:agented15#1501:1797881133",
     "streak:chimpee#chimp:loss:3:NA1_5703060913",
     "streak:cn adking#ruki:win:3:NA1_5703064932",
-    "streak:agented15#1501:win:3:NA1_5703058413"
+    "streak:agented15#1501:win:3:NA1_5703058413",
+    "rank_change:chimpee#chimp:PLATINUM->GOLD:1797896135",
+    "streak:goatteddy#8969:loss:3:NA1_5703103655",
+    "streak:chimpee#chimp:loss:5:NA1_5703103655"
   ],
   "players": {
     "firebird#bravo": {
@@ -105,9 +108,9 @@
       "ever_ranked": true,
       "last_tier": "PLATINUM",
       "last_rank_display": "Platinum IV",
-      "last_streak_type": null,
-      "last_streak_milestone": null,
-      "last_streak_id": null,
+      "last_streak_type": "loss",
+      "last_streak_milestone": 3,
+      "last_streak_id": "NA1_5703060913",
       "seen_games": [
         "NA1_5702839912"
       ],
@@ -115,13 +118,15 @@
     },
     "chimpee#chimp": {
       "ever_ranked": true,
-      "last_tier": "PLATINUM",
-      "last_rank_display": "Platinum IV",
+      "last_tier": "GOLD",
+      "last_rank_display": "Gold I",
       "last_streak_type": "loss",
-      "last_streak_milestone": 3,
+      "last_streak_milestone": 5,
       "last_streak_id": "NA1_5702813200",
       "seen_games": [],
-      "tier_cooldowns": {}
+      "tier_cooldowns": {
+        "PLATINUM->GOLD": 1797896135.7800608
+      }
     }
   },
   "leaders": {
