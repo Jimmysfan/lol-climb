@@ -3356,7 +3356,7 @@
         "champion": "Yunara",
         "ddragon_champion": "Yunara",
         "started_ms": 1797835735809,
-        "checked_ms": 1797836117881,
+        "checked_ms": 1797836432559,
         "match_id": "NA1_5702825617"
       }
     },
@@ -3881,7 +3881,14 @@
       },
       "skipped_match_ids": [],
       "update_error": null,
-      "in_game": null,
+      "in_game": {
+        "champion_id": 221,
+        "champion": "Zeri",
+        "ddragon_champion": "Zeri",
+        "started_ms": 1797836207264,
+        "checked_ms": 1797836432559,
+        "match_id": "NA1_5702832491"
+      },
       "finalized": false,
       "finalized_at": null
     },
@@ -4150,7 +4157,14 @@
       },
       "skipped_match_ids": [],
       "update_error": null,
-      "in_game": null,
+      "in_game": {
+        "champion_id": 777,
+        "champion": "Yone",
+        "ddragon_champion": "Yone",
+        "started_ms": 1797836242948,
+        "checked_ms": 1797836432559,
+        "match_id": "NA1_5702839912"
+      },
       "finalized": false,
       "finalized_at": null
     },
@@ -4419,7 +4433,14 @@
       },
       "skipped_match_ids": [],
       "update_error": null,
-      "in_game": null,
+      "in_game": {
+        "champion_id": 72,
+        "champion": "Skarner",
+        "ddragon_champion": "Skarner",
+        "started_ms": 1797836242948,
+        "checked_ms": 1797836432559,
+        "match_id": "NA1_5702839912"
+      },
       "finalized": false,
       "finalized_at": null
     }
