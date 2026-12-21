@@ -8,7 +8,10 @@
     "streak:cn adking#ruki:win:3:NA1_5702532959",
     "new_leader:carry:agented15#1501:1797817841",
     "new_leader:carry:cn adking#ruki:1797830098",
-    "daily_recap:2026-12-20"
+    "daily_recap:2026-12-20",
+    "new_leader:lp:deck#fraud:1797837639",
+    "standout:goatteddy#8969:NA1_5702839912",
+    "streak:cn adking#ruki:loss:3:NA1_5702825617"
   ],
   "players": {
     "firebird#bravo": {
@@ -77,9 +80,9 @@
       "ever_ranked": true,
       "last_tier": "MASTER",
       "last_rank_display": "Master",
-      "last_streak_type": "win",
+      "last_streak_type": "loss",
       "last_streak_milestone": 3,
-      "last_streak_id": "NA1_5702492866",
+      "last_streak_id": "NA1_5702612283",
       "seen_games": [],
       "tier_cooldowns": {}
     },
@@ -96,11 +99,13 @@
     "goatteddy#8969": {
       "ever_ranked": true,
       "last_tier": "PLATINUM",
-      "last_rank_display": "Platinum III",
+      "last_rank_display": "Platinum IV",
       "last_streak_type": null,
       "last_streak_milestone": null,
       "last_streak_id": null,
-      "seen_games": [],
+      "seen_games": [
+        "NA1_5702839912"
+      ],
       "tier_cooldowns": {}
     },
     "chimpee#chimp": {
@@ -115,7 +120,7 @@
     }
   },
   "leaders": {
-    "lp_leader_key": "cn adking#ruki",
+    "lp_leader_key": "deck#fraud",
     "carry_leader_key": "cn adking#ruki",
     "last_carry_post_epoch": 1797830098.4762578
   },
