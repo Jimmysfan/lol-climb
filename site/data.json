@@ -18,7 +18,7 @@
   "phase": "active",
   "frozen": false,
   "frozen_at": null,
-  "last_updated": "2026-12-20T23:10:20.857613-06:00",
+  "last_updated": "2026-12-20T23:14:43.521401-06:00",
   "leaders": {
     "lp_race": {
       "key": "cn adking#ruki",
@@ -26,9 +26,9 @@
       "net_lp": 87
     },
     "all_around": {
-      "key": "agented15#1501",
-      "riot_id": "AgentED15#1501",
-      "carry_score": 6.2
+      "key": "cn adking#ruki",
+      "riot_id": "CN ADKING#ruki",
+      "carry_score": 5.8
     }
   },
   "leaderboards": {
@@ -41,15 +41,15 @@
         "net_lp": 87
       },
       {
-        "key": "agented15#1501",
-        "riot_id": "AgentED15#1501",
-        "place": 2,
-        "eligible": true,
-        "net_lp": -20
-      },
-      {
         "key": "danielzbozz#lol",
         "riot_id": "Danielzbozz#LoL",
+        "place": 2,
+        "eligible": true,
+        "net_lp": -28
+      },
+      {
+        "key": "agented15#1501",
+        "riot_id": "AgentED15#1501",
         "place": 3,
         "eligible": true,
         "net_lp": -28
@@ -60,6 +60,13 @@
         "place": null,
         "eligible": false,
         "net_lp": 19
+      },
+      {
+        "key": "deck#fraud",
+        "riot_id": "deck#fraud",
+        "place": null,
+        "eligible": false,
+        "net_lp": 0
       },
       {
         "key": "wyattcool#2013",
@@ -85,18 +92,18 @@
     ],
     "all_around": [
       {
-        "key": "agented15#1501",
-        "riot_id": "AgentED15#1501",
-        "place": 1,
-        "eligible": true,
-        "carry_score": 6.2
-      },
-      {
         "key": "cn adking#ruki",
         "riot_id": "CN ADKING#ruki",
-        "place": 2,
+        "place": 1,
         "eligible": true,
         "carry_score": 5.8
+      },
+      {
+        "key": "agented15#1501",
+        "riot_id": "AgentED15#1501",
+        "place": 2,
+        "eligible": true,
+        "carry_score": 5.7
       },
       {
         "key": "danielzbozz#lol",
@@ -111,6 +118,13 @@
         "place": null,
         "eligible": false,
         "carry_score": 6.6
+      },
+      {
+        "key": "deck#fraud",
+        "riot_id": "deck#fraud",
+        "place": null,
+        "eligible": false,
+        "carry_score": null
       },
       {
         "key": "firebird#bravo",
@@ -239,16 +253,9 @@
       "profile_icon_id": 6071,
       "links": {},
       "update_error": null,
-      "in_game": {
-        "champion_id": 777,
-        "champion": "Yone",
-        "ddragon_champion": "Yone",
-        "started_ms": 1797828031174,
-        "checked_ms": 1797829820857,
-        "match_id": "NA1_5702741567"
-      },
+      "in_game": null,
       "eligible": true,
-      "eligibility_progress": "3 of 3 games",
+      "eligibility_progress": "4 of 3 games",
       "start_rank": {
         "tier": "BRONZE",
         "division": "IV",
@@ -261,9 +268,9 @@
       "current_rank": {
         "tier": "BRONZE",
         "division": "IV",
-        "lp": 8,
-        "score": 408,
-        "display": "Bronze IV 8 LP"
+        "lp": 0,
+        "score": 400,
+        "display": "Bronze IV 0 LP"
       },
       "peak_rank": {
         "tier": "BRONZE",
@@ -272,51 +279,51 @@
         "score": 428,
         "display": "Bronze IV 28 LP"
       },
-      "net_lp": -20,
-      "lp_per_game": -6.67,
-      "carry_score": 6.2,
+      "net_lp": -28,
+      "lp_per_game": -7.0,
+      "carry_score": 5.7,
       "performance": {
         "tier": "BRONZE",
         "division": "IV",
         "display": "Bronze IV",
-        "score": 446
+        "score": 417
       },
       "carry_breakdown": [
         {
           "key": "kda",
           "label": "KDA",
           "weight": 20,
-          "score": 6.3
+          "score": 5.0
         },
         {
           "key": "kp",
           "label": "Kill participation",
           "weight": 15,
-          "score": 4.0
+          "score": 3.2
         },
         {
           "key": "dmg",
           "label": "Damage",
           "weight": 30,
-          "score": 6.6
+          "score": 6.1
         },
         {
           "key": "gold",
           "label": "Gold",
           "weight": 15,
-          "score": 7.3
+          "score": 6.6
         },
         {
           "key": "cs",
           "label": "CS",
           "weight": 10,
-          "score": 6.1
+          "score": 6.7
         },
         {
           "key": "vis",
           "label": "Vision",
           "weight": 5,
-          "score": 7.9
+          "score": 8.4
         },
         {
           "key": "obj",
@@ -326,23 +333,23 @@
         }
       ],
       "stats": {
-        "games": 3,
+        "games": 4,
         "wins": 1,
-        "losses": 2,
-        "win_rate": 0.3333,
-        "kda": 3.13,
-        "gpm": 429.4,
-        "csm": 5.18,
-        "dpm": 959.8,
-        "vision_per_min": 0.93,
-        "kill_participation": 0.4519,
-        "current_streak": -1,
+        "losses": 3,
+        "win_rate": 0.25,
+        "kda": 2.48,
+        "gpm": 401.6,
+        "csm": 5.16,
+        "dpm": 900.5,
+        "vision_per_min": 1.03,
+        "kill_participation": 0.4254,
+        "current_streak": -2,
         "longest_win_streak": 1,
-        "longest_loss_streak": 1,
+        "longest_loss_streak": 2,
         "main_role": "MIDDLE",
         "is_support": false,
         "avg_win_lp": 20.0,
-        "avg_loss_lp": -20.0,
+        "avg_loss_lp": -16.0,
         "valor_count": 0,
         "mvp_count": 1,
         "ace_count": 1
@@ -363,9 +370,96 @@
           "wins": 0,
           "win_rate": 0.0,
           "kda": 1.5
+        },
+        {
+          "champion": "Yone",
+          "ddragon_champion": "Yone",
+          "games": 1,
+          "wins": 0,
+          "win_rate": 0.0,
+          "kda": 1.25
         }
       ],
       "recent_games": [
+        {
+          "match_id": "NA1_5702741567",
+          "game_start_ms": 1797828061267,
+          "game_end_ms": 1797830020602,
+          "game_duration": 1959,
+          "win": false,
+          "kills": 6,
+          "deaths": 8,
+          "assists": 4,
+          "team_kills": 30,
+          "cs": 167,
+          "gold_earned": 10581,
+          "damage_to_champions": 24003,
+          "vision_score": 42,
+          "team_position": "TOP",
+          "champion": "Yone",
+          "ddragon_champion": "Yone",
+          "pentakills": 0,
+          "items": [
+            1055,
+            3006,
+            3153,
+            6673,
+            1037,
+            1038,
+            3340
+          ],
+          "role_bound_item": 1220,
+          "summoner_spells": [
+            14,
+            4
+          ],
+          "keystone_rune": 8008,
+          "primary_style": 8000,
+          "secondary_style": 8400,
+          "champ_level": 17,
+          "opponent": {
+            "champion": "Olaf",
+            "ddragon_champion": "Olaf",
+            "items": [
+              6631,
+              3073,
+              3008,
+              3133,
+              2019,
+              0,
+              3340
+            ],
+            "role_bound_item": 1221,
+            "summoner_spells": [
+              3,
+              12
+            ],
+            "keystone_rune": 8010,
+            "primary_style": 8000,
+            "secondary_style": 8400,
+            "champ_level": 16
+          },
+          "lobby_avg": 403.6,
+          "lobby_ranked": 10,
+          "lp_change": -8,
+          "rank_after": {
+            "tier": "BRONZE",
+            "division": "IV",
+            "lp": 0,
+            "score": 400,
+            "display": "Bronze IV 0 LP"
+          },
+          "is_valor": false,
+          "carry_score": 4.4,
+          "is_mvp": false,
+          "is_ace": false,
+          "performance": {
+            "tier": "IRON",
+            "division": "I",
+            "display": "Iron I",
+            "score": 332
+          }
+        },
         {
           "match_id": "NA1_5702551395",
           "game_start_ms": 1797814081710,
@@ -636,6 +730,14 @@
           "display": "Bronze IV 8 LP",
           "wins": 22,
           "losses": 36
+        },
+        {
+          "timestamp": "2026-12-20T23:14:43.521401-06:00",
+          "epoch": 1797830083,
+          "score": 400,
+          "display": "Bronze IV 0 LP",
+          "wins": 22,
+          "losses": 37
         }
       ]
     },
@@ -1960,6 +2062,121 @@
           "losses": 281
         }
       ]
+    },
+    {
+      "key": "deck#fraud",
+      "riot_id": "deck#fraud",
+      "profile_icon_id": 907,
+      "links": {},
+      "update_error": null,
+      "in_game": null,
+      "eligible": false,
+      "eligibility_progress": "0 of 3 games",
+      "start_rank": {
+        "tier": "BRONZE",
+        "division": "I",
+        "lp": 3,
+        "score": 703,
+        "display": "Bronze I 3 LP"
+      },
+      "start_source": "late_start",
+      "late_start": true,
+      "current_rank": {
+        "tier": "BRONZE",
+        "division": "I",
+        "lp": 3,
+        "score": 703,
+        "display": "Bronze I 3 LP"
+      },
+      "peak_rank": {
+        "tier": "BRONZE",
+        "division": "I",
+        "lp": 3,
+        "score": 703,
+        "display": "Bronze I 3 LP"
+      },
+      "net_lp": 0,
+      "lp_per_game": null,
+      "carry_score": null,
+      "performance": null,
+      "carry_breakdown": [
+        {
+          "key": "kda",
+          "label": "KDA",
+          "weight": 20,
+          "score": null
+        },
+        {
+          "key": "kp",
+          "label": "Kill participation",
+          "weight": 15,
+          "score": null
+        },
+        {
+          "key": "dmg",
+          "label": "Damage",
+          "weight": 30,
+          "score": null
+        },
+        {
+          "key": "gold",
+          "label": "Gold",
+          "weight": 15,
+          "score": null
+        },
+        {
+          "key": "cs",
+          "label": "CS",
+          "weight": 10,
+          "score": null
+        },
+        {
+          "key": "vis",
+          "label": "Vision",
+          "weight": 5,
+          "score": null
+        },
+        {
+          "key": "obj",
+          "label": "Objectives",
+          "weight": 5,
+          "score": null
+        }
+      ],
+      "stats": {
+        "games": 0,
+        "wins": 0,
+        "losses": 0,
+        "win_rate": 0.0,
+        "kda": 0.0,
+        "gpm": 0.0,
+        "csm": 0.0,
+        "dpm": 0.0,
+        "vision_per_min": 0.0,
+        "kill_participation": 0.0,
+        "current_streak": 0,
+        "longest_win_streak": 0,
+        "longest_loss_streak": 0,
+        "main_role": null,
+        "is_support": false,
+        "avg_win_lp": null,
+        "avg_loss_lp": null,
+        "valor_count": 0,
+        "mvp_count": 0,
+        "ace_count": 0
+      },
+      "top_champions": [],
+      "recent_games": [],
+      "snapshots": [
+        {
+          "timestamp": "2026-12-20T23:14:43.521401-06:00",
+          "epoch": 1797830083,
+          "score": 703,
+          "display": "Bronze I 3 LP",
+          "wins": 25,
+          "losses": 26
+        }
+      ]
     }
   ],
   "awards": {
@@ -1973,8 +2190,8 @@
           "value": 87
         },
         "biggest_drop": {
-          "key": "danielzbozz#lol",
-          "riot_id": "Danielzbozz#LoL",
+          "key": "agented15#1501",
+          "riot_id": "AgentED15#1501",
           "value": -28
         },
         "best_kda_game": {
@@ -2014,9 +2231,9 @@
           "value": 3
         },
         "worst_loss_streak": {
-          "key": "danielzbozz#lol",
-          "riot_id": "Danielzbozz#LoL",
-          "value": 1
+          "key": "agented15#1501",
+          "riot_id": "AgentED15#1501",
+          "value": 2
         },
         "most_games": {
           "key": "cn adking#ruki",
