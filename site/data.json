@@ -18,7 +18,7 @@
   "phase": "active",
   "frozen": false,
   "frozen_at": null,
-  "last_updated": "2026-12-20T23:55:19.333200-06:00",
+  "last_updated": "2026-12-20T23:59:01.161286-06:00",
   "leaders": {
     "lp_race": {
       "key": "cn adking#ruki",
@@ -55,6 +55,13 @@
         "net_lp": -28
       },
       {
+        "key": "deck#fraud",
+        "riot_id": "deck#fraud",
+        "place": null,
+        "eligible": false,
+        "net_lp": 24
+      },
+      {
         "key": "ibg emperor#7600",
         "riot_id": "IBG Emperor#7600",
         "place": null,
@@ -62,8 +69,8 @@
         "net_lp": 19
       },
       {
-        "key": "deck#fraud",
-        "riot_id": "deck#fraud",
+        "key": "goatteddy#8969",
+        "riot_id": "GoatTeddy#8969",
         "place": null,
         "eligible": false,
         "net_lp": 0
@@ -124,11 +131,18 @@
         "riot_id": "deck#fraud",
         "place": null,
         "eligible": false,
-        "carry_score": null
+        "carry_score": 6.0
       },
       {
         "key": "firebird#bravo",
         "riot_id": "Firebird#bravo",
+        "place": null,
+        "eligible": false,
+        "carry_score": null
+      },
+      {
+        "key": "goatteddy#8969",
+        "riot_id": "GoatTeddy#8969",
         "place": null,
         "eligible": false,
         "carry_score": null
@@ -2069,16 +2083,9 @@
       "profile_icon_id": 907,
       "links": {},
       "update_error": null,
-      "in_game": {
-        "champion_id": 221,
-        "champion": "Zeri",
-        "ddragon_champion": "Zeri",
-        "started_ms": 1797830811260,
-        "checked_ms": 1797832519333,
-        "match_id": "NA1_5702784181"
-      },
+      "in_game": null,
       "eligible": false,
-      "eligibility_progress": "0 of 3 games",
+      "eligibility_progress": "1 of 3 games",
       "start_rank": {
         "tier": "BRONZE",
         "division": "I",
@@ -2091,16 +2098,233 @@
       "current_rank": {
         "tier": "BRONZE",
         "division": "I",
-        "lp": 3,
-        "score": 703,
-        "display": "Bronze I 3 LP"
+        "lp": 27,
+        "score": 727,
+        "display": "Bronze I 27 LP"
       },
       "peak_rank": {
         "tier": "BRONZE",
         "division": "I",
-        "lp": 3,
-        "score": 703,
-        "display": "Bronze I 3 LP"
+        "lp": 27,
+        "score": 727,
+        "display": "Bronze I 27 LP"
+      },
+      "net_lp": 24,
+      "lp_per_game": 24.0,
+      "carry_score": 6.0,
+      "performance": {
+        "tier": "SILVER",
+        "division": "III",
+        "display": "Silver III",
+        "score": 933
+      },
+      "carry_breakdown": [
+        {
+          "key": "kda",
+          "label": "KDA",
+          "weight": 20,
+          "score": 5.6
+        },
+        {
+          "key": "kp",
+          "label": "Kill participation",
+          "weight": 10,
+          "score": 4.0
+        },
+        {
+          "key": "dmg",
+          "label": "Damage",
+          "weight": 30,
+          "score": 6.5
+        },
+        {
+          "key": "gold",
+          "label": "Gold",
+          "weight": 15,
+          "score": 6.5
+        },
+        {
+          "key": "cs",
+          "label": "CS",
+          "weight": 15,
+          "score": 6.6
+        },
+        {
+          "key": "vis",
+          "label": "Vision",
+          "weight": 5,
+          "score": 5.6
+        },
+        {
+          "key": "obj",
+          "label": "Objectives",
+          "weight": 5,
+          "score": 5.4
+        }
+      ],
+      "stats": {
+        "games": 1,
+        "wins": 1,
+        "losses": 0,
+        "win_rate": 1.0,
+        "kda": 2.75,
+        "gpm": 487.3,
+        "csm": 6.97,
+        "dpm": 875.4,
+        "vision_per_min": 0.79,
+        "kill_participation": 0.4583,
+        "current_streak": 1,
+        "longest_win_streak": 1,
+        "longest_loss_streak": 0,
+        "main_role": "BOTTOM",
+        "is_support": false,
+        "avg_win_lp": 24.0,
+        "avg_loss_lp": null,
+        "valor_count": 0,
+        "mvp_count": 0,
+        "ace_count": 0
+      },
+      "top_champions": [
+        {
+          "champion": "Zeri",
+          "ddragon_champion": "Zeri",
+          "games": 1,
+          "wins": 1,
+          "win_rate": 1.0,
+          "kda": 2.75
+        }
+      ],
+      "recent_games": [
+        {
+          "match_id": "NA1_5702784181",
+          "game_start_ms": 1797830841370,
+          "game_end_ms": 1797832735944,
+          "game_duration": 1894,
+          "win": true,
+          "kills": 6,
+          "deaths": 8,
+          "assists": 16,
+          "team_kills": 48,
+          "cs": 220,
+          "gold_earned": 15384,
+          "damage_to_champions": 27632,
+          "vision_score": 25,
+          "team_position": "BOTTOM",
+          "champion": "Zeri",
+          "ddragon_champion": "Zeri",
+          "pentakills": 0,
+          "items": [
+            3031,
+            3032,
+            3085,
+            6670,
+            3035,
+            0,
+            3363
+          ],
+          "role_bound_item": 3006,
+          "summoner_spells": [
+            4,
+            21
+          ],
+          "keystone_rune": 8008,
+          "primary_style": 8000,
+          "secondary_style": 8300,
+          "champ_level": 16,
+          "opponent": {
+            "champion": "Nilah",
+            "ddragon_champion": "Nilah",
+            "items": [
+              1055,
+              6676,
+              3031,
+              3036,
+              1037,
+              2019,
+              3340
+            ],
+            "role_bound_item": 3047,
+            "summoner_spells": [
+              4,
+              21
+            ],
+            "keystone_rune": 8010,
+            "primary_style": 8000,
+            "secondary_style": 8300,
+            "champ_level": 15
+          },
+          "lobby_avg": 813.4,
+          "lobby_ranked": 9,
+          "lp_change": 24,
+          "rank_after": {
+            "tier": "BRONZE",
+            "division": "I",
+            "lp": 27,
+            "score": 727,
+            "display": "Bronze I 27 LP"
+          },
+          "is_valor": false,
+          "carry_score": 6.0,
+          "is_mvp": false,
+          "is_ace": false,
+          "performance": {
+            "tier": "SILVER",
+            "division": "III",
+            "display": "Silver III",
+            "score": 933
+          }
+        }
+      ],
+      "snapshots": [
+        {
+          "timestamp": "2026-12-20T23:14:43.521401-06:00",
+          "epoch": 1797830083,
+          "score": 703,
+          "display": "Bronze I 3 LP",
+          "wins": 25,
+          "losses": 26
+        },
+        {
+          "timestamp": "2026-12-20T23:59:01.161286-06:00",
+          "epoch": 1797832741,
+          "score": 727,
+          "display": "Bronze I 27 LP",
+          "wins": 26,
+          "losses": 26
+        }
+      ]
+    },
+    {
+      "key": "goatteddy#8969",
+      "riot_id": "GoatTeddy#8969",
+      "profile_icon_id": 3804,
+      "links": {},
+      "update_error": null,
+      "in_game": null,
+      "eligible": false,
+      "eligibility_progress": "0 of 3 games",
+      "start_rank": {
+        "tier": "PLATINUM",
+        "division": "III",
+        "lp": 36,
+        "score": 1736,
+        "display": "Platinum III 36 LP"
+      },
+      "start_source": "late_start",
+      "late_start": true,
+      "current_rank": {
+        "tier": "PLATINUM",
+        "division": "III",
+        "lp": 36,
+        "score": 1736,
+        "display": "Platinum III 36 LP"
+      },
+      "peak_rank": {
+        "tier": "PLATINUM",
+        "division": "III",
+        "lp": 36,
+        "score": 1736,
+        "display": "Platinum III 36 LP"
       },
       "net_lp": 0,
       "lp_per_game": null,
@@ -2176,12 +2400,12 @@
       "recent_games": [],
       "snapshots": [
         {
-          "timestamp": "2026-12-20T23:14:43.521401-06:00",
-          "epoch": 1797830083,
-          "score": 703,
-          "display": "Bronze I 3 LP",
-          "wins": 25,
-          "losses": 26
+          "timestamp": "2026-12-20T23:59:01.161286-06:00",
+          "epoch": 1797832741,
+          "score": 1736,
+          "display": "Platinum III 36 LP",
+          "wins": 103,
+          "losses": 91
         }
       ]
     }
