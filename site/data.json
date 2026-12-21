@@ -18,7 +18,7 @@
   "phase": "active",
   "frozen": false,
   "frozen_at": null,
-  "last_updated": "2026-12-21T00:45:20.517411-06:00",
+  "last_updated": "2026-12-21T00:50:29.129548-06:00",
   "leaders": {
     "lp_race": {
       "key": "cn adking#ruki",
@@ -59,7 +59,7 @@
         "riot_id": "deck#fraud",
         "place": null,
         "eligible": false,
-        "net_lp": 48
+        "net_lp": 43
       },
       {
         "key": "ibg emperor#7600",
@@ -1603,7 +1603,14 @@
       "profile_icon_id": 6379,
       "links": {},
       "update_error": null,
-      "in_game": null,
+      "in_game": {
+        "champion_id": 804,
+        "champion": "Yunara",
+        "ddragon_champion": "Yunara",
+        "started_ms": 1797835735809,
+        "checked_ms": 1797835829129,
+        "match_id": "NA1_5702825617"
+      },
       "eligible": true,
       "eligibility_progress": "5 of 3 games",
       "start_rank": {
@@ -2199,9 +2206,9 @@
       "current_rank": {
         "tier": "BRONZE",
         "division": "I",
-        "lp": 51,
-        "score": 751,
-        "display": "Bronze I 51 LP"
+        "lp": 46,
+        "score": 746,
+        "display": "Bronze I 46 LP"
       },
       "peak_rank": {
         "tier": "BRONZE",
@@ -2210,8 +2217,8 @@
         "score": 751,
         "display": "Bronze I 51 LP"
       },
-      "net_lp": 48,
-      "lp_per_game": 24.0,
+      "net_lp": 43,
+      "lp_per_game": 21.5,
       "carry_score": 5.6,
       "performance": {
         "tier": "SILVER",
@@ -2479,6 +2486,14 @@
           "display": "Bronze I 51 LP",
           "wins": 27,
           "losses": 26
+        },
+        {
+          "timestamp": "2026-12-21T00:50:29.129548-06:00",
+          "epoch": 1797835829,
+          "score": 746,
+          "display": "Bronze I 46 LP",
+          "wins": 27,
+          "losses": 26
         }
       ]
     },
@@ -2493,7 +2508,7 @@
         "champion": "Yorick",
         "ddragon_champion": "Yorick",
         "started_ms": 1797833733066,
-        "checked_ms": 1797835520517,
+        "checked_ms": 1797835829129,
         "match_id": "NA1_5702813200"
       },
       "eligible": false,
@@ -2615,7 +2630,7 @@
         "champion": "Bel'Veth",
         "ddragon_champion": "Belveth",
         "started_ms": 1797833733066,
-        "checked_ms": 1797835520517,
+        "checked_ms": 1797835829129,
         "match_id": "NA1_5702813200"
       },
       "eligible": false,
@@ -2764,7 +2779,7 @@
         "biggest_climb": {
           "key": "deck#fraud",
           "riot_id": "deck#fraud",
-          "value": 24
+          "value": 19
         },
         "biggest_drop": {
           "key": "cn adking#ruki",

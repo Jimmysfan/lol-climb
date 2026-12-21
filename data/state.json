@@ -3351,7 +3351,14 @@
       "finalized": false,
       "finalized_at": null,
       "profile_icon_id": 6379,
-      "in_game": null
+      "in_game": {
+        "champion_id": 804,
+        "champion": "Yunara",
+        "ddragon_champion": "Yunara",
+        "started_ms": 1797835735809,
+        "checked_ms": 1797835829129,
+        "match_id": "NA1_5702825617"
+      }
     },
     "deck#fraud": {
       "riot_id": "deck#fraud",
@@ -3386,6 +3393,17 @@
           "division": "I",
           "lp": 51,
           "score": 751,
+          "wins": 27,
+          "losses": 26,
+          "is_final": false
+        },
+        {
+          "timestamp": "2026-12-21T00:50:29.129548-06:00",
+          "epoch": 1797835829,
+          "tier": "BRONZE",
+          "division": "I",
+          "lp": 46,
+          "score": 746,
           "wins": 27,
           "losses": 26,
           "is_final": false
@@ -3891,7 +3909,7 @@
         "champion": "Yorick",
         "ddragon_champion": "Yorick",
         "started_ms": 1797833733066,
-        "checked_ms": 1797835520517,
+        "checked_ms": 1797835829129,
         "match_id": "NA1_5702813200"
       },
       "finalized": false,
@@ -3921,7 +3939,7 @@
         "champion": "Bel'Veth",
         "ddragon_champion": "Belveth",
         "started_ms": 1797833733066,
-        "checked_ms": 1797835520517,
+        "checked_ms": 1797835829129,
         "match_id": "NA1_5702813200"
       },
       "finalized": false,
