@@ -14,7 +14,8 @@
     "new_leader:lp:cn adking#ruki:1797839440",
     "standout:goatteddy#8969:NA1_5702839912",
     "new_leader:carry:agented15#1501:1797881133",
-    "streak:chimpee#chimp:loss:3:NA1_5703060913"
+    "streak:chimpee#chimp:loss:3:NA1_5703060913",
+    "streak:cn adking#ruki:win:3:NA1_5703064932"
   ],
   "players": {
     "firebird#bravo": {
@@ -83,9 +84,9 @@
       "ever_ranked": true,
       "last_tier": "MASTER",
       "last_rank_display": "Master",
-      "last_streak_type": "loss",
+      "last_streak_type": "win",
       "last_streak_milestone": 3,
-      "last_streak_id": "NA1_5702612283",
+      "last_streak_id": "NA1_5702855791",
       "seen_games": [],
       "tier_cooldowns": {}
     },
