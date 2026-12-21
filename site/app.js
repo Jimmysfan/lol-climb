@@ -459,7 +459,6 @@
             else metaLine.appendChild(node);
           }
           const notes = [];
-          if (player.late_start) notes.push("Late start");
           if (player.update_error) notes.push("Couldn't update");
           if (notes.length > 0) {
             if (subEl) subEl.textContent = notes.join(", ");
@@ -471,7 +470,6 @@
           if (liveEl) liveEl.remove();
           const notes = [];
           if (!player.eligible && player.eligibility_progress) notes.push(player.eligibility_progress);
-          if (player.late_start) notes.push("Late start");
           if (player.update_error) notes.push("Couldn't update");
           if (notes.length > 0) {
             if (subEl) subEl.textContent = notes.join(", ");
@@ -1887,7 +1885,6 @@
       }
       const notes = [];
       if (!live && !p.eligible) notes.push(p.eligibility_progress);
-      if (p.late_start) notes.push("Late start");
       if (p.update_error) notes.push("Couldn't update");
       if (notes.length > 0) metaLine.appendChild(el("span", "player-subnote-text", notes.join(", ")));
       if (metaLine.childNodes.length > 0) pText.appendChild(metaLine);
