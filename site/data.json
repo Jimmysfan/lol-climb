@@ -18,7 +18,7 @@
   "phase": "active",
   "frozen": false,
   "frozen_at": null,
-  "last_updated": "2026-12-21T13:20:51.690229-06:00",
+  "last_updated": "2026-12-21T13:25:19.071462-06:00",
   "leaders": {
     "lp_race": {
       "key": "cn adking#ruki",
@@ -26,9 +26,9 @@
       "net_lp": 54
     },
     "all_around": {
-      "key": "cn adking#ruki",
-      "riot_id": "CN ADKING#ruki",
-      "carry_score": 5.7
+      "key": "agented15#1501",
+      "riot_id": "AgentED15#1501",
+      "carry_score": 5.8
     }
   },
   "leaderboards": {
@@ -52,7 +52,7 @@
         "riot_id": "AgentED15#1501",
         "place": 3,
         "eligible": true,
-        "net_lp": -9
+        "net_lp": 11
       },
       {
         "key": "goatteddy#8969",
@@ -106,18 +106,18 @@
     ],
     "all_around": [
       {
-        "key": "cn adking#ruki",
-        "riot_id": "CN ADKING#ruki",
-        "place": 1,
-        "eligible": true,
-        "carry_score": 5.7
-      },
-      {
         "key": "agented15#1501",
         "riot_id": "AgentED15#1501",
+        "place": 1,
+        "eligible": true,
+        "carry_score": 5.8
+      },
+      {
+        "key": "cn adking#ruki",
+        "riot_id": "CN ADKING#ruki",
         "place": 2,
         "eligible": true,
-        "carry_score": 5.6
+        "carry_score": 5.7
       },
       {
         "key": "deck#fraud",
@@ -159,7 +159,7 @@
         "riot_id": "Firebird#bravo",
         "place": null,
         "eligible": false,
-        "carry_score": 4.0
+        "carry_score": 3.0
       },
       {
         "key": "theseatbelt#five2",
@@ -184,16 +184,9 @@
       "profile_icon_id": 7249,
       "links": {},
       "update_error": null,
-      "in_game": {
-        "champion_id": 111,
-        "champion": "Nautilus",
-        "ddragon_champion": "Nautilus",
-        "started_ms": 1797879034010,
-        "checked_ms": 1797880851690,
-        "match_id": "NA1_5702989719"
-      },
+      "in_game": null,
       "eligible": false,
-      "eligibility_progress": "1 of 3 games",
+      "eligibility_progress": "2 of 3 games",
       "start_rank": null,
       "start_source": null,
       "late_start": false,
@@ -201,37 +194,37 @@
       "peak_rank": null,
       "net_lp": null,
       "lp_per_game": null,
-      "carry_score": 4.0,
+      "carry_score": 3.0,
       "performance": {
-        "tier": "BRONZE",
-        "division": "IV",
-        "display": "Bronze IV",
-        "score": 412
+        "tier": "IRON",
+        "division": "II",
+        "display": "Iron II",
+        "score": 267
       },
       "carry_breakdown": [
         {
           "key": "kda",
           "label": "KDA",
           "weight": 20,
-          "score": 4.4
+          "score": 5.0
         },
         {
           "key": "kp",
           "label": "Kill participation",
           "weight": 25,
-          "score": 5.8
+          "score": 2.9
         },
         {
           "key": "dmg",
           "label": "Damage",
           "weight": 10,
-          "score": 5.4
+          "score": 2.7
         },
         {
           "key": "gold",
           "label": "Gold",
           "weight": 5,
-          "score": 6.7
+          "score": 5.1
         },
         {
           "key": "vis",
@@ -243,22 +236,22 @@
           "key": "util",
           "label": "Utility",
           "weight": 15,
-          "score": 5.2
+          "score": 5.4
         }
       ],
       "stats": {
-        "games": 1,
-        "wins": 1,
+        "games": 2,
+        "wins": 2,
         "losses": 0,
         "win_rate": 1.0,
-        "kda": 3.25,
-        "gpm": 339.1,
-        "csm": 1.07,
-        "dpm": 311.2,
-        "vision_per_min": 1.3,
-        "kill_participation": 0.5306,
-        "current_streak": 1,
-        "longest_win_streak": 1,
+        "kda": 2.73,
+        "gpm": 317.0,
+        "csm": 0.98,
+        "dpm": 275.4,
+        "vision_per_min": 1.39,
+        "kill_participation": 0.4141,
+        "current_streak": 2,
+        "longest_win_streak": 2,
         "longest_loss_streak": 0,
         "main_role": "UTILITY",
         "is_support": true,
@@ -272,13 +265,86 @@
         {
           "champion": "Nautilus",
           "ddragon_champion": "Nautilus",
-          "games": 1,
-          "wins": 1,
+          "games": 2,
+          "wins": 2,
           "win_rate": 1.0,
-          "kda": 3.25
+          "kda": 2.73
         }
       ],
       "recent_games": [
+        {
+          "match_id": "NA1_5702989719",
+          "game_start_ms": 1797879064064,
+          "game_end_ms": 1797880954029,
+          "game_duration": 1890,
+          "win": true,
+          "kills": 2,
+          "deaths": 7,
+          "assists": 13,
+          "team_kills": 50,
+          "cs": 28,
+          "gold_earned": 9222,
+          "damage_to_champions": 7437,
+          "vision_score": 47,
+          "team_position": "UTILITY",
+          "champion": "Nautilus",
+          "ddragon_champion": "Nautilus",
+          "pentakills": 0,
+          "items": [
+            3869,
+            3190,
+            3109,
+            3047,
+            1029,
+            3067,
+            3364
+          ],
+          "role_bound_item": 2055,
+          "summoner_spells": [
+            14,
+            4
+          ],
+          "keystone_rune": 8439,
+          "primary_style": 8400,
+          "secondary_style": 8300,
+          "champ_level": 13,
+          "opponent": {
+            "champion": "Zyra",
+            "ddragon_champion": "Zyra",
+            "items": [
+              3116,
+              3871,
+              3020,
+              6653,
+              3916,
+              3067,
+              3364
+            ],
+            "role_bound_item": 1208,
+            "summoner_spells": [
+              3,
+              4
+            ],
+            "keystone_rune": 8112,
+            "primary_style": 8100,
+            "secondary_style": 8200,
+            "champ_level": 13
+          },
+          "lobby_avg": 470.6,
+          "lobby_ranked": 9,
+          "lp_change": null,
+          "rank_after": null,
+          "is_valor": false,
+          "carry_score": 2.1,
+          "is_mvp": false,
+          "is_ace": false,
+          "performance": {
+            "tier": "IRON",
+            "division": "III",
+            "display": "Iron III",
+            "score": 123
+          }
+        },
         {
           "match_id": "NA1_5702978669",
           "game_start_ms": 1797876322740,
@@ -370,16 +436,9 @@
       "profile_icon_id": 6071,
       "links": {},
       "update_error": null,
-      "in_game": {
-        "champion_id": 950,
-        "champion": "Naafiri",
-        "ddragon_champion": "Naafiri",
-        "started_ms": 1797879034010,
-        "checked_ms": 1797880851690,
-        "match_id": "NA1_5702989719"
-      },
+      "in_game": null,
       "eligible": true,
-      "eligibility_progress": "5 of 3 games",
+      "eligibility_progress": "6 of 3 games",
       "start_rank": {
         "tier": "BRONZE",
         "division": "IV",
@@ -392,56 +451,56 @@
       "current_rank": {
         "tier": "BRONZE",
         "division": "IV",
-        "lp": 19,
-        "score": 419,
-        "display": "Bronze IV 19 LP"
+        "lp": 39,
+        "score": 439,
+        "display": "Bronze IV 39 LP"
       },
       "peak_rank": {
         "tier": "BRONZE",
         "division": "IV",
-        "lp": 28,
-        "score": 428,
-        "display": "Bronze IV 28 LP"
+        "lp": 39,
+        "score": 439,
+        "display": "Bronze IV 39 LP"
       },
-      "net_lp": -9,
-      "lp_per_game": -1.8,
-      "carry_score": 5.6,
+      "net_lp": 11,
+      "lp_per_game": 1.83,
+      "carry_score": 5.8,
       "performance": {
         "tier": "BRONZE",
         "division": "IV",
         "display": "Bronze IV",
-        "score": 445
+        "score": 481
       },
       "carry_breakdown": [
         {
           "key": "kda",
           "label": "KDA",
           "weight": 20,
-          "score": 5.8
+          "score": 6.3
         },
         {
           "key": "kp",
           "label": "Kill participation",
           "weight": 15,
-          "score": 4.2
+          "score": 4.0
         },
         {
           "key": "dmg",
           "label": "Damage",
           "weight": 30,
-          "score": 5.8
+          "score": 6.0
         },
         {
           "key": "gold",
           "label": "Gold",
           "weight": 15,
-          "score": 5.9
+          "score": 6.0
         },
         {
           "key": "cs",
           "label": "CS",
           "weight": 10,
-          "score": 5.5
+          "score": 5.1
         },
         {
           "key": "vis",
@@ -453,26 +512,26 @@
           "key": "obj",
           "label": "Objectives",
           "weight": 5,
-          "score": 4.8
+          "score": 5.5
         }
       ],
       "stats": {
-        "games": 5,
-        "wins": 2,
+        "games": 6,
+        "wins": 3,
         "losses": 3,
-        "win_rate": 0.4,
-        "kda": 3.03,
-        "gpm": 415.6,
-        "csm": 5.02,
-        "dpm": 935.3,
-        "vision_per_min": 1.02,
-        "kill_participation": 0.4809,
-        "current_streak": 1,
-        "longest_win_streak": 1,
+        "win_rate": 0.5,
+        "kda": 3.21,
+        "gpm": 420.3,
+        "csm": 4.97,
+        "dpm": 905.5,
+        "vision_per_min": 0.97,
+        "kill_participation": 0.4678,
+        "current_streak": 2,
+        "longest_win_streak": 2,
         "longest_loss_streak": 2,
         "main_role": "MIDDLE",
         "is_support": false,
-        "avg_win_lp": 19.5,
+        "avg_win_lp": 19.7,
         "avg_loss_lp": -16.0,
         "valor_count": 0,
         "mvp_count": 1,
@@ -480,20 +539,20 @@
       },
       "top_champions": [
         {
+          "champion": "Naafiri",
+          "ddragon_champion": "Naafiri",
+          "games": 3,
+          "wins": 2,
+          "win_rate": 0.6667,
+          "kda": 3.37
+        },
+        {
           "champion": "Ahri",
           "ddragon_champion": "Ahri",
           "games": 2,
           "wins": 1,
           "win_rate": 0.5,
           "kda": 5.0
-        },
-        {
-          "champion": "Naafiri",
-          "ddragon_champion": "Naafiri",
-          "games": 2,
-          "wins": 1,
-          "win_rate": 0.5,
-          "kda": 3.07
         },
         {
           "champion": "Yone",
@@ -505,6 +564,85 @@
         }
       ],
       "recent_games": [
+        {
+          "match_id": "NA1_5702989719",
+          "game_start_ms": 1797879064064,
+          "game_end_ms": 1797880954029,
+          "game_duration": 1890,
+          "win": true,
+          "kills": 13,
+          "deaths": 5,
+          "assists": 8,
+          "team_kills": 50,
+          "cs": 148,
+          "gold_earned": 13989,
+          "damage_to_champions": 23805,
+          "vision_score": 24,
+          "team_position": "BOTTOM",
+          "champion": "Naafiri",
+          "ddragon_champion": "Naafiri",
+          "pentakills": 0,
+          "items": [
+            1055,
+            3134,
+            6699,
+            6696,
+            2055,
+            6694,
+            3340
+          ],
+          "role_bound_item": 3047,
+          "summoner_spells": [
+            14,
+            4
+          ],
+          "keystone_rune": 8112,
+          "primary_style": 8100,
+          "secondary_style": 8000,
+          "champ_level": 15,
+          "opponent": {
+            "champion": "Tristana",
+            "ddragon_champion": "Tristana",
+            "items": [
+              1086,
+              3032,
+              6675,
+              3031,
+              1018,
+              3123,
+              3340
+            ],
+            "role_bound_item": 3006,
+            "summoner_spells": [
+              21,
+              4
+            ],
+            "keystone_rune": 8008,
+            "primary_style": 8000,
+            "secondary_style": 8100,
+            "champ_level": 15
+          },
+          "lobby_avg": 470.6,
+          "lobby_ranked": 9,
+          "lp_change": 20,
+          "rank_after": {
+            "tier": "BRONZE",
+            "division": "IV",
+            "lp": 39,
+            "score": 439,
+            "display": "Bronze IV 39 LP"
+          },
+          "is_valor": false,
+          "carry_score": 6.6,
+          "is_mvp": false,
+          "is_ace": false,
+          "performance": {
+            "tier": "BRONZE",
+            "division": "II",
+            "display": "Bronze II",
+            "score": 663
+          }
+        },
         {
           "match_id": "NA1_5702978669",
           "game_start_ms": 1797876322740,
@@ -948,6 +1086,14 @@
           "score": 419,
           "display": "Bronze IV 19 LP",
           "wins": 23,
+          "losses": 37
+        },
+        {
+          "timestamp": "2026-12-21T13:25:19.071462-06:00",
+          "epoch": 1797881119,
+          "score": 439,
+          "display": "Bronze IV 39 LP",
+          "wins": 24,
           "losses": 37
         }
       ]
@@ -3857,7 +4003,7 @@
         "biggest_climb": {
           "key": "agented15#1501",
           "riot_id": "AgentED15#1501",
-          "value": 19
+          "value": 39
         },
         "biggest_drop": {
           "key": "cn adking#ruki",
@@ -3893,7 +4039,7 @@
         "best_kda": {
           "key": "agented15#1501",
           "riot_id": "AgentED15#1501",
-          "value": 3.03
+          "value": 3.21
         },
         "longest_win_streak": {
           "key": "cn adking#ruki",
