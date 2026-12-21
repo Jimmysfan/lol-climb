@@ -18,7 +18,7 @@
   "phase": "active",
   "frozen": false,
   "frozen_at": null,
-  "last_updated": "2026-12-20T18:45:21.004174-06:00",
+  "last_updated": "2026-12-20T18:50:31.800506-06:00",
   "leaders": {
     "lp_race": {
       "key": "cn adking#ruki",
@@ -48,15 +48,15 @@
         "net_lp": -28
       },
       {
-        "key": "agented15#1501",
-        "riot_id": "AgentED15#1501",
-        "place": null,
-        "eligible": false,
-        "net_lp": 0
-      },
-      {
         "key": "ibg emperor#7600",
         "riot_id": "IBG Emperor#7600",
+        "place": null,
+        "eligible": false,
+        "net_lp": 19
+      },
+      {
+        "key": "agented15#1501",
+        "riot_id": "AgentED15#1501",
         "place": null,
         "eligible": false,
         "net_lp": 0
@@ -106,15 +106,15 @@
         "carry_score": 7.9
       },
       {
-        "key": "firebird#bravo",
-        "riot_id": "Firebird#bravo",
-        "place": null,
-        "eligible": false,
-        "carry_score": null
-      },
-      {
         "key": "ibg emperor#7600",
         "riot_id": "IBG Emperor#7600",
+        "place": null,
+        "eligible": false,
+        "carry_score": 6.6
+      },
+      {
+        "key": "firebird#bravo",
+        "riot_id": "Firebird#bravo",
         "place": null,
         "eligible": false,
         "carry_score": null
@@ -239,7 +239,14 @@
       "profile_icon_id": 6071,
       "links": {},
       "update_error": null,
-      "in_game": null,
+      "in_game": {
+        "champion_id": 950,
+        "champion": "Naafiri",
+        "ddragon_champion": "Naafiri",
+        "started_ms": 1797814051652,
+        "checked_ms": 1797814231800,
+        "match_id": "NA1_5702551395"
+      },
       "eligible": false,
       "eligibility_progress": "2 of 3 games",
       "start_rank": {
@@ -543,16 +550,9 @@
       "profile_icon_id": 3539,
       "links": {},
       "update_error": null,
-      "in_game": {
-        "champion_id": 897,
-        "champion": "K'Sante",
-        "ddragon_champion": "KSante",
-        "started_ms": 1797811750865,
-        "checked_ms": 1797813921004,
-        "match_id": "NA1_5702533027"
-      },
+      "in_game": null,
       "eligible": false,
-      "eligibility_progress": "0 of 3 games",
+      "eligibility_progress": "1 of 3 games",
       "start_rank": {
         "tier": "BRONZE",
         "division": "II",
@@ -565,89 +565,183 @@
       "current_rank": {
         "tier": "BRONZE",
         "division": "II",
-        "lp": 72,
-        "score": 672,
-        "display": "Bronze II 72 LP"
+        "lp": 91,
+        "score": 691,
+        "display": "Bronze II 91 LP"
       },
       "peak_rank": {
         "tier": "BRONZE",
         "division": "II",
-        "lp": 72,
-        "score": 672,
-        "display": "Bronze II 72 LP"
+        "lp": 91,
+        "score": 691,
+        "display": "Bronze II 91 LP"
       },
-      "net_lp": 0,
-      "lp_per_game": null,
-      "carry_score": null,
-      "performance": null,
+      "net_lp": 19,
+      "lp_per_game": 19.0,
+      "carry_score": 6.6,
+      "performance": {
+        "tier": "SILVER",
+        "division": "IV",
+        "display": "Silver IV",
+        "score": 836
+      },
       "carry_breakdown": [
         {
           "key": "kda",
           "label": "KDA",
           "weight": 20,
-          "score": null
+          "score": 10.0
         },
         {
           "key": "kp",
           "label": "Kill participation",
-          "weight": 15,
-          "score": null
+          "weight": 10,
+          "score": 6.9
         },
         {
           "key": "dmg",
           "label": "Damage",
-          "weight": 30,
-          "score": null
+          "weight": 25,
+          "score": 7.0
         },
         {
           "key": "gold",
           "label": "Gold",
           "weight": 15,
-          "score": null
+          "score": 7.7
         },
         {
           "key": "cs",
           "label": "CS",
-          "weight": 10,
-          "score": null
+          "weight": 15,
+          "score": 4.7
         },
         {
           "key": "vis",
           "label": "Vision",
           "weight": 5,
-          "score": null
+          "score": 1.4
         },
         {
           "key": "obj",
           "label": "Objectives",
-          "weight": 5,
-          "score": null
+          "weight": 10,
+          "score": 2.5
         }
       ],
       "stats": {
-        "games": 0,
-        "wins": 0,
+        "games": 1,
+        "wins": 1,
         "losses": 0,
-        "win_rate": 0.0,
-        "kda": 0.0,
-        "gpm": 0.0,
-        "csm": 0.0,
-        "dpm": 0.0,
-        "vision_per_min": 0.0,
-        "kill_participation": 0.0,
-        "current_streak": 0,
-        "longest_win_streak": 0,
+        "win_rate": 1.0,
+        "kda": 9.0,
+        "gpm": 459.2,
+        "csm": 5.74,
+        "dpm": 807.2,
+        "vision_per_min": 0.76,
+        "kill_participation": 0.5745,
+        "current_streak": 1,
+        "longest_win_streak": 1,
         "longest_loss_streak": 0,
-        "main_role": null,
+        "main_role": "TOP",
         "is_support": false,
-        "avg_win_lp": null,
+        "avg_win_lp": 19.0,
         "avg_loss_lp": null,
         "valor_count": 0,
-        "mvp_count": 0,
+        "mvp_count": 1,
         "ace_count": 0
       },
-      "top_champions": [],
-      "recent_games": [],
+      "top_champions": [
+        {
+          "champion": "KSante",
+          "ddragon_champion": "KSante",
+          "games": 1,
+          "wins": 1,
+          "win_rate": 1.0,
+          "kda": 9.0
+        }
+      ],
+      "recent_games": [
+        {
+          "match_id": "NA1_5702533027",
+          "game_start_ms": 1797811780976,
+          "game_end_ms": 1797814226981,
+          "game_duration": 2446,
+          "win": true,
+          "kills": 14,
+          "deaths": 3,
+          "assists": 13,
+          "team_kills": 47,
+          "cs": 234,
+          "gold_earned": 18722,
+          "damage_to_champions": 32906,
+          "vision_score": 31,
+          "team_position": "TOP",
+          "champion": "KSante",
+          "ddragon_champion": "KSante",
+          "pentakills": 0,
+          "items": [
+            6662,
+            3143,
+            2502,
+            3111,
+            3065,
+            3075,
+            3340
+          ],
+          "role_bound_item": 1221,
+          "summoner_spells": [
+            4,
+            12
+          ],
+          "keystone_rune": 8437,
+          "primary_style": 8400,
+          "secondary_style": 8000,
+          "champ_level": 20,
+          "opponent": {
+            "champion": "Jax",
+            "ddragon_champion": "Jax",
+            "items": [
+              3157,
+              3078,
+              3047,
+              6333,
+              3053,
+              0,
+              3340
+            ],
+            "role_bound_item": 1220,
+            "summoner_spells": [
+              14,
+              4
+            ],
+            "keystone_rune": 8008,
+            "primary_style": 8000,
+            "secondary_style": 8400,
+            "champ_level": 20
+          },
+          "lobby_avg": 644.4,
+          "lobby_ranked": 10,
+          "lp_change": 19,
+          "rank_after": {
+            "tier": "BRONZE",
+            "division": "II",
+            "lp": 91,
+            "score": 691,
+            "display": "Bronze II 91 LP"
+          },
+          "is_valor": false,
+          "carry_score": 6.6,
+          "is_mvp": true,
+          "is_ace": false,
+          "performance": {
+            "tier": "SILVER",
+            "division": "IV",
+            "display": "Silver IV",
+            "score": 836
+          }
+        }
+      ],
       "snapshots": [
         {
           "timestamp": "2026-12-19T22:21:22.257066-06:00",
@@ -655,6 +749,14 @@
           "score": 672,
           "display": "Bronze II 72 LP",
           "wins": 503,
+          "losses": 542
+        },
+        {
+          "timestamp": "2026-12-20T18:50:31.800506-06:00",
+          "epoch": 1797814231,
+          "score": 691,
+          "display": "Bronze II 91 LP",
+          "wins": 504,
           "losses": 542
         }
       ]
