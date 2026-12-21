@@ -18,7 +18,7 @@
   "phase": "active",
   "frozen": false,
   "frozen_at": null,
-  "last_updated": "2026-12-21T01:35:18.171843-06:00",
+  "last_updated": "2026-12-21T01:40:22.558240-06:00",
   "leaders": {
     "lp_race": {
       "key": "deck#fraud",
@@ -1608,7 +1608,7 @@
         "champion": "Yunara",
         "ddragon_champion": "Yunara",
         "started_ms": 1797837801263,
-        "checked_ms": 1797838518171,
+        "checked_ms": 1797838822558,
         "match_id": "NA1_5702855791"
       },
       "eligible": true,
@@ -2283,7 +2283,7 @@
         "champion": "Zeri",
         "ddragon_champion": "Zeri",
         "started_ms": 1797837575169,
-        "checked_ms": 1797838518171,
+        "checked_ms": 1797838822558,
         "match_id": "NA1_5702839657"
       },
       "eligible": true,
