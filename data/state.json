@@ -293,7 +293,14 @@
       "finalized": false,
       "finalized_at": null,
       "profile_icon_id": 6071,
-      "in_game": null
+      "in_game": {
+        "champion_id": 103,
+        "champion": "Ahri",
+        "ddragon_champion": "Ahri",
+        "started_ms": 1797811179360,
+        "checked_ms": 1797811228035,
+        "match_id": "NA1_5702528953"
+      }
     },
     "ibg emperor#7600": {
       "riot_id": "IBG Emperor#7600",
