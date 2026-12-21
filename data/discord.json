@@ -3,7 +3,9 @@
   "initialized": true,
   "posted_ids": [
     "standout:danielzbozz#lol:NA1_5702409347",
-    "new_leader:carry:danielzbozz#lol:1797807036"
+    "new_leader:carry:danielzbozz#lol:1797807036",
+    "new_leader:lp:cn adking#ruki:1797813655",
+    "streak:cn adking#ruki:win:3:NA1_5702532959"
   ],
   "players": {
     "firebird#bravo": {
@@ -72,15 +74,15 @@
       "ever_ranked": true,
       "last_tier": "MASTER",
       "last_rank_display": "Master",
-      "last_streak_type": null,
-      "last_streak_milestone": null,
-      "last_streak_id": null,
+      "last_streak_type": "win",
+      "last_streak_milestone": 3,
+      "last_streak_id": "NA1_5702492866",
       "seen_games": [],
       "tier_cooldowns": {}
     }
   },
   "leaders": {
-    "lp_leader_key": null,
+    "lp_leader_key": "cn adking#ruki",
     "carry_leader_key": "danielzbozz#lol",
     "last_carry_post_epoch": 1797807036.5468001
   },
