@@ -18,6 +18,7 @@
   --text-muted: #6e6e75;
   --win: #34c77b;
   --loss: #e55353;
+  --warn: #f0a04b;
   --gold: #d4a84f;
   --selected-outline: rgba(212, 168, 79, 0.7);
   --aegis: #f4c874;
@@ -864,6 +865,7 @@ html, body {
 
 .score-high { color: var(--win); }
 .score-low { color: var(--loss); }
+.score-warn { color: var(--warn); }
 .score-mid { color: var(--text); }
 
 .crown-icon {
@@ -1539,6 +1541,7 @@ html, body {
 .breakdown-fill { height: 100%; background: #8a8a93; }
 .breakdown-fill.score-high { background: var(--win); }
 .breakdown-fill.score-low { background: var(--loss); }
+.breakdown-fill.score-warn { background: var(--warn); }
 .breakdown-fill.score-mid { background: #8a8a93; }
 
 /* Climb Chart */

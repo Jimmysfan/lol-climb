@@ -1002,8 +1002,11 @@
   function carryScoreClass(val) {
     if (val === null || val === undefined) return "score-mid";
     const n = Number(val);
-    if (n >= 6) return "score-high";
-    if (n < 4) return "score-low";
+    // Rounded to the shown decimal, so a 2.0 is red and a 2.1 is orange
+    const r = Math.round(n * 10) / 10;
+    if (r >= 6) return "score-high";
+    if (r <= 2) return "score-low";
+    if (r < 4) return "score-warn";
     return "score-mid";
   }
 
