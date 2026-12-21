@@ -18,7 +18,7 @@
   "phase": "active",
   "frozen": false,
   "frozen_at": null,
-  "last_updated": "2026-12-21T14:35:33.293871-06:00",
+  "last_updated": "2026-12-21T14:40:20.742442-06:00",
   "leaders": {
     "lp_race": {
       "key": "cn adking#ruki",
@@ -3265,7 +3265,7 @@
         "champion": "Yorick",
         "ddragon_champion": "Yorick",
         "started_ms": 1797884858944,
-        "checked_ms": 1797885333293,
+        "checked_ms": 1797885620742,
         "match_id": "NA1_5703033436"
       },
       "eligible": true,
