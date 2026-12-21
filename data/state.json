@@ -298,7 +298,7 @@
         "champion": "Ahri",
         "ddragon_champion": "Ahri",
         "started_ms": 1797811238814,
-        "checked_ms": 1797811517237,
+        "checked_ms": 1797811818979,
         "match_id": "NA1_5702528953"
       }
     },
@@ -323,7 +323,14 @@
       "finalized": false,
       "finalized_at": null,
       "profile_icon_id": 3539,
-      "in_game": null
+      "in_game": {
+        "champion_id": 897,
+        "champion": "K'Sante",
+        "ddragon_champion": "KSante",
+        "started_ms": 1797811750865,
+        "checked_ms": 1797811818979,
+        "match_id": "NA1_5702533027"
+      }
     },
     "wyattcool#2013": {
       "riot_id": "Wyattcool#2013",
@@ -1642,7 +1649,14 @@
       "finalized": false,
       "finalized_at": null,
       "profile_icon_id": 6379,
-      "in_game": null
+      "in_game": {
+        "champion_id": 29,
+        "champion": "Twitch",
+        "ddragon_champion": "Twitch",
+        "started_ms": 1797811689058,
+        "checked_ms": 1797811818979,
+        "match_id": "NA1_5702532959"
+      }
     }
   }
 }
