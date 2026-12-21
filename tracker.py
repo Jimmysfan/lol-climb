@@ -1659,7 +1659,7 @@ def _compute_player_summary(
     min_games = int(config["tournament"]["min_games"])
     eligible = num_games >= min_games
 
-    recent_games = list(reversed(enriched_games))[:50]
+    recent_games = list(reversed(enriched_games))  # every race game; the site shows 10 at a time
 
     in_game = _normalize_in_game(player_state.get("in_game"), games_map, phase)
 

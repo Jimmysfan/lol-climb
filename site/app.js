@@ -1375,7 +1375,7 @@
       body.appendChild(el("div", "match-muted", "No games played yet"));
     } else {
       const scroll = el("div", "match-scroll");
-      allGames.forEach((g) => {
+      const renderGame = (g) => {
         const row = el("div", `match-row${g.win ? "" : " is-loss"}`);
         const outcomeWord = g.win ? "Win" : "Loss";
         const wlBar = el("span", "match-wl-bar");
@@ -1449,8 +1449,38 @@
         }
 
         scroll.appendChild(row);
-      });
+      };
+
+      // Show 10 games at a time; "Show more" adds 10 more. The count is remembered per
+      // player so an auto-refresh or re-open keeps what was already opened.
+      const PAGE = 10;
+      if (!state.gamesShown) state.gamesShown = new Map();
+      let shown = Math.min(allGames.length, Math.max(PAGE, state.gamesShown.get(player.key) || PAGE));
+      allGames.slice(0, shown).forEach(renderGame);
       body.appendChild(scroll);
+
+      if (allGames.length > shown) {
+        const moreBtn = el("button", "match-more-btn");
+        moreBtn.type = "button";
+        const setLabel = () => {
+          const left = allGames.length - shown;
+          moreBtn.textContent = `Show more (${left} ${left === 1 ? "game" : "games"} left)`;
+        };
+        setLabel();
+        moreBtn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          const next = allGames.slice(shown, shown + PAGE);
+          next.forEach(renderGame);
+          shown += next.length;
+          state.gamesShown.set(player.key, shown);
+          if (shown >= allGames.length) {
+            moreBtn.remove();
+          } else {
+            setLabel();
+          }
+        });
+        body.appendChild(moreBtn);
+      }
     }
 
     inner.appendChild(body);

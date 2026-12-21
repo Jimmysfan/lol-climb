@@ -1138,12 +1138,35 @@ html, body {
 .expanded-body > .match-muted { padding: 12px 16px; }
 
 .match-scroll {
-  max-height: 440px;
-  overflow-y: auto;
   margin: 0 4px;
   border-top: 0;
   scrollbar-width: thin;
   scrollbar-color: #35353c transparent;
+}
+
+.match-more-btn {
+  display: block;
+  width: calc(100% - 8px);
+  margin: 8px 4px 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.match-more-btn:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+  border-color: var(--border-control);
+}
+.match-more-btn:focus-visible {
+  outline: 2px solid var(--selected-outline);
+  outline-offset: 2px;
 }
 
 .match-row {
