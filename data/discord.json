@@ -5,7 +5,8 @@
     "standout:danielzbozz#lol:NA1_5702409347",
     "new_leader:carry:danielzbozz#lol:1797807036",
     "new_leader:lp:cn adking#ruki:1797813655",
-    "streak:cn adking#ruki:win:3:NA1_5702532959"
+    "streak:cn adking#ruki:win:3:NA1_5702532959",
+    "new_leader:carry:agented15#1501:1797817841"
   ],
   "players": {
     "firebird#bravo": {
@@ -83,8 +84,8 @@
   },
   "leaders": {
     "lp_leader_key": "cn adking#ruki",
-    "carry_leader_key": "danielzbozz#lol",
-    "last_carry_post_epoch": 1797807036.5468001
+    "carry_leader_key": "agented15#1501",
+    "last_carry_post_epoch": 1797817841.5310597
   },
   "last_recap_at": 1797761945.6324325,
   "last_recap_date": null,
