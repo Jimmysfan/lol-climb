@@ -18,7 +18,7 @@
   "phase": "active",
   "frozen": false,
   "frozen_at": null,
-  "last_updated": "2026-12-20T23:59:58.346190-06:00",
+  "last_updated": "2026-12-21T00:00:30.223381-06:00",
   "leaders": {
     "lp_race": {
       "key": "cn adking#ruki",
@@ -2411,8 +2411,8 @@
     }
   ],
   "awards": {
-    "today_date": "2026-12-20",
-    "yesterday_date": null,
+    "today_date": "2026-12-21",
+    "yesterday_date": "2026-12-20",
     "daily": {
       "2026-12-20": {
         "biggest_climb": {
