@@ -10,9 +10,9 @@
     "new_leader:carry:cn adking#ruki:1797830098",
     "daily_recap:2026-12-20",
     "new_leader:lp:deck#fraud:1797837639",
-    "standout:goatteddy#8969:NA1_5702839912",
     "streak:cn adking#ruki:loss:3:NA1_5702825617",
-    "new_leader:lp:cn adking#ruki:1797839440"
+    "new_leader:lp:cn adking#ruki:1797839440",
+    "standout:goatteddy#8969:NA1_5702839912"
   ],
   "players": {
     "firebird#bravo": {
@@ -128,5 +128,8 @@
   "last_recap_at": 1797831039.5126143,
   "last_recap_date": "2026-12-20",
   "last_call_posted": false,
-  "final_results_posted": false
+  "final_results_posted": false,
+  "resent_ids": [
+    "standout:goatteddy#8969:NA1_5702839912"
+  ]
 }
