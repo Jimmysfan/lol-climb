@@ -1002,7 +1002,7 @@
   function carryScoreClass(val) {
     if (val === null || val === undefined) return "score-mid";
     const n = Number(val);
-    if (n >= 7) return "score-high";
+    if (n >= 6) return "score-high";
     if (n < 4) return "score-low";
     return "score-mid";
   }

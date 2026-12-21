@@ -297,27 +297,19 @@ def base_config(players: list[dict], start: str = "2026-12-21 00:00", end: str =
         },
         "players": players,
         "scoring": {
-            "kp_floor": 0.30,
-            "kp_ceiling": 0.70,
-            "full": {
-                "dmg": 2.5,
-                "gold": 1.5,
-                "cs": 1.5,
-                "vis": 2.0,
-                "obj": 3.0,
-                "util": 2.5,
-            },
+            "spread": 1.55,
+            "center_strength": 0.9,
             "utility": {
                 "cc_weight": 200,
                 "mitigated_weight": 0.25,
             },
             "default_role": "MIDDLE",
             "weights": {
-                "TOP": {"kda": 20, "kp": 10, "dmg": 25, "gold": 15, "cs": 15, "vis": 5, "obj": 10, "util": 0},
-                "JUNGLE": {"kda": 20, "kp": 20, "dmg": 15, "gold": 10, "cs": 10, "vis": 10, "obj": 15, "util": 0},
-                "MIDDLE": {"kda": 20, "kp": 15, "dmg": 30, "gold": 15, "cs": 10, "vis": 5, "obj": 5, "util": 0},
-                "BOTTOM": {"kda": 20, "kp": 10, "dmg": 30, "gold": 15, "cs": 15, "vis": 5, "obj": 5, "util": 0},
-                "UTILITY": {"kda": 20, "kp": 25, "dmg": 10, "gold": 5, "cs": 0, "vis": 25, "obj": 0, "util": 15},
+                "TOP": {"kda": 32, "kp": 28, "dmg": 18, "gold": 12, "cs": 4, "vis": 2, "obj": 4, "util": 0},
+                "JUNGLE": {"kda": 32, "kp": 28, "dmg": 12, "gold": 12, "cs": 2, "vis": 3, "obj": 11, "util": 0},
+                "MIDDLE": {"kda": 32, "kp": 28, "dmg": 20, "gold": 12, "cs": 3, "vis": 2, "obj": 3, "util": 0},
+                "BOTTOM": {"kda": 32, "kp": 28, "dmg": 19, "gold": 13, "cs": 3, "vis": 1, "obj": 4, "util": 0},
+                "UTILITY": {"kda": 34, "kp": 34, "dmg": 6, "gold": 6, "cs": 0, "vis": 12, "obj": 0, "util": 8},
             },
         },
         "performance": {
@@ -386,11 +378,9 @@ class TrackerTests(unittest.TestCase):
         ]
         self.assertEqual([p["riot_id"] for p in cfg["players"]], expected_players)
         sc = cfg["scoring"]
-        self.assertEqual(sc["kp_floor"], 0.3)
-        self.assertEqual(sc["kp_ceiling"], 0.7)
-        self.assertEqual(sc["full"]["dmg"], 2.5)
-        self.assertEqual(sc["full"]["obj"], 3.0)
-        self.assertEqual(sc["full"]["util"], 2.5)
+        self.assertEqual(sc["spread"], 1.55)
+        self.assertEqual(sc["center_strength"], 0.9)
+        self.assertEqual(sc["default_role"], "MIDDLE")
         self.assertEqual(sc["utility"]["cc_weight"], 200)
         self.assertEqual(sc["utility"]["mitigated_weight"], 0.25)
         for role, w in sc["weights"].items():
@@ -1322,10 +1312,11 @@ class TrackerTests(unittest.TestCase):
                     "dmg": 20000, "gold": 12000, "cs": 200,
                     "vis": 20, "obj": 8000, "util": 15000,
                 })
-        scored = tracker.score_game_participants(ps)
-        self.assertEqual([s["score"] for s in scored], [5.0, 4.9, 4.9, 5.0, 4.9, 5.0, 4.9, 4.9, 5.0, 4.9])
-        for s in scored:
-            self.assertTrue(4.9 <= s["score"] <= 5.0)
+        scored = tracker.score_game_participants(ps, game_duration=1800)
+        self.assertEqual([s["score"] for s in scored], [5.1, 5.1, 5.1, 5.0, 4.5, 5.1, 5.1, 5.1, 5.0, 4.5])
+        self.assertEqual([s["score"] for s in scored[:5]], [s["score"] for s in scored[5:]])
+        avg_score = sum(s["score"] for s in scored) / len(scored)
+        self.assertTrue(4.9 <= avg_score <= 5.1)
 
     def test_carry_score_reference_uneven_game_mvp_ace(self) -> None:
         roles = ["TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY"]
@@ -1344,7 +1335,7 @@ class TrackerTests(unittest.TestCase):
             (0, 9, 14, 7000, 7000, 25, 60, 500, 16000),
         ]
 
-        # 1. Direct participant scoring matches reference/carry_score_reference.py exactly
+        # 1. Direct participant scoring with whole-game / role-expected formula
         ps = []
         for t, w, rows in ((0, 1, win_rows), (1, 0, lose_rows)):
             for r, (k, d, a, dmg, gold, cs, vis, obj, util) in zip(roles, rows):
@@ -1352,22 +1343,22 @@ class TrackerTests(unittest.TestCase):
                     "t": t, "w": w, "r": r, "k": k, "d": d, "a": a,
                     "dmg": dmg, "gold": gold, "cs": cs, "vis": vis, "obj": obj, "util": util,
                 })
-        scored = tracker.score_game_participants(ps)
-        self.assertEqual([s["score"] for s in scored[:5]], [5.4, 7.6, 6.6, 8.3, 7.4])
-        self.assertEqual([s["score"] for s in scored[5:]], [3.7, 2.9, 4.2, 2.3, 5.1])
+        scored = tracker.score_game_participants(ps, game_duration=1800)
+        self.assertEqual([s["score"] for s in scored[:5]], [4.9, 7.1, 7.0, 8.4, 6.5])
+        self.assertEqual([s["score"] for s in scored[5:]], [3.3, 3.0, 4.1, 3.1, 3.3])
         mvps = [s["role"] for s in scored if s["is_mvp"]]
         aces = [s["role"] for s in scored if s["is_ace"]]
         self.assertEqual(mvps, ["BOTTOM"])
-        self.assertEqual(aces, ["UTILITY"])
+        self.assertEqual(aces, ["MIDDLE"])
 
         # 2. Full end-to-end run_tracker using Riot API fields (heals + shields + 200*cc + 0.25*mit = util)
         self._write_cfg(base_config([
             {"riot_id": "WinBot#1"},
-            {"riot_id": "LoseSup#2"},
+            {"riot_id": "LoseMid#2"},
         ]))
         api = FakeRiotAPI()
         api.register_player("WinBot#1", "p-winbot", make_rank_entry("GOLD", "II", 50, 10, 10))
-        api.register_player("LoseSup#2", "p-losesup", make_rank_entry("GOLD", "II", 50, 10, 10))
+        api.register_player("LoseMid#2", "p-losemid", make_rank_entry("GOLD", "II", 50, 10, 10))
         ms = int(tracker.datetime(2026, 12, 21, 12, 0, tzinfo=self.tz).timestamp() * 1000)
 
         def to_riot_part(puuid: str, team_id: int, win: bool, role: str, row: tuple) -> dict:
@@ -1387,28 +1378,28 @@ class TrackerTests(unittest.TestCase):
             pid = "p-winbot" if r == "BOTTOM" else f"w-{idx}"
             participants.append(to_riot_part(pid, 100, True, r, row))
         for idx, (r, row) in enumerate(zip(roles, lose_rows)):
-            pid = "p-losesup" if r == "UTILITY" else f"l-{idx}"
+            pid = "p-losemid" if r == "MIDDLE" else f"l-{idx}"
             participants.append(to_riot_part(pid, 200, False, r, row))
 
-        api.add_match("NA1_REF", make_match("NA1_REF", ms, 1800, participants), "p-winbot", "p-losesup")
+        api.add_match("NA1_REF", make_match("NA1_REF", ms, 1800, participants), "p-winbot", "p-losemid")
         factory = self._make_client_factory(api)
         t1 = tracker.datetime(2026, 12, 21, 14, 0, tzinfo=self.tz)
         payload = tracker.run_tracker(self.cfg_path, self.state_path, self.out_path, "RGAPI-test-valid", factory, lambda _: t1)
         by_key = {p["key"]: p for p in payload["players"]}
 
         win_bot = by_key["winbot#1"]
-        self.assertEqual(win_bot["carry_score"], 8.3)
+        self.assertEqual(win_bot["carry_score"], 8.4)
         self.assertEqual(win_bot["stats"]["mvp_count"], 1)
         self.assertEqual(win_bot["stats"]["ace_count"], 0)
         self.assertTrue(win_bot["recent_games"][0]["is_mvp"])
         self.assertFalse(win_bot["recent_games"][0]["is_ace"])
 
-        lose_sup = by_key["losesup#2"]
-        self.assertEqual(lose_sup["carry_score"], 5.1)
-        self.assertEqual(lose_sup["stats"]["mvp_count"], 0)
-        self.assertEqual(lose_sup["stats"]["ace_count"], 1)
-        self.assertTrue(lose_sup["recent_games"][0]["is_ace"])
-        self.assertFalse(lose_sup["recent_games"][0]["is_mvp"])
+        lose_mid = by_key["losemid#2"]
+        self.assertEqual(lose_mid["carry_score"], 4.1)
+        self.assertEqual(lose_mid["stats"]["mvp_count"], 0)
+        self.assertEqual(lose_mid["stats"]["ace_count"], 1)
+        self.assertTrue(lose_mid["recent_games"][0]["is_ace"])
+        self.assertFalse(lose_mid["recent_games"][0]["is_mvp"])
 
     def test_carry_score_zero_games_no_score_no_crown(self) -> None:
         self._write_cfg(base_config([
@@ -1433,30 +1424,29 @@ class TrackerTests(unittest.TestCase):
             self.assertIsNone(entry["carry_score"])
 
     def test_carry_score_missing_lane_opponent_and_missing_role(self) -> None:
-        # 1. Missing lane opponent -> all opponent-compared stats are 0.5 (5.0/10)
+        # 1. Missing lane opponent -> still judges whole-game & team share instead of clamping to 0.5
         ps_no_opp = [
             {"t": 0, "w": 1, "r": "TOP", "me": 1, "k": 5, "d": 5, "a": 5, "dmg": 99999, "gold": 99999, "cs": 500, "vis": 100, "obj": 50000, "util": 99999},
             {"t": 1, "w": 0, "r": "BOTTOM", "k": 5, "d": 5, "a": 5, "dmg": 100, "gold": 100, "cs": 10, "vis": 1, "obj": 0, "util": 0},
         ]
-        res = tracker.score_game_for_player(ps_no_opp)
+        res = tracker.score_game_for_player(ps_no_opp, game_duration=1800)
         self.assertIsNotNone(res)
         for stat in ("dmg", "gold", "cs", "vis", "obj", "util"):
-            self.assertEqual(res["components"][stat], 0.5)
+            self.assertGreater(res["components"][stat], 0.55)
+        self.assertGreater(res["score"], 6.0)
 
-        # 2. Missing role falls back to MIDDLE weights
+        # 2. Missing role falls back to MIDDLE weights & expectations
         ps_no_role = [
             {"t": 0, "w": 1, "r": "", "me": 1, "k": 5, "d": 5, "a": 7, "dmg": 25000, "gold": 13000, "cs": 200, "vis": 20, "obj": 8000, "util": 15000},
             {"t": 1, "w": 0, "r": "MIDDLE", "k": 5, "d": 5, "a": 7, "dmg": 20000, "gold": 12000, "cs": 200, "vis": 20, "obj": 8000, "util": 15000},
         ]
         ps_mid_role = [dict(ps_no_role[0], r="MIDDLE"), ps_no_role[1]]
-        # Compare weighting using identical components: verify MIDDLE weights apply
-        r_no = tracker.score_game_for_player(ps_no_role)
-        r_mid = tracker.score_game_for_player(ps_mid_role)
+        r_no = tracker.score_game_for_player(ps_no_role, game_duration=1800)
+        r_mid = tracker.score_game_for_player(ps_mid_role, game_duration=1800)
         self.assertIsNotNone(r_no)
         self.assertIsNotNone(r_mid)
-        # In ps_no_role, no lane opponent exists so opp stats = 0.5; check score matches MIDDLE weighted sum
-        expected_mid = round(sum(tracker.DEFAULT_CARRY_WEIGHTS["MIDDLE"][m] * r_no["components"][m] for m in tracker.DEFAULT_CARRY_WEIGHTS["MIDDLE"]) / 10.0, 1)
-        self.assertEqual(r_no["score"], expected_mid)
+        self.assertEqual(r_no["score"], r_mid["score"])
+        self.assertEqual(r_no["components"], r_mid["components"])
 
     def test_carry_score_support_weights_and_breakdown(self) -> None:
         self._write_cfg(base_config([{"riot_id": "SupPlayer#1"}]))
@@ -1481,7 +1471,7 @@ class TrackerTests(unittest.TestCase):
         self.assertEqual(keys, ["kda", "kp", "dmg", "gold", "vis", "util"])
         self.assertNotIn("cs", keys)
         self.assertNotIn("obj", keys)
-        self.assertGreater(sup["carry_score"], 7.0)
+        self.assertGreaterEqual(sup["carry_score"], 6.5)
 
     def test_carry_score_eligibility_and_sorting_both_ways(self) -> None:
         self._write_cfg(base_config([
@@ -2270,6 +2260,115 @@ class TrackerTests(unittest.TestCase):
         self.assertFalse(by_id["L#1"]["eligible"])
         # Everyone else is unaffected and still counts both games
         self.assertEqual(by_id["A#1"]["stats"]["games"], 2)
+
+    def test_carry_score_unclamped_kp_and_death_duration_sensitivity(self) -> None:
+        def make_10(kp_num: int, deaths: int) -> list[dict]:
+            # Team 0 has 20 total kills; player 0 has kp_num takedowns and `deaths` deaths.
+            roles = ["TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY"]
+            ps = []
+            for i, r in enumerate(roles):
+                if i == 0:
+                    k, d, a = kp_num // 2, deaths, kp_num - (kp_num // 2)
+                else:
+                    k, d, a = 4, 4, 4
+                ps.append({
+                    "t": 0, "w": 1, "r": r, "me": 1 if i == 0 else 0,
+                    "k": k, "d": d, "a": a,
+                    "dmg": 20000, "gold": 12000, "cs": 200, "vis": 20, "obj": 8000, "util": 15000,
+                })
+            for r in roles:
+                ps.append({
+                    "t": 1, "w": 0, "r": r,
+                    "k": 4, "d": 4, "a": 4,
+                    "dmg": 20000, "gold": 12000, "cs": 200, "vis": 20, "obj": 8000, "util": 15000,
+                })
+            return ps
+
+        # Unclamped KP: 85% > 70%, and 15% < 30%
+        kp_85 = tracker.score_game_for_player(make_10(17, 4), game_duration=1800)["components"]["kp"]
+        kp_70 = tracker.score_game_for_player(make_10(14, 4), game_duration=1800)["components"]["kp"]
+        kp_30 = tracker.score_game_for_player(make_10(6, 4), game_duration=1800)["components"]["kp"]
+        kp_15 = tracker.score_game_for_player(make_10(3, 4), game_duration=1800)["components"]["kp"]
+        self.assertGreater(kp_85, kp_70)
+        self.assertLess(kp_15, kp_30)
+
+        # Death & duration sensitivity: 6 deaths in 15 min hurts strictly more than 6 deaths in 40 min
+        short_6d = tracker.score_game_for_player(make_10(10, 6), game_duration=900)
+        long_6d = tracker.score_game_for_player(make_10(10, 6), game_duration=2400)
+        self.assertLess(short_6d["components"]["kda"], long_6d["components"]["kda"])
+        self.assertLess(short_6d["score"], long_6d["score"])
+
+        # Zero deaths beats 1 death at equal K+A
+        zero_d = tracker.score_game_for_player(make_10(10, 0), game_duration=1800)
+        one_d = tracker.score_game_for_player(make_10(10, 1), game_duration=1800)
+        self.assertGreater(zero_d["components"]["kda"], one_d["components"]["kda"])
+
+    def test_carry_score_whole_game_impact_and_opgg_ground_truth_cases(self) -> None:
+        # Real match NA1_5702813200 (35m04s): GoatTeddy (TOP, 1/4/6 Yorick) placed 10th on op.gg
+        m_yorick = [
+            {"t": 0, "w": 0, "r": "TOP", "me": 1, "k": 1, "d": 4, "a": 6, "dmg": 28114, "gold": 11816, "cs": 245, "vis": 36, "obj": 9776, "heal": 0, "shld": 0, "cc": 15, "mit": 39092},
+            {"t": 0, "w": 0, "r": "JUNGLE", "k": 11, "d": 5, "a": 7, "dmg": 17594, "gold": 15792, "cs": 232, "vis": 37, "obj": 24409, "heal": 0, "shld": 0, "cc": 24, "mit": 45745},
+            {"t": 0, "w": 0, "r": "MIDDLE", "k": 1, "d": 5, "a": 8, "dmg": 20968, "gold": 13060, "cs": 275, "vis": 34, "obj": 8852, "heal": 0, "shld": 0, "cc": 22, "mit": 15102},
+            {"t": 0, "w": 0, "r": "BOTTOM", "k": 9, "d": 5, "a": 6, "dmg": 32806, "gold": 17454, "cs": 314, "vis": 39, "obj": 24210, "heal": 0, "shld": 0, "cc": 7, "mit": 20148},
+            {"t": 0, "w": 0, "r": "UTILITY", "k": 1, "d": 4, "a": 17, "dmg": 5275, "gold": 10000, "cs": 22, "vis": 90, "obj": 2723, "heal": 906, "shld": 3436, "cc": 25, "mit": 15318},
+            {"t": 1, "w": 1, "r": "TOP", "k": 6, "d": 1, "a": 2, "dmg": 29948, "gold": 15196, "cs": 292, "vis": 38, "obj": 20690, "heal": 1704, "shld": 0, "cc": 11, "mit": 19698},
+            {"t": 1, "w": 1, "r": "JUNGLE", "k": 8, "d": 9, "a": 9, "dmg": 45193, "gold": 16111, "cs": 203, "vis": 19, "obj": 44214, "heal": 0, "shld": 0, "cc": 22, "mit": 35652},
+            {"t": 1, "w": 1, "r": "MIDDLE", "k": 7, "d": 6, "a": 5, "dmg": 23511, "gold": 14298, "cs": 233, "vis": 36, "obj": 11309, "heal": 0, "shld": 0, "cc": 24, "mit": 36384},
+            {"t": 1, "w": 1, "r": "BOTTOM", "k": 1, "d": 3, "a": 12, "dmg": 19166, "gold": 14497, "cs": 267, "vis": 29, "obj": 9540, "heal": 0, "shld": 0, "cc": 3, "mit": 12094},
+            {"t": 1, "w": 1, "r": "UTILITY", "k": 1, "d": 4, "a": 15, "dmg": 8127, "gold": 9091, "cs": 26, "vis": 102, "obj": 1599, "heal": 1124, "shld": 3751, "cc": 51, "mit": 30205},
+        ]
+        res_y = tracker.score_game_participants(m_yorick, game_duration=2104)
+        self.assertEqual(min(range(10), key=lambda i: res_y[i]["score"]), 0)  # 1/4/6 TOP is 10th
+        self.assertLess(res_y[0]["score"], 3.5)
+        self.assertEqual([r["role"] for r in res_y if r["is_ace"]], ["JUNGLE"])
+
+        # Real match NA1_5702839912 (18m45s): 0/7/0 Top is 10th (feed <= 1.0), 6/0/2 Bot is MVP, 3/0/1 Jg is ACE
+        m_yone = [
+            {"t": 0, "w": 1, "r": "TOP", "k": 7, "d": 1, "a": 0, "dmg": 16512, "gold": 9885, "cs": 180, "vis": 9, "obj": 8000, "util": 8000},
+            {"t": 0, "w": 1, "r": "JUNGLE", "k": 2, "d": 1, "a": 3, "dmg": 4100, "gold": 7668, "cs": 167, "vis": 10, "obj": 12000, "util": 9000},
+            {"t": 0, "w": 1, "r": "MIDDLE", "k": 4, "d": 4, "a": 0, "dmg": 11088, "gold": 7204, "cs": 136, "vis": 9, "obj": 2000, "util": 4000},
+            {"t": 0, "w": 1, "r": "BOTTOM", "k": 6, "d": 0, "a": 2, "dmg": 9087, "gold": 9984, "cs": 157, "vis": 7, "obj": 6000, "util": 3000},
+            {"t": 0, "w": 1, "r": "UTILITY", "k": 1, "d": 1, "a": 6, "dmg": 6114, "gold": 5439, "cs": 18, "vis": 32, "obj": 1000, "util": 12000},
+            {"t": 1, "w": 0, "r": "TOP", "me": 1, "k": 0, "d": 7, "a": 0, "dmg": 5566, "gold": 4500, "cs": 98, "vis": 9, "obj": 500, "util": 6000},
+            {"t": 1, "w": 0, "r": "JUNGLE", "k": 3, "d": 0, "a": 1, "dmg": 4324, "gold": 6793, "cs": 128, "vis": 8, "obj": 2000, "util": 8000},
+            {"t": 1, "w": 0, "r": "MIDDLE", "k": 3, "d": 5, "a": 3, "dmg": 8459, "gold": 6286, "cs": 112, "vis": 13, "obj": 500, "util": 4000},
+            {"t": 1, "w": 0, "r": "BOTTOM", "k": 0, "d": 4, "a": 0, "dmg": 7418, "gold": 5859, "cs": 123, "vis": 3, "obj": 1000, "util": 2000},
+            {"t": 1, "w": 0, "r": "UTILITY", "k": 1, "d": 4, "a": 4, "dmg": 9236, "gold": 5915, "cs": 50, "vis": 16, "obj": 1000, "util": 8000},
+        ]
+        res_yone = tracker.score_game_participants(m_yone, game_duration=1125)
+        self.assertLessEqual(res_yone[5]["score"], 1.0)
+        self.assertEqual(min(range(10), key=lambda i: res_yone[i]["score"]), 5)
+        self.assertEqual([r["role"] for r in res_yone if r["is_mvp"]], ["BOTTOM"])
+        self.assertEqual([r["role"] for r in res_yone if r["is_ace"]], ["JUNGLE"])
+
+        # Stomp game NA1_5702832491 (18m58s): 12/2/7 Bot MVP scores >= 9.0, 0/6/3 Jg scores <= 2.0
+        m_stomp = [
+            {"t": 0, "w": 1, "r": "TOP", "k": 6, "d": 2, "a": 2, "dmg": 12876, "gold": 8186, "cs": 123, "vis": 10, "obj": 6000, "util": 6000},
+            {"t": 0, "w": 1, "r": "JUNGLE", "k": 4, "d": 1, "a": 7, "dmg": 6076, "gold": 7654, "cs": 110, "vis": 12, "obj": 14000, "util": 7000},
+            {"t": 0, "w": 1, "r": "MIDDLE", "k": 4, "d": 2, "a": 6, "dmg": 10136, "gold": 7305, "cs": 124, "vis": 11, "obj": 3000, "util": 4000},
+            {"t": 0, "w": 1, "r": "BOTTOM", "k": 12, "d": 2, "a": 7, "dmg": 20720, "gold": 11787, "cs": 143, "vis": 6, "obj": 8000, "util": 3000},
+            {"t": 0, "w": 1, "r": "UTILITY", "k": 2, "d": 2, "a": 12, "dmg": 8141, "gold": 6630, "cs": 30, "vis": 28, "obj": 4000, "util": 12000},
+            {"t": 1, "w": 0, "r": "TOP", "k": 3, "d": 3, "a": 2, "dmg": 10162, "gold": 7623, "cs": 148, "vis": 9, "obj": 1000, "util": 5000},
+            {"t": 1, "w": 0, "r": "JUNGLE", "k": 0, "d": 6, "a": 3, "dmg": 3971, "gold": 6223, "cs": 121, "vis": 10, "obj": 2000, "util": 6000},
+            {"t": 1, "w": 0, "r": "MIDDLE", "k": 1, "d": 5, "a": 2, "dmg": 7655, "gold": 5726, "cs": 107, "vis": 8, "obj": 500, "util": 3000},
+            {"t": 1, "w": 0, "r": "BOTTOM", "k": 1, "d": 9, "a": 3, "dmg": 11997, "gold": 6822, "cs": 114, "vis": 5, "obj": 500, "util": 2000},
+            {"t": 1, "w": 0, "r": "UTILITY", "k": 4, "d": 5, "a": 1, "dmg": 3541, "gold": 6322, "cs": 23, "vis": 18, "obj": 500, "util": 8000},
+        ]
+        res_stomp = tracker.score_game_participants(m_stomp, game_duration=1138)
+        self.assertEqual([r["role"] for r in res_stomp if r["is_mvp"]], ["BOTTOM"])
+        self.assertGreaterEqual(res_stomp[3]["score"], 9.0)
+        self.assertLessEqual(res_stomp[6]["score"], 2.0)
+
+    def test_site_carry_score_green_threshold(self) -> None:
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with open(os.path.join(root, "site", "app.js"), "r", encoding="utf-8") as f:
+            app_js = f.read()
+        with open(os.path.join(root, "site", "index.html"), "r", encoding="utf-8") as f:
+            index_html = f.read()
+        self.assertIn('if (n >= 6) return "score-high";', app_js)
+        self.assertIn('if (n < 4) return "score-low";', app_js)
+        self.assertNotIn('if (n >= 7) return "score-high";', app_js)
+        self.assertIn("./app.js?v=26", index_html)
 
 if __name__ == "__main__":
     unittest.main()
