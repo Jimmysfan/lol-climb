@@ -18,7 +18,7 @@
   "phase": "active",
   "frozen": false,
   "frozen_at": null,
-  "last_updated": "2026-12-21T15:10:19.930610-06:00",
+  "last_updated": "2026-12-21T15:15:23.098116-06:00",
   "leaders": {
     "lp_race": {
       "key": "cn adking#ruki",
@@ -1937,7 +1937,7 @@
         "champion": "Yunara",
         "ddragon_champion": "Yunara",
         "started_ms": 1797886544630,
-        "checked_ms": 1797887419930,
+        "checked_ms": 1797887723098,
         "match_id": "NA1_5703047266"
       },
       "eligible": true,
@@ -3272,7 +3272,7 @@
         "champion": "Yorick",
         "ddragon_champion": "Yorick",
         "started_ms": 1797887361971,
-        "checked_ms": 1797887419930,
+        "checked_ms": 1797887723098,
         "match_id": "NA1_5703060913"
       },
       "eligible": true,
@@ -3765,7 +3765,7 @@
         "champion": "Ekko",
         "ddragon_champion": "Ekko",
         "started_ms": 1797887361971,
-        "checked_ms": 1797887419930,
+        "checked_ms": 1797887723098,
         "match_id": "NA1_5703060913"
       },
       "eligible": false,
