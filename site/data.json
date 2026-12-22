@@ -18,7 +18,7 @@
   "phase": "active",
   "frozen": false,
   "frozen_at": null,
-  "last_updated": "2026-12-21T17:55:20.966733-06:00",
+  "last_updated": "2026-12-21T18:00:28.408215-06:00",
   "leaders": {
     "lp_race": {
       "key": "cn adking#ruki",
@@ -41,18 +41,18 @@
         "net_lp": 112
       },
       {
-        "key": "deck#fraud",
-        "riot_id": "deck#fraud",
-        "place": 2,
-        "eligible": true,
-        "net_lp": 35
-      },
-      {
         "key": "agented15#1501",
         "riot_id": "AgentED15#1501",
-        "place": 3,
+        "place": 2,
         "eligible": true,
         "net_lp": 31
+      },
+      {
+        "key": "deck#fraud",
+        "riot_id": "deck#fraud",
+        "place": 3,
+        "eligible": true,
+        "net_lp": 18
       },
       {
         "key": "danielzbozz#lol",
@@ -131,7 +131,7 @@
         "riot_id": "deck#fraud",
         "place": 4,
         "eligible": true,
-        "carry_score": 4.7
+        "carry_score": 4.4
       },
       {
         "key": "goatteddy#8969",
@@ -1196,7 +1196,7 @@
         "champion": "Mordekaiser",
         "ddragon_champion": "Mordekaiser",
         "started_ms": 1797896401809,
-        "checked_ms": 1797897320966,
+        "checked_ms": 1797897628408,
         "match_id": "NA1_5703125546"
       },
       "eligible": false,
@@ -2963,16 +2963,9 @@
       "profile_icon_id": 907,
       "links": {},
       "update_error": null,
-      "in_game": {
-        "champion_id": 221,
-        "champion": "Zeri",
-        "ddragon_champion": "Zeri",
-        "started_ms": 1797895386670,
-        "checked_ms": 1797897320966,
-        "match_id": "NA1_5703117440"
-      },
+      "in_game": null,
       "eligible": true,
-      "eligibility_progress": "5 of 3 games",
+      "eligibility_progress": "6 of 3 games",
       "start_rank": {
         "tier": "BRONZE",
         "division": "I",
@@ -2985,9 +2978,9 @@
       "current_rank": {
         "tier": "BRONZE",
         "division": "I",
-        "lp": 38,
-        "score": 738,
-        "display": "Bronze I 38 LP"
+        "lp": 21,
+        "score": 721,
+        "display": "Bronze I 21 LP"
       },
       "peak_rank": {
         "tier": "BRONZE",
@@ -2996,39 +2989,39 @@
         "score": 754,
         "display": "Bronze I 54 LP"
       },
-      "net_lp": 35,
-      "lp_per_game": 7.0,
-      "carry_score": 4.7,
+      "net_lp": 18,
+      "lp_per_game": 3.0,
+      "carry_score": 4.4,
       "performance": {
         "tier": "BRONZE",
         "division": "I",
         "display": "Bronze I",
-        "score": 780
+        "score": 737
       },
       "carry_breakdown": [
         {
           "key": "kda",
           "label": "KDA",
           "weight": 32,
-          "score": 3.7
+          "score": 3.4
         },
         {
           "key": "kp",
           "label": "Kill participation",
           "weight": 28,
-          "score": 5.6
+          "score": 5.2
         },
         {
           "key": "dmg",
           "label": "Damage",
           "weight": 19,
-          "score": 5.6
+          "score": 5.5
         },
         {
           "key": "gold",
           "label": "Gold",
           "weight": 13,
-          "score": 5.5
+          "score": 5.6
         },
         {
           "key": "cs",
@@ -3040,33 +3033,33 @@
           "key": "vis",
           "label": "Vision",
           "weight": 1,
-          "score": 4.9
+          "score": 5.0
         },
         {
           "key": "obj",
           "label": "Objectives",
           "weight": 4,
-          "score": 3.3
+          "score": 3.2
         }
       ],
       "stats": {
-        "games": 5,
+        "games": 6,
         "wins": 3,
-        "losses": 2,
-        "win_rate": 0.6,
-        "kda": 2.11,
-        "gpm": 469.9,
-        "csm": 6.33,
-        "dpm": 992.4,
-        "vision_per_min": 0.64,
-        "kill_participation": 0.5671,
-        "current_streak": -1,
+        "losses": 3,
+        "win_rate": 0.5,
+        "kda": 1.89,
+        "gpm": 473.5,
+        "csm": 6.45,
+        "dpm": 949.9,
+        "vision_per_min": 0.67,
+        "kill_participation": 0.5368,
+        "current_streak": -2,
         "longest_win_streak": 2,
-        "longest_loss_streak": 1,
+        "longest_loss_streak": 2,
         "main_role": "BOTTOM",
         "is_support": false,
         "avg_win_lp": 24.0,
-        "avg_loss_lp": -16.0,
+        "avg_loss_lp": -16.3,
         "valor_count": 0,
         "mvp_count": 1,
         "ace_count": 1
@@ -3075,13 +3068,92 @@
         {
           "champion": "Zeri",
           "ddragon_champion": "Zeri",
-          "games": 5,
+          "games": 6,
           "wins": 3,
-          "win_rate": 0.6,
-          "kda": 2.11
+          "win_rate": 0.5,
+          "kda": 1.89
         }
       ],
       "recent_games": [
+        {
+          "match_id": "NA1_5703117440",
+          "game_start_ms": 1797895416717,
+          "game_end_ms": 1797897585312,
+          "game_duration": 2168,
+          "win": false,
+          "kills": 8,
+          "deaths": 10,
+          "assists": 1,
+          "team_kills": 26,
+          "cs": 252,
+          "gold_earned": 17646,
+          "damage_to_champions": 27957,
+          "vision_score": 28,
+          "team_position": "BOTTOM",
+          "champion": "Zeri",
+          "ddragon_champion": "Zeri",
+          "pentakills": 0,
+          "items": [
+            3031,
+            3032,
+            3036,
+            3085,
+            3026,
+            0,
+            3340
+          ],
+          "role_bound_item": 3006,
+          "summoner_spells": [
+            4,
+            21
+          ],
+          "keystone_rune": 8008,
+          "primary_style": 8000,
+          "secondary_style": 8300,
+          "champ_level": 17,
+          "opponent": {
+            "champion": "Vayne",
+            "ddragon_champion": "Vayne",
+            "items": [
+              6672,
+              3124,
+              3302,
+              3091,
+              1053,
+              1086,
+              3363
+            ],
+            "role_bound_item": 3006,
+            "summoner_spells": [
+              21,
+              4
+            ],
+            "keystone_rune": 8005,
+            "primary_style": 8000,
+            "secondary_style": 8100,
+            "champ_level": 17
+          },
+          "lobby_avg": 787.9,
+          "lobby_ranked": 10,
+          "lp_change": -17,
+          "rank_after": {
+            "tier": "BRONZE",
+            "division": "I",
+            "lp": 21,
+            "score": 721,
+            "display": "Bronze I 21 LP"
+          },
+          "is_valor": false,
+          "carry_score": 2.8,
+          "is_mvp": false,
+          "is_ace": false,
+          "performance": {
+            "tier": "BRONZE",
+            "division": "III",
+            "display": "Bronze III",
+            "score": 524
+          }
+        },
         {
           "match_id": "NA1_5702968282",
           "game_start_ms": 1797873367495,
@@ -3534,6 +3606,14 @@
           "display": "Bronze I 38 LP",
           "wins": 28,
           "losses": 28
+        },
+        {
+          "timestamp": "2026-12-21T18:00:28.408215-06:00",
+          "epoch": 1797897628,
+          "score": 721,
+          "display": "Bronze I 21 LP",
+          "wins": 28,
+          "losses": 29
         }
       ]
     },
@@ -3548,7 +3628,7 @@
         "champion": "Yorick",
         "ddragon_champion": "Yorick",
         "started_ms": 1797896350456,
-        "checked_ms": 1797897320966,
+        "checked_ms": 1797897628408,
         "match_id": "NA1_5703130298"
       },
       "eligible": true,
@@ -4302,7 +4382,7 @@
         "champion": "Jarvan IV",
         "ddragon_champion": "JarvanIV",
         "started_ms": 1797896350456,
-        "checked_ms": 1797897320966,
+        "checked_ms": 1797897628408,
         "match_id": "NA1_5703130298"
       },
       "eligible": true,
