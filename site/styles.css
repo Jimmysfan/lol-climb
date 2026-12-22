@@ -71,6 +71,12 @@ html, body {
 
 .tabular { font-variant-numeric: tabular-nums; }
 
+/* Taps act at once: no wait for a double-tap zoom, no gray flash over the row */
+a, button, .lb-row, .award-row {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
 :focus-visible {
   outline: 2px solid var(--text);
   outline-offset: 2px;

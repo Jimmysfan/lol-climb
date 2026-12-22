@@ -66,6 +66,9 @@
     headerArtKey: null,
     ladderAnimatedOnce: false,
     rowMap: new Map(),
+    rowInputs: new Map(), // what each board row was built from, to tell which rows changed
+    liveNotes: new Map(), // last live badge and note drawn per player
+    chartIsNarrow: false,
     railBtnMap: new Map(),
     chartNodes: new Map(),
     chartSeriesLayer: null,
@@ -128,6 +131,58 @@
     }
   }
 
+  function setText(node, text) {
+    if (node.textContent !== text) node.textContent = text;
+  }
+
+  // Deep compare for plain JSON data. Key order counts, since some lists are drawn in key order.
+  function sameData(a, b) {
+    if (a === b) return true;
+    if (!a || !b || typeof a !== "object" || typeof b !== "object") return false;
+    if (Array.isArray(a) !== Array.isArray(b)) return false;
+    const keysA = Object.keys(a);
+    const keysB = Object.keys(b);
+    if (keysA.length !== keysB.length) return false;
+    for (let i = 0; i < keysA.length; i++) {
+      if (keysA[i] !== keysB[i] || !sameData(a[keysA[i]], b[keysA[i]])) return false;
+    }
+    return true;
+  }
+
+  function currentPlayer(key) {
+    return ((state.payload && state.payload.players) || []).find((p) => p.key === key) || null;
+  }
+
+  // An icon and its box are swapped together, because the image's load-failure handler belongs to both
+  function ownsImage(node) {
+    return node.tagName === "IMG" || Array.from(node.children).some((child) => child.tagName === "IMG");
+  }
+
+  // Turns oldNode into newNode while touching only what differs, so icons that stay the same
+  // are never reloaded and hover, focus and scroll survive.
+  function syncNode(oldNode, newNode) {
+    if (oldNode.isEqualNode(newNode)) return;
+    const canPatch =
+      oldNode instanceof HTMLElement &&
+      newNode instanceof HTMLElement &&
+      oldNode.tagName === newNode.tagName &&
+      !ownsImage(oldNode) &&
+      !ownsImage(newNode) &&
+      oldNode.childNodes.length === newNode.childNodes.length;
+    if (!canPatch) {
+      oldNode.replaceWith(newNode);
+      return;
+    }
+    Array.from(oldNode.attributes).forEach(({ name }) => {
+      if (!newNode.hasAttribute(name)) oldNode.removeAttribute(name);
+    });
+    Array.from(newNode.attributes).forEach(({ name, value }) => {
+      if (oldNode.getAttribute(name) !== value) oldNode.setAttribute(name, value);
+    });
+    const newKids = Array.from(newNode.childNodes);
+    Array.from(oldNode.childNodes).forEach((kid, i) => syncNode(kid, newKids[i]));
+  }
+
   function splitRiotId(riotId) {
     const str = String(riotId || "");
     const idx = str.indexOf("#");
@@ -167,6 +222,13 @@
     return `${m}:${String(r).padStart(2, "0")}`;
   }
 
+  // Building a date formatter is slow, so each kind is made once and kept
+  const dateFormatters = new Map();
+  function dateFormatter(kind, options) {
+    if (!dateFormatters.has(kind)) dateFormatters.set(kind, new Intl.DateTimeFormat("en-US", options));
+    return dateFormatters.get(kind);
+  }
+
   function formatTimeAgo(epochMs, nowMs) {
     const diffSec = Math.max(0, Math.floor((nowMs - epochMs) / 1000));
     if (diffSec < 60) return "just now";
@@ -176,14 +238,14 @@
     if (hours < 24) return `${hours} ${hours === 1 ? "hour" : "hours"} ago`;
     const days = Math.floor(hours / 24);
     if (days < 7) return `${days} ${days === 1 ? "day" : "days"} ago`;
-    return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }).format(new Date(epochMs));
+    return dateFormatter("ago", { month: "short", day: "numeric" }).format(new Date(epochMs));
   }
 
   function formatExactTime(isoStr, tzName) {
     const d = new Date(isoStr);
     if (Number.isNaN(d.getTime())) return String(isoStr || "");
     try {
-      return new Intl.DateTimeFormat("en-US", {
+      return dateFormatter(`exact ${tzName}`, {
         timeZone: tzName || "America/Chicago",
         month: "short",
         day: "numeric",
@@ -487,12 +549,16 @@
       const player = playersByKey.get(key);
       if (!player) return;
       const live = getLiveInGame(player, payload, nowMs);
+      // This runs every second, so leave the page alone while nothing changed
+      const noteKey = JSON.stringify([live && live.tooltip, player.eligible, player.eligibility_progress, player.update_error]);
+      if (state.liveNotes.get(key) === noteKey) return;
+      state.liveNotes.set(key, noteKey);
 
       const avatarWrap = tr.querySelector(".avatar-wrap");
       if (avatarWrap) {
         const dot = avatarWrap.querySelector(".avatar-live-dot");
         if (live && !dot) {
-          avatarWrap.appendChild(el("span", "avatar-live-dot"));
+          avatarWrap.insertBefore(el("span", "avatar-live-dot"), avatarWrap.querySelector(".avatar-role-badge"));
         } else if (!live && dot) {
           dot.remove();
         }
@@ -687,14 +753,16 @@
     if (!Number.isNaN(startMs) && !Number.isNaN(endMs)) {
       totalDays = Math.max(1, Math.round((endMs - startMs) / 86400000));
     }
-    document.getElementById("headline-days").textContent = `${totalDays} ${totalDays === 1 ? "day" : "days"}.`;
+    setText(document.getElementById("headline-days"), `${totalDays} ${totalDays === 1 ? "day" : "days"}.`);
 
     const platformRaw = String(t.platform || "na1").toLowerCase();
     const regionLabel = platformRaw.startsWith("na") ? "NA" : platformRaw.toUpperCase();
     const queueLabel = Number(t.queue_id || 420) === 420 ? "Solo/Duo queue" : `Queue ${t.queue_id}`;
     const minGames = Number(t.min_games || 3);
-    document.getElementById("subhead").textContent =
-      `${queueLabel} on ${regionLabel}, main accounts only. One winner for most LP climbed, one for highest Carry Score. Play at least ${minGames} games before the deadline to qualify.`;
+    setText(
+      document.getElementById("subhead"),
+      `${queueLabel} on ${regionLabel}, main accounts only. One winner for most LP climbed, one for highest Carry Score. Play at least ${minGames} games before the deadline to qualify.`
+    );
 
     const tzName = t.timezone || "America/Chicago";
     const shownStart = t.display_start || payload.start_iso;
@@ -702,7 +770,7 @@
     const startWord = Date.parse(shownStart) > Date.now() ? "Starts" : "Started";
     const endTxt = formatExactTime(payload.end_iso, tzName);
     const tzShort = tzName === "America/Chicago" ? " CT" : "";
-    document.getElementById("header-dates").textContent = `${startWord} ${startTxt}. Ends ${endTxt}${tzShort}.`;
+    setText(document.getElementById("header-dates"), `${startWord} ${startTxt}. Ends ${endTxt}${tzShort}.`);
 
     state.activePayload = payload;
     updateHeaderTimes(payload);
@@ -807,7 +875,7 @@
 
     if (leader && validSplash) {
       const [leaderName] = splitRiotId(leader.riot_id);
-      captionEl.textContent = `${leaderName} leads on ${topChamp.champion || validSplash}`;
+      setText(captionEl, `${leaderName} leads on ${topChamp.champion || validSplash}`);
       captionEl.classList.remove("hidden");
       showSplash(validSplash);
     } else {
@@ -1209,6 +1277,9 @@
       btn.appendChild(buildCarryScoreNode(score, isLeader));
     }
 
+    // The row stays on the page across refreshes, so always show the newest scores
+    const shownPlayer = () => currentPlayer(player.key) || player;
+
     btn.addEventListener("pointerenter", (ev) => {
       if (ev.pointerType === "touch") return;
       const ct = state.carryTooltip;
@@ -1216,7 +1287,7 @@
       clearCarryTooltipTimer();
       ct.timer = setTimeout(() => {
         ct.timer = null;
-        showCarryTooltip(player, btn, "hover", isMobile, false);
+        showCarryTooltip(shownPlayer(), btn, "hover", isMobile, false);
       }, 500);
     });
 
@@ -1238,7 +1309,7 @@
 
     btn.addEventListener("focus", () => {
       if (state.carryTooltip.pointerDownOnTrigger) return;
-      showCarryTooltip(player, btn, "focus", isMobile, false);
+      showCarryTooltip(shownPlayer(), btn, "focus", isMobile, false);
     });
 
     btn.addEventListener("blur", () => {
@@ -1255,7 +1326,7 @@
       if (ct.visible && ct.trigger === btn && ct.mode === "tap") {
         hideCarryTooltip();
       } else {
-        showCarryTooltip(player, btn, "tap", isMobile, false);
+        showCarryTooltip(shownPlayer(), btn, "tap", isMobile, false);
       }
     });
 
@@ -1270,7 +1341,7 @@
         if (ct.visible && ct.trigger === btn) {
           hideCarryTooltip();
         } else {
-          showCarryTooltip(player, btn, "focus", isMobile, false);
+          showCarryTooltip(shownPlayer(), btn, "focus", isMobile, false);
         }
       }
     });
@@ -1453,6 +1524,20 @@
     return all.length === total ? all : null;
   }
 
+  function buildMatchTime(g, nowMs) {
+    const node = el("span", "match-time", formatTimeAgo(g.game_start_ms, nowMs));
+    node.gameStartMs = g.game_start_ms;
+    return node;
+  }
+
+  // Kept match lists show "5 minutes ago", so bring those texts up to date before showing them
+  function refreshMatchTimes(entry) {
+    const nowMs = getReferenceNowMs(state.payload);
+    entry.body.querySelectorAll(".match-time").forEach((node) => {
+      if (node.gameStartMs !== undefined) setText(node, formatTimeAgo(node.gameStartMs, nowMs));
+    });
+  }
+
   function buildExpandedRow(player, colCount, payload, startOpen) {
     const tr = el("tr", "expanded-row");
     tr.dataset.playerKey = player.key;
@@ -1512,14 +1597,14 @@
           line2.appendChild(buildItemsBlock(g.items, g.role_bound_item));
           line2.appendChild(buildPerformanceNode(g.performance, true));
           const timeStack = el("div", "match-time-stack");
-          timeStack.appendChild(el("span", "match-time", formatTimeAgo(g.game_start_ms, nowMs)));
+          timeStack.appendChild(buildMatchTime(g, nowMs));
           timeStack.appendChild(el("span", "match-dur", formatDuration(g.game_duration)));
           line2.appendChild(timeStack);
 
           row.appendChild(line1);
           row.appendChild(line2);
         } else {
-          row.appendChild(el("span", "match-time", formatTimeAgo(g.game_start_ms, nowMs)));
+          row.appendChild(buildMatchTime(g, nowMs));
           row.appendChild(el("span", "match-dur", formatDuration(g.game_duration)));
           row.appendChild(buildItemsBlock(g.items, g.role_bound_item, "match-our-build"));
           row.appendChild(buildLoadoutSide(cName, g.summoner_spells, g.keystone_rune, g.secondary_style, false, g.team_position));
@@ -1649,6 +1734,33 @@
     state.preloadedIconKeys.clear();
   }
 
+  // After a refresh, keep the match lists of players whose data did not change
+  function keepUnchangedDetails(prevPayload, nextPayload) {
+    const openKey = state.expandedKey;
+    const openEntry = openKey ? state.expandedCache.get(openKey) : null;
+    const nextByKey = new Map(nextPayload.players.map((p) => [p.key, p]));
+    ((prevPayload && prevPayload.players) || []).forEach((prev) => {
+      const next = nextByKey.get(prev.key);
+      if (next && sameData({ ...prev, in_game: null }, { ...next, in_game: null })) return;
+      state.expandedCache.delete(prev.key);
+      state.preloadedIconKeys.delete(prev.key);
+    });
+    if (!openEntry || !nextByKey.has(openKey)) return;
+
+    refreshMatchTimes(openEntry);
+    if (state.expandedCache.has(openKey)) return;
+    // The open list changed: rebuild it, but move over the games that look the same
+    const entry = getOrBuildExpandedEntry(nextByKey.get(openKey), state.visibleCols, true);
+    const oldRows = Array.from(openEntry.body.querySelectorAll(".match-row"));
+    let from = 0;
+    entry.body.querySelectorAll(".match-row").forEach((row) => {
+      const at = oldRows.findIndex((old, i) => i >= from && old.isEqualNode(row));
+      if (at === -1) return;
+      row.replaceWith(oldRows[at]);
+      from = at + 1;
+    });
+  }
+
   function getOrBuildExpandedEntry(player, colCount, startOpen) {
     const existing = state.expandedCache.get(player.key);
     if (existing) {
@@ -1773,7 +1885,9 @@
   function syncOutlineHeights() {
     document.querySelectorAll(".expanded-row").forEach((row) => {
       const above = row.previousElementSibling;
-      if (above) row.style.setProperty("--row-h", `${above.getBoundingClientRect().height}px`);
+      if (!above) return;
+      const rowH = `${above.getBoundingClientRect().height}px`;
+      if (row.style.getPropertyValue("--row-h") !== rowH) row.style.setProperty("--row-h", rowH);
     });
   }
 
@@ -1916,6 +2030,7 @@
 
       state.expandedKey = key;
       const entry = getOrBuildExpandedEntry(nextPlayer, state.visibleCols, reduced);
+      refreshMatchTimes(entry);
       const detailsTr = entry.tr;
       const collapse = entry.collapse;
       const body = entry.body;
@@ -2016,12 +2131,25 @@
     }
   }
 
+  // True ties share a place, and the top 3 get a soft glow
+  function setRowPlace(tr, placeNum) {
+    const text = placeNum ? String(placeNum) : "";
+    const topClass = placeNum && placeNum <= 3 ? `place-${placeNum}` : "";
+    [
+      [tr.firstChild, "place-badge"],
+      [tr.querySelector(".mobile-line1-left"), "mobile-place"],
+    ].forEach(([box, className]) => {
+      const old = box.querySelector(`.${className}`);
+      if ((old ? old.textContent : "") === text) return;
+      if (old) old.remove();
+      if (text) box.insertBefore(el("span", `${className} ${topClass}`, text), box.firstChild);
+    });
+  }
+
   function renderLeaderboard(payload) {
     hideCarryTooltip();
     cleanupExpandedAnimations();
     const tbody = document.getElementById("leaderboard-body");
-    clearNode(tbody);
-    state.rowMap.clear();
 
     const isCarrySort = state.sortMode === "carry_score";
     const thLp = document.getElementById("th-lp");
@@ -2044,18 +2172,14 @@
     const isFinalLocked = payload.phase === "finished" || Boolean(payload.frozen);
     const maxGames = Math.max(1, ...playersList.map((p) => Number(p.stats.games || 0)));
     const minGames = Number((payload.tournament && payload.tournament.min_games) || 3);
-    const colCount = visibleColumnCount();
-    state.visibleCols = colCount;
+    const colCount = state.visibleCols;
     const nowMs = getReferenceNowMs(payload);
-    const frag = document.createDocumentFragment();
 
-    sortedPlayers.forEach((p, idx) => {
-      const isExpanded = state.expandedKey === p.key;
-      const tr = el("tr", `lb-row${p.eligible ? "" : " ineligible"}${isExpanded ? " is-expanded" : ""}`);
+    // Handlers use only the key, because a row stays on the page when newer data arrives
+    const buildRow = (p) => {
+      const tr = el("tr");
       tr.dataset.playerKey = p.key;
       tr.tabIndex = 0;
-      tr.setAttribute("aria-expanded", String(isExpanded));
-      state.rowMap.set(p.key, tr);
 
       const toggleExpand = () => {
         setExpanded(state.expandedKey === p.key ? null : p.key);
@@ -2071,7 +2195,7 @@
       tr.addEventListener("mouseenter", () => {
         setHoveredPlayer(p.key);
         if (!state.preloadedIconKeys.has(p.key)) {
-          setTimeout(() => preloadPlayerDetailsIcons(p), 0);
+          setTimeout(() => preloadPlayerDetailsIcons(currentPlayer(p.key)), 0);
         }
       });
       tr.addEventListener("mouseleave", () => {
@@ -2082,15 +2206,8 @@
       const isCarryLeader = carryLeaderKeys.has(p.key);
       const carryScore = getPlayerCarryScore(p);
 
-      // 1. Place (follows active sort; true ties share a place with soft top-3 glow)
-      const placeNum = anyQualified ? places[idx] : null;
-      const placeText = placeNum ? String(placeNum) : "";
-      const placeClass = placeNum && placeNum <= 3 ? `place-${placeNum}` : "";
-      const tdPlace = el("td", "cell-place");
-      if (placeText) {
-        tdPlace.appendChild(el("span", `place-badge ${placeClass}`, placeText));
-      }
-      tr.appendChild(tdPlace);
+      // 1. Place (filled in by setRowPlace, since it changes with the sort)
+      tr.appendChild(el("td", "cell-place"));
 
       // 2. Player (+ optional links + mobile 2-line layout with both LP climbed and Carry Score)
       const tdPlayer = el("td", "cell-player");
@@ -2144,7 +2261,6 @@
 
       const mobileLine1 = el("div", "mobile-line1");
       const mobileLeft = el("div", "mobile-line1-left");
-      if (placeText) mobileLeft.appendChild(el("span", `mobile-place ${placeClass}`, placeText));
       mobileLeft.appendChild(pWrap);
       mobileLine1.appendChild(mobileLeft);
 
@@ -2308,7 +2424,57 @@
         tr.appendChild(tdChamps);
       }
 
-      frag.appendChild(tr);
+      return tr;
+    };
+
+    // Rows whose data did not change are kept, changed rows are patched, and rows only move
+    // when the order changed. So a refresh or a new sort never rebuilds the whole board.
+    let cursor = tbody.firstChild;
+    const putNext = (node) => {
+      if (node === cursor) cursor = cursor.nextSibling;
+      else tbody.insertBefore(node, cursor);
+    };
+
+    sortedPlayers.forEach((p, idx) => {
+      const isExpanded = state.expandedKey === p.key;
+      const placeNum = anyQualified ? places[idx] : null;
+      const inputs = {
+        player: { ...p, recent_games: null, recent_games_total: null, in_game: null },
+        live: Boolean(getLiveInGame(p, payload, nowMs)),
+        lpLeader: lpLeaderKeys.has(p.key),
+        carryLeader: carryLeaderKeys.has(p.key),
+        isFinalLocked,
+        minGames,
+        maxGames,
+        colCount: p.stats.games === 0 ? colCount : null,
+      };
+      let tr = state.rowMap.get(p.key);
+      if (!tr) {
+        tr = buildRow(p);
+        setRowPlace(tr, placeNum);
+      } else {
+        setRowPlace(tr, placeNum);
+        if (!sameData(state.rowInputs.get(p.key), inputs)) {
+          const fresh = buildRow(p);
+          setRowPlace(fresh, placeNum);
+          const freshCells = Array.from(fresh.children);
+          if (freshCells.length === tr.children.length) {
+            Array.from(tr.children).forEach((cell, i) => syncNode(cell, freshCells[i]));
+          } else {
+            // First game played: the quiet "No games yet" cell becomes the stat cells
+            tr.replaceChildren(...freshCells);
+          }
+          state.liveNotes.delete(p.key);
+        }
+      }
+      state.rowMap.set(p.key, tr);
+      state.rowInputs.set(p.key, inputs);
+      const rowClass = `lb-row${p.eligible ? "" : " ineligible"}${isExpanded ? " is-expanded" : ""}${
+        state.hoveredKey === p.key ? " is-rail-hovered" : ""
+      }`;
+      if (tr.className !== rowClass) tr.className = rowClass;
+      if (tr.getAttribute("aria-expanded") !== String(isExpanded)) tr.setAttribute("aria-expanded", String(isExpanded));
+      putNext(tr);
 
       if (isExpanded) {
         const entry = getOrBuildExpandedEntry(p, colCount, true);
@@ -2317,10 +2483,23 @@
         entry.collapse.classList.remove("is-opening");
         entry.collapse.classList.add("is-open");
         entry.collapse.style.height = "auto";
-        frag.appendChild(entry.tr);
+        putNext(entry.tr);
       }
     });
-    tbody.appendChild(frag);
+
+    // Anything left over is a closed match list or a player who is gone
+    while (cursor) {
+      const next = cursor.nextSibling;
+      cursor.remove();
+      cursor = next;
+    }
+    const keys = new Set(playersList.map((p) => p.key));
+    Array.from(state.rowMap.keys()).forEach((key) => {
+      if (keys.has(key)) return;
+      state.rowMap.delete(key);
+      state.rowInputs.delete(key);
+      state.liveNotes.delete(key);
+    });
     syncOutlineHeights();
   }
 
@@ -2364,6 +2543,7 @@
 
     const isRankMode = state.chartMode === "rank";
     const isNarrow = window.innerWidth <= 640;
+    state.chartIsNarrow = isNarrow;
     const W = isNarrow ? 460 : 1120;
     const H = isNarrow ? 270 : 340;
     const pad = isNarrow
@@ -2483,7 +2663,7 @@
       const d = new Date(ep * 1000);
       let txt = "";
       try {
-        txt = new Intl.DateTimeFormat("en-US", {
+        txt = dateFormatter(`axis ${tzName}`, {
           timeZone: tzName || "America/Chicago",
           month: "short",
           day: "numeric",
@@ -3230,6 +3410,13 @@
     const refreshBtn = document.getElementById("refresh-btn");
     if (refreshBtn) refreshBtn.classList.toggle("hidden", Boolean(payload.is_sample));
 
+    // A different data set (first load or a sample phase): start the board from scratch
+    state.rowMap.clear();
+    state.rowInputs.clear();
+    state.liveNotes.clear();
+    clearNode(document.getElementById("leaderboard-body"));
+    state.visibleCols = visibleColumnCount();
+
     renderHeader(payload);
     renderLeaderboard(payload);
     state.chartRenderFn = () => renderClimbChart(state.payload);
@@ -3405,6 +3592,29 @@
     }
   }
 
+  // What each section draws from. A refresh redraws only the sections whose part changed.
+  function chartInputs(payload) {
+    return {
+      tournament: payload.tournament,
+      players: payload.players.map((p) => [p.key, p.riot_id, p.profile_icon_id, p.start_rank, p.current_rank, p.snapshots]),
+    };
+  }
+
+  function awardInputs(payload) {
+    return {
+      awards: payload.awards,
+      phase: payload.phase,
+      tournament: payload.tournament,
+      dates: [payload.start_iso, payload.end_iso],
+      players: payload.players.map((p) => [p.key, p.profile_icon_id, Boolean(p.eligible)]),
+    };
+  }
+
+  // Live dots on the ladder are kept up to date by updateLiveBadges
+  function ladderInputs(payload) {
+    return payload.players.map((p) => [p.key, p.riot_id, p.profile_icon_id, p.start_rank, p.current_rank]);
+  }
+
   function applyRefresh(nextPayload) {
     if (!nextPayload || !Array.isArray(nextPayload.players)) return;
     if (state.openingJob !== null || state.closingRows.size > 0) {
@@ -3413,14 +3623,16 @@
       return;
     }
 
-    const scrollX = window.scrollX;
-    const scrollY = window.scrollY;
+    const prevPayload = state.payload;
+    const inputsChanged = (pick) =>
+      !prevPayload || !Array.isArray(prevPayload.players) || !sameData(pick(prevPayload), pick(nextPayload));
     let matchScrollTop = 0;
     if (state.expandedKey) {
       const openEntry = state.expandedCache.get(state.expandedKey);
       const scrollEl = openEntry && openEntry.body ? openEntry.body.querySelector(".match-scroll") : null;
       if (scrollEl) matchScrollTop = scrollEl.scrollTop;
     }
+    const focusedEl = document.activeElement;
     const focusDesc = captureFocusDescriptor();
     const prevHovered = state.hoveredKey;
     const prevTip = state.carryTooltip.visible
@@ -3431,22 +3643,21 @@
         }
       : null;
 
-    clearExpandedCache();
     state.payload = nextPayload;
     if (state.expandedKey && !(nextPayload.players || []).some((p) => p.key === state.expandedKey)) {
       state.expandedKey = null;
     }
+    if (prevHovered && !currentPlayer(prevHovered)) setHoveredPlayer(null);
+    keepUnchangedDetails(prevPayload, nextPayload);
 
     renderHeader(nextPayload);
     renderLeaderboard(nextPayload);
-    state.chartRenderFn = () => renderClimbChart(state.payload);
-    renderClimbChart(nextPayload);
-    renderAwards(nextPayload);
-    renderRankLadders(nextPayload);
-
-    if (prevHovered && (nextPayload.players || []).some((p) => p.key === prevHovered)) {
-      state.hoveredKey = null;
-      setHoveredPlayer(prevHovered);
+    if (inputsChanged(chartInputs)) renderClimbChart(nextPayload);
+    if (inputsChanged(awardInputs)) renderAwards(nextPayload);
+    if (inputsChanged(ladderInputs)) {
+      renderRankLadders(nextPayload);
+      const hoveredBtn = state.railBtnMap.get(state.hoveredKey);
+      if (hoveredBtn) hoveredBtn.classList.add("is-hovered");
     }
     if (state.expandedKey && matchScrollTop > 0) {
       const newEntry = state.expandedCache.get(state.expandedKey);
@@ -3454,8 +3665,11 @@
       if (newScrollEl) newScrollEl.scrollTop = matchScrollTop;
     }
 
-    restoreFocusDescriptor(focusDesc);
-    window.scrollTo(scrollX, scrollY);
+    // Moving or rebuilding the focused element drops its focus
+    if (focusedEl && document.activeElement !== focusedEl) {
+      if (focusedEl.isConnected && focusedEl !== document.body) focusedEl.focus({ preventScroll: true });
+      else restoreFocusDescriptor(focusDesc);
+    }
     if (prevTip) {
       const nextPlayer = (nextPayload.players || []).find((p) => p.key === prevTip.key);
       const nextRow = state.rowMap.get(prevTip.key);
@@ -3899,7 +4113,8 @@
           td.colSpan = Math.max(1, cols - 5);
         });
         if (state.payload) {
-          renderClimbChart(state.payload);
+          // The chart scales by itself; only its narrow layout needs a redraw
+          if ((widthNow <= 640) !== state.chartIsNarrow) renderClimbChart(state.payload);
           renderRankLadders(state.payload);
           if (crossedPhone) scheduleDetailsPrebuild(state.payload);
         }
