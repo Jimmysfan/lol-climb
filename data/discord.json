@@ -19,7 +19,8 @@
     "streak:agented15#1501:win:3:NA1_5703058413",
     "rank_change:chimpee#chimp:PLATINUM->GOLD:1797896135",
     "streak:goatteddy#8969:loss:3:NA1_5703103655",
-    "streak:chimpee#chimp:loss:5:NA1_5703103655"
+    "streak:chimpee#chimp:loss:5:NA1_5703103655",
+    "standout:ibg emperor#7600:NA1_5703193016"
   ],
   "players": {
     "firebird#bravo": {
@@ -45,11 +46,13 @@
     "ibg emperor#7600": {
       "ever_ranked": true,
       "last_tier": "BRONZE",
-      "last_rank_display": "Bronze I",
+      "last_rank_display": "Bronze II",
       "last_streak_type": null,
       "last_streak_milestone": null,
       "last_streak_id": null,
-      "seen_games": [],
+      "seen_games": [
+        "NA1_5703193016"
+      ],
       "tier_cooldowns": {}
     },
     "wyattcool#2013": {
