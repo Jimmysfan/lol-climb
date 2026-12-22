@@ -12,6 +12,7 @@ from unittest import mock
 import urllib.error
 
 import discord_posts as dp
+import tracker
 from tracker import get_timezone
 
 
@@ -504,6 +505,73 @@ class DiscordCardLinkTests(unittest.TestCase):
         urls = [e["url"] for e in dp.build_webhook_payload(cards)["embeds"]]
         self.assertEqual(len(set(urls)), 3)
         self.assertTrue(all(u.startswith(dp.SITE_URL) for u in urls))
+
+
+class SplitHistoryTests(unittest.TestCase):
+    """data.json only has the newest 10 games; posts must come out as if it had them all."""
+
+    NOW = 1_798_160_000.0
+
+    def _player(self, key: str, count: int, extra: int = 0) -> dict:
+        total = count + extra
+        games = [
+            make_game(
+                f"{key}_{i}", self.NOW - (total - i) * 600, win=True, lp_change=20,
+                carry_score=9.8 if i % 4 == 0 else 5.0, pentakills=int(i % 9 == 0),
+            )
+            for i in range(total)
+        ][::-1]
+        rank = make_rank("GOLD")
+        return make_player(key, f"{key}#1", wins=total, losses=0, current_streak=total,
+                           start_rank=rank, current_rank=rank, recent_games=games)
+
+    def _post(self, mode: str) -> tuple[list[dict], dict]:
+        sent: list[dict] = []
+        with tempfile.TemporaryDirectory() as tmp:
+            path = lambda name: os.path.join(tmp, name)
+            with open(path("config.json"), "w", encoding="utf-8") as f:
+                json.dump(base_config(), f)
+            for extra, now in ((0, self.NOW - 30000), (12, self.NOW)):
+                site = base_site_data([self._player(f"p{n}", n, extra if n else 0) for n in (0, 3, 10, 11, 60)])
+                site["last_updated"] = str(now)
+                if mode == "full":
+                    tracker.write_json_if_changed(path("data.json"), site)
+                else:
+                    tracker.write_site_files(path("data.json"), site)
+                    if mode == "missing":
+                        os.unlink(path("games.json"))
+                    elif mode == "broken":
+                        with open(path("games.json"), "w", encoding="utf-8") as f:
+                            f.write("{oops")
+                with contextlib.redirect_stdout(io.StringIO()):
+                    code = dp.run_discord_posts(
+                        path("config.json"), path("state.json"), path("data.json"), path("discord.json"),
+                        "https://example.invalid", now, lambda _u, p: (sent.append(p), True)[1], lambda: "16.24.1",
+                    )
+                self.assertEqual(code, 0)
+            with open(path("discord.json"), encoding="utf-8") as f:
+                return sent, json.load(f)
+
+    def test_split_files_give_identical_posts_and_history(self) -> None:
+        full, split = self._post("full"), self._post("split")
+        self.assertEqual(split, full)
+        text = json.dumps(full[0])
+        self.assertIn("72 win streak", text)
+        self.assertIn("+1440 LP since it started.", text)  # 72 games x 20 LP needs the whole list
+        self.assertGreater(len(full[1]["players"]["p60"]["seen_games"]), 10)
+
+    def test_missing_or_broken_games_file_still_posts(self) -> None:
+        missing, broken = self._post("missing"), self._post("broken")
+        self.assertTrue(missing[0])
+        self.assertEqual(broken, missing)
+
+    def test_files_from_different_runs_never_repeat_or_skip(self) -> None:
+        ids = [f"g{i}" for i in range(30)]
+        recent = [{"match_id": m} for m in ids[:10]]
+        for stored, expected in ((ids, ids), (["new"] + ids, ids), (ids[4:], ids), (ids[15:], ids[:10])):
+            site = {"players": [{"key": "a", "recent_games": list(recent), "recent_games_total": 30}]}
+            dp._restore_full_history(site, {"players": {"a": [{"match_id": m} for m in stored]}})
+            self.assertEqual([g["match_id"] for g in site["players"][0]["recent_games"]], expected)
 
 
 if __name__ == "__main__":

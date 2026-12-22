@@ -87,6 +87,11 @@ DEFAULT_PERFORMANCE_GM_LP = 500
 DEFAULT_PERFORMANCE_CHALL_LP = 800
 DEFAULT_PERFORMANCE_MIN_RANKED = 4
 MAX_LOBBY_LOOKUPS_PER_RUN = 8
+SITE_RECENT_GAMES = 10  # Games per player in site/data.json; site/games.json has the rest
+# Saved in state.json for scoring, but neither the site nor discord_posts.py reads them per game
+STATE_ONLY_GAME_KEYS = frozenset(
+    {"cs", "gold_earned", "damage_to_champions", "vision_score", "primary_style", "champ_level"}
+)
 MAX_LOBBY_RETRY_ATTEMPTS = 3
 CARRY_STAT_META: tuple[tuple[str, str], ...] = (
     ("kda", "KDA"),
@@ -659,9 +664,10 @@ def load_json_file(path: str, default: Any = None) -> Any:
         return json.load(f)
 
 
-def write_json_if_changed(path: str, data: Any) -> bool:
+def write_json_if_changed(path: str, data: Any, compact: bool = False) -> bool:
     """Atomically write JSON only if serialized contents differ from existing file."""
-    serialized = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+    layout: dict[str, Any] = {"separators": (",", ":")} if compact else {"indent": 2}
+    serialized = json.dumps(data, ensure_ascii=False, **layout) + "\n"
     if os.path.exists(path):
         try:
             with open(path, "r", encoding="utf-8") as f:
@@ -683,6 +689,50 @@ def write_json_if_changed(path: str, data: Any) -> bool:
             os.unlink(tmp_path)
         raise
     return True
+
+
+def games_json_path(output_path: str) -> str:
+    """games.json always sits next to the site's data.json."""
+    return os.path.join(os.path.dirname(output_path), "games.json")
+
+
+def _site_game(game: dict[str, Any]) -> dict[str, Any]:
+    """Copy of a game without the numbers that only state.json needs."""
+    slim = {k: v for k, v in game.items() if k not in STATE_ONLY_GAME_KEYS}
+    if isinstance(slim.get("opponent"), dict):
+        slim["opponent"] = {k: v for k, v in slim["opponent"].items() if k not in STATE_ONLY_GAME_KEYS}
+    return slim
+
+
+def split_site_payload(payload: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Split the full payload into data.json (newest games only) and games.json (every game)."""
+    players_out: list[dict[str, Any]] = []
+    all_games: dict[str, list[dict[str, Any]]] = {}
+    for player in payload["players"]:
+        games = [_site_game(g) for g in player["recent_games"]]
+        all_games[player["key"]] = games
+        slim: dict[str, Any] = {}
+        for k, v in player.items():
+            if k == "recent_games":
+                slim["recent_games"] = games[:SITE_RECENT_GAMES]
+                slim["recent_games_total"] = len(games)
+            else:
+                slim[k] = v
+        players_out.append(slim)
+    return (
+        {**payload, "players": players_out},
+        {"last_updated": payload["last_updated"], "players": all_games},
+    )
+
+
+def write_site_files(output_path: str, payload: dict[str, Any]) -> bool:
+    """Write games.json and data.json. Returns True if either file changed."""
+    site_data, games_data = split_site_payload(payload)
+    # games.json goes first: if the second write fails, the older data.json still finds
+    # every game it counts in the newer games.json. The other way round, games would be missing.
+    games_changed = write_json_if_changed(games_json_path(output_path), games_data, compact=True)
+    data_changed = write_json_if_changed(output_path, site_data, compact=True)
+    return games_changed or data_changed
 
 
 def _empty_state() -> dict[str, Any]:
@@ -1659,7 +1709,7 @@ def _compute_player_summary(
     min_games = int(config["tournament"]["min_games"])
     eligible = num_games >= min_games
 
-    recent_games = list(reversed(enriched_games))  # every race game; the site shows 10 at a time
+    recent_games = list(reversed(enriched_games))  # every race game; split_site_payload trims data.json
 
     in_game = _normalize_in_game(player_state.get("in_game"), games_map, phase)
 
@@ -1712,8 +1762,6 @@ def _compute_player_summary(
                 "epoch": s["epoch"],
                 "score": s["score"],
                 "display": format_rank(s["tier"], s["division"], s["lp"]),
-                "wins": s["wins"],
-                "losses": s["losses"],
             }
             for s in snapshots
         ],
@@ -2144,7 +2192,7 @@ def run_tracker(
     now_fn: Callable[[tzinfo], datetime] | None = None,
     champion_map_fetcher: Callable[[], dict[int, tuple[str, str]] | None] | None = None,
 ) -> dict[str, Any]:
-    """Run one tracker cycle and return the generated site payload."""
+    """Run one tracker cycle and return the full site payload (every game, before the file split)."""
     config = load_json_file(config_path)
     if not config:
         raise FileNotFoundError(f"Config file not found or empty: {config_path}")
@@ -2169,8 +2217,8 @@ def run_tracker(
     # Once frozen after tournament end, make zero Riot API calls and preserve state.json
     if state.get("frozen"):
         payload = build_site_payload(config, state, now_dt, start_dt, end_dt, "finished")
-        if not os.path.exists(output_path):
-            write_json_if_changed(output_path, payload)
+        if not os.path.exists(output_path) or not os.path.exists(games_json_path(output_path)):
+            write_site_files(output_path, payload)
         return payload
 
     is_final_run = phase == "finished"
@@ -2180,7 +2228,7 @@ def run_tracker(
         state["frozen_at"] = now_dt.isoformat()
         payload = build_site_payload(config, state, now_dt, start_dt, end_dt, phase)
         write_json_if_changed(state_path, state)
-        write_json_if_changed(output_path, payload)
+        write_site_files(output_path, payload)
         return payload
 
     if not api_key:
@@ -2478,7 +2526,7 @@ def run_tracker(
 
     payload = build_site_payload(config, state, now_dt, start_dt, end_dt, phase)
     write_json_if_changed(state_path, state)
-    write_json_if_changed(output_path, payload)
+    write_site_files(output_path, payload)
     return payload
 
 
@@ -2486,7 +2534,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="LoL Climb Race tracker")
     parser.add_argument("--config", default="config.json", help="Path to config.json")
     parser.add_argument("--state", default=os.path.join("data", "state.json"), help="Path to state.json")
-    parser.add_argument("--output", default=os.path.join("site", "data.json"), help="Path to site data.json")
+    parser.add_argument("--output", default=os.path.join("site", "data.json"), help="Path to site data.json (games.json is written next to it)")
     args = parser.parse_args(argv)
 
     api_key = os.environ.get("RIOT_API_KEY", "").strip()

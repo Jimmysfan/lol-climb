@@ -135,6 +135,12 @@ html, body {
   transform: scale(0.97);
 }
 
+/* Until the scores arrive, hide what the table would push down */
+.is-loading .chart-section,
+.is-loading .page-footer {
+  visibility: hidden;
+}
+
 /* Header */
 .page-header {
   position: relative;

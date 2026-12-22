@@ -17,6 +17,7 @@ from tracker import (
     TIER_BASE,
     _rank_boards,
     _window_rank_delta,
+    games_json_path,
     get_timezone,
     load_json_file,
     normalize_ddragon_champion,
@@ -1197,6 +1198,33 @@ def collect_events(
     return [ev for ev in events if ev["id"] not in posted_ids]
 
 
+def _restore_full_history(site_data: dict[str, Any], games_data: Any) -> None:
+    """Put every race game back into recent_games. data.json only carries the newest 10."""
+    all_games = games_data.get("players") if isinstance(games_data, dict) else None
+    if not isinstance(all_games, dict):
+        return
+    for player in site_data.get("players") or []:
+        recent = player.get("recent_games") or []
+        older = all_games.get(player.get("key"))
+        if not recent or not isinstance(older, list) or int(player.get("recent_games_total") or 0) <= len(recent):
+            continue
+        # Join at the oldest game data.json has, so files from different runs never repeat or skip a game
+        last_id = recent[-1].get("match_id") if isinstance(recent[-1], dict) else None
+        for idx, game in enumerate(older):
+            if isinstance(game, dict) and last_id and game.get("match_id") == last_id:
+                player["recent_games"] = recent + older[idx + 1:]
+                break
+
+
+def _load_games_file(site_data_path: str) -> Any:
+    """games.json is optional: without it, posts use the games in data.json."""
+    try:
+        return load_json_file(games_json_path(site_data_path))
+    except (OSError, ValueError):
+        print("site/games.json could not be read; using the games in data.json.")
+        return None
+
+
 def _apply_resend_requests(config: dict[str, Any], discord_state: dict[str, Any]) -> None:
     """Let a card that was recorded as sent go out once more, by listing its id in config discord.resend."""
     discord_cfg = config.get("discord") if isinstance(config.get("discord"), dict) else {}
@@ -1248,6 +1276,7 @@ def run_discord_posts(
     if not isinstance(site_data, dict):
         print("site/data.json not found or invalid; skipping Discord posts.")
         return 0
+    _restore_full_history(site_data, _load_games_file(site_data_path))
 
     state_data = load_json_file(state_path)
     if state_data is not None and not isinstance(state_data, dict):

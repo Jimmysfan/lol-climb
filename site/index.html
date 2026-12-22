@@ -21,18 +21,20 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="17 days. 2 winners. LoL Climb Race">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="preconnect" href="https://ddragon.leagueoflegends.com" crossorigin>
   <link rel="preload" href="./fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <script>
     if (!new URLSearchParams(location.search).has("sample")) {
-      window.raceDataRequest = fetch("./data.json?t=" + Date.now(), { cache: "no-store" });
+      window.raceDataRequest = fetch("./data.json?t=" + Date.now(), {
+        cache: "no-store",
+        signal: window.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined,
+      });
       window.raceDataRequest.catch(() => {});
     }
   </script>
-  <link rel="stylesheet" href="./styles.css?v=22">
-  <script src="./app.js?v=29" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=23">
+  <script src="./app.js?v=30" defer></script>
 </head>
-<body>
+<body class="is-loading">
   <div id="sample-bar" class="sample-bar hidden" role="region" aria-label="Sample data preview">
     <div class="container sample-bar-inner">
       <span class="sample-bar-note">Sample data preview</span>
@@ -63,7 +65,7 @@
           <span id="last-updated" class="last-updated tabular">--</span>
           <button type="button" id="refresh-btn" class="refresh-btn hidden" aria-label="Check for new scores" title="Check for new scores"></button>
         </div>
-        <div id="leader-caption" class="leader-caption hidden"></div>
+        <div id="leader-caption" class="leader-caption">&nbsp;</div>
       </div>
     </div>
   </header>
@@ -142,5 +144,31 @@
   </footer>
 
   <div id="carry-tooltip" class="carry-tooltip hidden" role="tooltip"></div>
+  <script>
+    // Saves the site's files for the next visit (see sw.js). Runs last so it never slows this one.
+    if ("serviceWorker" in navigator) {
+      // The browser only lists 250 loaded files by default, which the icons can exceed.
+      performance.setResourceTimingBufferSize(1000);
+      window.addEventListener("load", () => {
+        const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 500));
+        const loadedBySelf = !navigator.serviceWorker.controller;
+        setTimeout(() => idle(() => {
+          navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
+            .then(() => navigator.serviceWorker.ready)
+            .then((reg) => {
+              const files = loadedBySelf ? performance.getEntriesByType("resource") : [];
+              reg.active.postMessage({
+                type: "page-idle",
+                page: location.href.split("#")[0],
+                used: files.filter((f) => !(f.responseStatus >= 400)).map((f) => f.name),
+              });
+              // Browsers skip this check on some visits. Asking makes sure sw.js can be turned off.
+              return loadedBySelf ? undefined : reg.update();
+            })
+            .catch(() => {});
+        }), 2000);
+      });
+    }
+  </script>
 </body>
 </html>

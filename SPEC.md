@@ -30,7 +30,9 @@ Riot IDs contain spaces, so URL-encode the name and tag separately.
 
 - `tracker.py`: Python 3, standard library only. Pulls data, computes scores, writes JSON.
 - `data/state.json`: saved history (rank snapshots, processed games). Committed back to the repo by the workflow.
-- `site/`: static HTML, CSS and plain JavaScript, no build step. Reads `site/data.json`.
+- `site/`: static HTML, CSS and plain JavaScript, no build step. Reads `site/data.json`, and `site/games.json` on demand.
+- `site/data.json` (compact JSON): everything the page needs to draw, with `players[i].recent_games` holding only the newest 10 games and `players[i].recent_games_total` the full count.
+- `site/games.json` (compact JSON): `{"last_updated": <same as data.json>, "players": {<key>: [every race game, newest first]}}`. The site loads it when someone presses "Show more"; `discord_posts.py` reads it for the full history and falls back to `data.json` if it is missing.
 - `.github/workflows/update.yml`: runs at minutes 7 and 37 of every hour, plus a manual "Run workflow" button. It runs the tracker, commits changed data, then deploys `site/` to GitHub Pages.
   - Use `actions/checkout@v7`, `configure-pages@v6`, `upload-pages-artifact@v5`, `deploy-pages@v5`.
   - Deploy Pages from this workflow. Do not rely on a branch push to trigger it.

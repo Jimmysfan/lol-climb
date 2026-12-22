@@ -2371,6 +2371,58 @@ class TrackerTests(unittest.TestCase):
         self.assertIn('if (r < 4) return "score-warn";', app_js)
         self.assertRegex(index_html, r"\./app\.js\?v=\d+")
 
+class SiteFileSplitTests(unittest.TestCase):
+    def _payload(self) -> dict:
+        def game(i: int) -> dict:
+            return {"match_id": f"M{i}", "kills": i, "cs": 200, "champ_level": 15,
+                    "opponent": {"champion": "Ahri", "champ_level": 14, "primary_style": 8000}}
+        return {"last_updated": "2026-12-21T12:00:00-06:00", "phase": "active", "players": [
+            {"key": f"p{n}", "recent_games": [game(i) for i in range(n, 0, -1)], "net_lp": 1}
+            for n in (0, 3, 10, 11, 60)
+        ]}
+
+    def test_split_shape_and_input_untouched(self) -> None:
+        payload = self._payload()
+        site, games = tracker.split_site_payload(payload)
+        self.assertEqual(payload, self._payload())
+        self.assertEqual(games["last_updated"], site["last_updated"])
+        for p, n in zip(site["players"], (0, 3, 10, 11, 60)):
+            self.assertEqual(p["recent_games_total"], n)
+            self.assertEqual(len(p["recent_games"]), min(n, 10))
+            self.assertEqual([g["match_id"] for g in games["players"][p["key"]]], [f"M{i}" for i in range(n, 0, -1)])
+            self.assertEqual(p["recent_games"], games["players"][p["key"]][:10])
+        self.assertEqual(games["players"]["p3"][0], {"match_id": "M3", "kills": 3, "opponent": {"champion": "Ahri"}})
+
+    def test_files_are_compact_and_only_written_on_change(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out = os.path.join(tmp, "data.json")
+            self.assertTrue(tracker.write_site_files(out, self._payload()))
+            self.assertFalse(tracker.write_site_files(out, self._payload()))
+            for name in ("data.json", "games.json"):
+                with open(os.path.join(tmp, name), encoding="utf-8") as f:
+                    raw = f.read()
+                self.assertEqual(raw, json.dumps(json.loads(raw), separators=(",", ":"), ensure_ascii=False) + "\n")
+            state = os.path.join(tmp, "state.json")
+            tracker.write_json_if_changed(state, {"a": [1]})
+            with open(state, encoding="utf-8") as f:
+                self.assertEqual(f.read(), '{\n  "a": [\n    1\n  ]\n}\n')
+
+    def test_failed_data_write_leaves_games_file_ahead(self) -> None:
+        real = tracker.write_json_if_changed
+
+        def flaky(path: str, data: object, compact: bool = False) -> bool:
+            if path.endswith("data.json"):
+                raise OSError("disk full")
+            return real(path, data, compact)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out = os.path.join(tmp, "data.json")
+            with mock.patch.object(tracker, "write_json_if_changed", flaky), self.assertRaises(OSError):
+                tracker.write_site_files(out, self._payload())
+            self.assertTrue(os.path.exists(os.path.join(tmp, "games.json")))
+            self.assertFalse(os.path.exists(out))
+
+
 if __name__ == "__main__":
     unittest.main()
 

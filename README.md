@@ -3,7 +3,7 @@
 Automated two-week League of Legends Solo/Duo climbing tournament tracker powered by Python 3 (standard library only), GitHub Actions, and GitHub Pages.
 
 - Updates automatically on the schedule set at cron-job.org, right after any change to the site or tracker is pushed, and from the manual **Run workflow** button.
-- Stores rank history and processed games in `data/state.json` and writes the website payload to `site/data.json`.
+- Stores rank history and processed games in `data/state.json` and writes the website payload to `site/data.json` (scores plus each player's newest 10 games) and `site/games.json` (every race game, loaded only when someone presses "Show more").
 - Deploys `site/` to GitHub Pages.
 
 ---
@@ -85,7 +85,7 @@ If you are using a 24-hour Riot development key, it will expire once a day. When
 
 - The **Update LoL Climb Race** workflow fails with a red **X** and an error message:
   `Riot API key is invalid or expired. Replace RIOT_API_KEY in GitHub repository secrets and re-run.`
-- **Your saved rank history (`data/state.json`) and website (`site/data.json`) are left completely untouched.**
+- **Your saved rank history (`data/state.json`) and website (`site/data.json`, `site/games.json`) are left completely untouched.**
 
 To replace the key:
 
@@ -107,7 +107,7 @@ To replace the key:
   - `http://localhost:8000/?sample=warmup`
   - `http://localhost:8000/?sample=active`
   - `http://localhost:8000/?sample=finished`
-- **Run unit tests** (uses an in-memory fake Riot API; never touches `data/state.json` or `site/data.json`):
+- **Run unit tests** (uses an in-memory fake Riot API; never touches `data/state.json`, `site/data.json` or `site/games.json`):
   ```powershell
   python -m unittest discover -s tests -v
   ```

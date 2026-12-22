@@ -50,6 +50,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/state.json site/data.json
+          if [ -f site/games.json ]; then git add site/games.json; fi
           if git diff --cached --quiet; then
             echo "No data changes to commit."
           else

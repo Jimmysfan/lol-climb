@@ -1,7 +1,11 @@
 (function () {
   "use strict";
 
+  const DDRAGON_HOST = "https://ddragon.leagueoflegends.com";
   const FALLBACK_DDRAGON = "16.24.1";
+  // Every icon in use is saved in ./img/dd, so a normal visit never contacts Riot's image host.
+  // These are the profile icons saved there. Any other one is loaded straight from Riot.
+  const LOCAL_PROFILE_ICONS = new Set([907, 3539, 3592, 3804, 6071, 6379, 6934, 7241, 7249]);
   const TIER_BANDS = [
     { name: "Iron", min: 0, max: 400, color: "#7a7572" },
     { name: "Bronze", min: 400, max: 800, color: "#b0744f" },
@@ -73,8 +77,7 @@
     visibleCols: 13,
     lastWindowWidth: window.innerWidth,
     lastWindowHeight: window.innerHeight,
-    hasDdragonCache: false,
-    ddragonReady: false,
+    missingIcons: new Set(), // "type/id" of icons that are not in ./img/dd but load from Riot
     lastTimeLeftText: "",
     lastUpdatedText: "",
     activePayload: null,
@@ -83,6 +86,8 @@
     isSampleMode: false,
     refreshTimer: null,
     refreshInFlight: false,
+    manualInFlight: false,
+    raceDataTag: null, // ETag and Last-Modified of the last data.json we downloaded
     lastCheckAt: 0,
     lastManualClickAt: 0,
     refreshStatusText: "",
@@ -190,57 +195,97 @@
     }
   }
 
+  function riotIconUrl(type, id) {
+    const versioned = `${DDRAGON_HOST}/cdn/${state.ddragonVersion}/img`;
+    if (type === "profile") return `${versioned}/profileicon/${encodeURIComponent(id)}.png`;
+    if (type === "champion") return `${versioned}/champion/${encodeURIComponent(id)}.png`;
+    if (type === "item") return `${versioned}/item/${encodeURIComponent(id)}.png`;
+    if (type === "spell") {
+      const file = state.spellMap.get(Number(id));
+      return file ? `${versioned}/spell/${encodeURIComponent(file)}` : null;
+    }
+    const rel = state.runeMap.get(Number(id));
+    return rel ? `${DDRAGON_HOST}/cdn/img/${rel}` : null;
+  }
+
+  function iconUrl(type, id) {
+    const isLocal = type === "profile"
+      ? LOCAL_PROFILE_ICONS.has(Number(id))
+      : !state.missingIcons.has(`${type}/${id}`);
+    return isLocal ? `./img/dd/${type}/${encodeURIComponent(id)}.webp` : riotIconUrl(type, id);
+  }
+
+  function championFileName(champ) {
+    return champ === "FiddleSticks" ? "Fiddlesticks" : champ;
+  }
+
   function profileIconUrl(iconId) {
-    if (iconId === null || iconId === undefined) return null;
-    return `https://ddragon.leagueoflegends.com/cdn/${state.ddragonVersion}/img/profileicon/${encodeURIComponent(iconId)}.png`;
+    return iconId === null || iconId === undefined ? null : iconUrl("profile", iconId);
   }
 
   function championIconUrl(champ) {
-    const norm = champ === "FiddleSticks" ? "Fiddlesticks" : champ;
-    return `https://ddragon.leagueoflegends.com/cdn/${state.ddragonVersion}/img/champion/${encodeURIComponent(norm)}.png`;
+    return champ ? iconUrl("champion", championFileName(champ)) : null;
   }
 
   function itemIconUrl(itemId) {
-    if (!itemId || Number(itemId) <= 0) return null;
-    return `https://ddragon.leagueoflegends.com/cdn/${state.ddragonVersion}/img/item/${encodeURIComponent(itemId)}.png`;
+    return Number(itemId) > 0 ? iconUrl("item", itemId) : null;
   }
 
   function spellIconUrl(spellId) {
-    const file = state.spellMap.get(Number(spellId));
-    if (!file) return null;
-    return `https://ddragon.leagueoflegends.com/cdn/${state.ddragonVersion}/img/spell/${encodeURIComponent(file)}`;
+    return Number(spellId) > 0 ? iconUrl("spell", spellId) : null;
   }
 
   function runeIconUrl(runeId) {
-    const rel = state.runeMap.get(Number(runeId));
-    if (!rel) return null;
-    return `https://ddragon.leagueoflegends.com/cdn/img/${rel}`;
+    return Number(runeId) > 0 ? iconUrl("rune", runeId) : null;
+  }
+
+  // When an icon fails to load, try Riot's copy once. showEmpty puts the letter (or nothing)
+  // in its place, and showIcon puts the image back when there is another copy to try.
+  function useRiotIconOnError(img, meta, showEmpty, showIcon) {
+    const srcAttr = img instanceof SVGElement ? "href" : "src";
+    let tried = false;
+    img.addEventListener("error", async () => {
+      showEmpty();
+      if (tried || !meta) return;
+      tried = true;
+      await loadDdragonAssets();
+      const id = meta.type === "champion" ? championFileName(meta.id) : meta.id;
+      const url = riotIconUrl(meta.type, id);
+      if (!url || url === img.getAttribute(srcAttr)) return;
+      img.addEventListener("load", () => state.missingIcons.add(`${meta.type}/${id}`), { once: true });
+      img.setAttribute(srcAttr, url);
+      showIcon();
+    });
+  }
+
+  // The board's icons (and other copies of the same files) are drawn together with their row,
+  // so nothing pops in when rows are rebuilt. Hidden columns and match icons wait until visible.
+  function setIconLoading(img, className) {
+    const isTopIcon =
+      className === "avatar-circle" ||
+      className === "avatar-role-icon" ||
+      className === "rail-player-avatar" ||
+      className === "award-avatar" ||
+      (className === "champ-portrait" && window.innerWidth > 990);
+    img.loading = isTopIcon ? "eager" : "lazy";
+    img.decoding = isTopIcon ? "sync" : "async";
+    if (className === "avatar-circle") img.fetchPriority = "high";
   }
 
   function createAvatarImg(src, altText, fallbackLetter, className, sizePx, ddMeta) {
     const wrap = el("span", className);
-    if (ddMeta && ddMeta.type) {
-      wrap.dataset.ddType = ddMeta.type;
-      wrap.dataset.ddId = String(ddMeta.id || "");
-      wrap.dataset.ddSize = String(sizePx);
-      wrap.dataset.ddAlt = String(altText || "");
-      wrap.dataset.ddFallback = String(fallbackLetter || "");
-    }
+    const showLetter = () => { wrap.textContent = fallbackLetter; };
     if (!src) {
-      wrap.textContent = fallbackLetter;
+      showLetter();
       return wrap;
     }
     const img = document.createElement("img");
-    img.src = src;
+    setIconLoading(img, className);
     img.alt = altText;
     img.width = sizePx;
     img.height = sizePx;
-    img.loading = "lazy";
-    img.decoding = "async";
-    img.addEventListener("error", () => {
-      clearNode(wrap);
-      wrap.textContent = fallbackLetter;
-    });
+    useRiotIconOnError(img, ddMeta, showLetter, () => wrap.replaceChildren(img));
+    img.src = src;
     wrap.appendChild(img);
     return wrap;
   }
@@ -253,7 +298,7 @@
     img.className = "aegis-icon";
     img.width = sz;
     img.height = sz;
-    img.decoding = "async";
+    img.decoding = "sync";
     img.addEventListener("error", () => img.remove());
     return img;
   }
@@ -264,14 +309,13 @@
     const sz = sizePx || 14;
     const label = ROLE_LABELS[key] || key;
     const img = document.createElement("img");
+    setIconLoading(img, className);
     img.src = `./img/${ROLE_ICON_FILES[key]}`;
     img.alt = label;
     img.title = label;
     if (className) img.className = className;
     img.width = sz;
     img.height = sz;
-    img.loading = "lazy";
-    img.decoding = "async";
     img.addEventListener("error", () => img.remove());
     return img;
   }
@@ -551,7 +595,7 @@
     const sz = sizePx || 24;
     img.width = sz;
     img.height = sz;
-    img.decoding = "async";
+    img.decoding = "sync";
     img.addEventListener("error", () => img.remove());
     return img;
   }
@@ -696,7 +740,7 @@
 
     const topChamp = leader && Array.isArray(leader.top_champions) && leader.top_champions[0] ? leader.top_champions[0] : null;
     const rawSplash = topChamp && topChamp.ddragon_champion
-      ? (topChamp.ddragon_champion === "FiddleSticks" ? "Fiddlesticks" : String(topChamp.ddragon_champion))
+      ? championFileName(String(topChamp.ddragon_champion))
       : "";
     const validSplash = CHAMP_SPLASH_RE.test(rawSplash) ? rawSplash : "";
 
@@ -741,14 +785,20 @@
       img.addEventListener("load", () => {
         if (state.headerArtKey === desiredKey) img.classList.add("is-loaded");
       });
+      const riotUrl = `${DDRAGON_HOST}/cdn/img/champion/splash/${encodeURIComponent(champId)}_0.jpg`;
       img.addEventListener("error", () => {
         if (state.headerArtKey !== desiredKey) return;
+        if (img.src !== riotUrl) {
+          img.src = riotUrl;
+          return;
+        }
         captionEl.textContent = "";
         captionEl.classList.add("hidden");
         if (champId !== PLACEHOLDER_CHAMP) showSplash(PLACEHOLDER_CHAMP);
         else showCrestFallback(fallbackTier);
       });
-      img.src = `https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${encodeURIComponent(champId)}_0.jpg`;
+      img.fetchPriority = "low";
+      img.src = `./img/dd/splash/${encodeURIComponent(champId)}.webp`;
       stage.appendChild(img);
       stage.appendChild(el("div", "header-art-fade"));
       backdrop.appendChild(stage);
@@ -929,21 +979,15 @@
 
     orderedIds.forEach((id, idx) => {
       const slot = el("div", "item-slot");
-      if (id > 0) {
-        slot.dataset.ddType = "item";
-        slot.dataset.ddId = String(id);
-        slot.dataset.ddAlt = idx === 3 ? `Trinket ${id}` : (idx === 7 ? `Role quest item ${id}` : `Item ${id}`);
-      }
       const url = itemIconUrl(id);
       if (url) {
         const img = document.createElement("img");
-        img.src = url;
+        setIconLoading(img, "item-slot");
         img.alt = idx === 3 ? `Trinket ${id}` : (idx === 7 ? `Role quest item ${id}` : `Item ${id}`);
         img.width = 22;
         img.height = 22;
-        img.loading = "lazy";
-        img.decoding = "async";
-        img.addEventListener("error", () => img.remove());
+        useRiotIconOnError(img, { type: "item", id }, () => img.remove(), () => slot.appendChild(img));
+        img.src = url;
         slot.appendChild(img);
       }
       grid.appendChild(slot);
@@ -1356,6 +1400,59 @@
     return heads.filter((th) => getComputedStyle(th).display !== "none").length || 13;
   }
 
+  // data.json only carries each player's newest 10 games. games.json has all of them and is
+  // fetched when someone asks for more. One request is shared until newer scores arrive.
+  const gamesCache = { file: null, request: null, retry: false };
+
+  function loadGamesFile() {
+    const stamp = (state.payload && state.payload.last_updated) || "";
+    if (gamesCache.request && gamesCache.request.stamp === stamp) return gamesCache.request.promise;
+    const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 15000) : null;
+    // A retry needs its own address, so a bad or outdated copy is not handed out again
+    const url = `./games.json?t=${encodeURIComponent(stamp)}${gamesCache.retry ? `&r=${Date.now()}` : ""}`;
+    const request = { stamp, promise: null };
+    gamesCache.request = request;
+    request.promise = fetch(url, { signal: ctrl ? ctrl.signal : undefined })
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((json) => {
+        if (!json || !json.players) throw new Error("Invalid data");
+        // Requests can finish out of order: never swap a newer file for an older one
+        const haveMs = Date.parse((gamesCache.file && gamesCache.file.last_updated) || "");
+        if (!(Date.parse(json.last_updated || "") < haveMs)) gamesCache.file = json;
+      })
+      .catch((err) => {
+        forgetGamesRequest(request);
+        throw err;
+      })
+      .finally(() => { if (timer) clearTimeout(timer); });
+    return request.promise;
+  }
+
+  function forgetGamesRequest(request) {
+    if (gamesCache.request === request) gamesCache.request = null;
+    gamesCache.retry = true;
+  }
+
+  // Every race game of a player, or null while the older ones are not loaded. The lists are
+  // joined at the oldest game data.json has, so two files from different updates can never
+  // repeat or skip a game. The total must match too.
+  function getAllGames(player) {
+    const recent = player.recent_games || [];
+    const total = Number(player.recent_games_total || 0);
+    if (total <= recent.length) return recent;
+    const list = gamesCache.file && gamesCache.file.players[player.key];
+    if (!Array.isArray(list) || recent.length === 0) return null;
+    const lastId = recent[recent.length - 1].match_id;
+    const at = list.findIndex((g) => g.match_id === lastId);
+    if (at < 0) return null;
+    const all = recent.concat(list.slice(at + 1));
+    return all.length === total ? all : null;
+  }
+
   function buildExpandedRow(player, colCount, payload, startOpen) {
     const tr = el("tr", "expanded-row");
     tr.dataset.playerKey = player.key;
@@ -1368,10 +1465,10 @@
     const body = el("div", "expanded-body");
     const nowMs = getReferenceNowMs(payload);
     const isPhone = window.innerWidth <= 768;
-    const allGames = player.recent_games || [];
+    const recentGames = player.recent_games || [];
 
     // Scrollable match list
-    if (allGames.length === 0) {
+    if (recentGames.length === 0) {
       body.appendChild(el("div", "match-muted", "No games played yet"));
     } else {
       const scroll = el("div", "match-scroll");
@@ -1455,30 +1552,79 @@
       // player so an auto-refresh or re-open keeps what was already opened.
       const PAGE = 10;
       if (!state.gamesShown) state.gamesShown = new Map();
-      let shown = Math.min(allGames.length, Math.max(PAGE, state.gamesShown.get(player.key) || PAGE));
-      allGames.slice(0, shown).forEach(renderGame);
+      const isSplit = Number(player.recent_games_total || 0) > recentGames.length;
+      const total = isSplit ? Number(player.recent_games_total) : recentGames.length;
+      const wanted = Math.min(total, Math.max(PAGE, state.gamesShown.get(player.key) || PAGE));
+      let games = getAllGames(player) || recentGames;
+      let gamesFrom = gamesCache.file;
+      let shown = Math.min(games.length, wanted);
+      games.slice(0, shown).forEach(renderGame);
       body.appendChild(scroll);
 
-      if (allGames.length > shown) {
+      if (total > shown) {
         const moreBtn = el("button", "match-more-btn");
         moreBtn.type = "button";
         const setLabel = () => {
-          const left = allGames.length - shown;
+          const left = total - shown;
           moreBtn.textContent = `Show more (${left} ${left === 1 ? "game" : "games"} left)`;
         };
         setLabel();
-        moreBtn.addEventListener("click", (ev) => {
-          ev.stopPropagation();
-          const next = allGames.slice(shown, shown + PAGE);
-          next.forEach(renderGame);
-          shown += next.length;
-          state.gamesShown.set(player.key, shown);
-          if (shown >= allGames.length) {
+        const showUpTo = (count) => {
+          games.slice(shown, count).forEach(renderGame);
+          shown = Math.max(shown, Math.min(games.length, count));
+          if (shown >= total) {
             moreBtn.remove();
           } else {
             setLabel();
           }
+        };
+        let loading = false;
+        const loadAndShowUpTo = (count) => {
+          loading = true;
+          moreBtn.setAttribute("aria-busy", "true");
+          const pending = loadGamesFile();
+          const request = gamesCache.request;
+          pending.catch(() => {}).then(() => {
+            loading = false;
+            moreBtn.removeAttribute("aria-busy");
+            const all = getAllGames(player);
+            if (!all) {
+              // Still not complete: the button stays, and the next press asks again
+              forgetGamesRequest(request);
+              return;
+            }
+            if (gamesCache.file !== gamesFrom && shown > recentGames.length) {
+              // Older rows came from the previous file: draw them again with the new details
+              while (scroll.children.length > recentGames.length) scroll.lastChild.remove();
+              shown = recentGames.length;
+            }
+            games = all;
+            gamesFrom = gamesCache.file;
+            showUpTo(count);
+            const entry = state.expandedCache.get(player.key);
+            if (entry && entry.body === body) entry.measuredHeight = null;
+          });
+        };
+        moreBtn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          if (loading) return;
+          const count = Math.min(total, shown + PAGE);
+          // Saved right away, so a refresh in the middle of loading still opens this many
+          state.gamesShown.set(player.key, count);
+          if (isSplit) {
+            loadAndShowUpTo(count);
+          } else {
+            showUpTo(count);
+          }
         });
+        if (isSplit) {
+          // Start loading as soon as the button is pointed at or touched, so the press feels instant
+          const prefetch = () => { loadGamesFile().catch(() => {}); };
+          moreBtn.addEventListener("pointerenter", prefetch);
+          moreBtn.addEventListener("touchstart", prefetch, { passive: true });
+          // An earlier press opened more than data.json has, and the older games are not here yet
+          if (wanted > shown) loadAndShowUpTo(wanted);
+        }
         body.appendChild(moreBtn);
       }
     }
@@ -1567,24 +1713,27 @@
   function preloadPlayerDetailsIcons(player) {
     if (!player || state.preloadedIconKeys.has(player.key)) return;
     state.preloadedIconKeys.add(player.key);
-    const games = player.recent_games || [];
-    for (let i = 0; i < games.length; i++) {
-      const g = games[i];
-      preloadUrl(championIconUrl(g.ddragon_champion || g.champion || ""));
-      (g.summoner_spells || []).forEach((s) => preloadUrl(spellIconUrl(s)));
-      preloadUrl(runeIconUrl(g.keystone_rune));
-      preloadUrl(runeIconUrl(g.secondary_style));
-      (g.items || []).forEach((id) => preloadUrl(itemIconUrl(id)));
-      if (g.role_bound_item) preloadUrl(itemIconUrl(g.role_bound_item));
-      if (g.opponent) {
-        if (g.opponent.champion) preloadUrl(championIconUrl(g.opponent.ddragon_champion || g.opponent.champion));
-        (g.opponent.summoner_spells || []).forEach((s) => preloadUrl(spellIconUrl(s)));
-        preloadUrl(runeIconUrl(g.opponent.keystone_rune));
-        preloadUrl(runeIconUrl(g.opponent.secondary_style));
-        (g.opponent.items || []).forEach((id) => preloadUrl(itemIconUrl(id)));
-        if (g.opponent.role_bound_item) preloadUrl(itemIconUrl(g.opponent.role_bound_item));
+    // Only what opening the row shows: the first page of games, and the shorter phone layout
+    const isPhone = window.innerWidth <= 768;
+    const preloadItems = (side) => {
+      (side.items || []).concat(side.role_bound_item).forEach((id) => preloadUrl(itemIconUrl(id)));
+    };
+    const preloadSpellsAndRunes = (side) => {
+      (side.summoner_spells || []).forEach((id) => preloadUrl(spellIconUrl(id)));
+      preloadUrl(runeIconUrl(side.keystone_rune));
+      preloadUrl(runeIconUrl(side.secondary_style));
+    };
+    (player.recent_games || []).slice(0, 10).forEach((g) => {
+      preloadUrl(championIconUrl(g.ddragon_champion || g.champion));
+      preloadItems(g);
+      if (!isPhone) preloadSpellsAndRunes(g);
+      if (!g.opponent) return;
+      preloadUrl(championIconUrl(g.opponent.ddragon_champion || g.opponent.champion));
+      if (!isPhone) {
+        preloadItems(g.opponent);
+        preloadSpellsAndRunes(g.opponent);
       }
-    }
+    });
   }
 
   function cleanupExpandedAnimations() {
@@ -2502,18 +2651,22 @@
       defs.appendChild(clip);
 
       grp.appendChild(svgEl("circle", { cx: labelX + 9, cy: lbl.y, r: 9, fill: "#232327" }));
-      const iconUrl = profileIconUrl(lbl.player.profile_icon_id);
-      if (iconUrl) {
+      const avatarUrl = profileIconUrl(lbl.player.profile_icon_id);
+      if (avatarUrl) {
         const imgEl = svgEl("image", {
-          href: iconUrl,
+          href: avatarUrl,
           x: labelX,
           y: lbl.y - 9,
           width: 18,
           height: 18,
           "clip-path": `url(#${clipId})`,
         });
-        imgEl.dataset.ddType = "profile-svg";
-        imgEl.dataset.ddId = String(lbl.player.profile_icon_id);
+        useRiotIconOnError(
+          imgEl,
+          { type: "profile", id: lbl.player.profile_icon_id },
+          () => imgEl.remove(),
+          () => grp.appendChild(imgEl)
+        );
         grp.appendChild(imgEl);
       } else {
         const initTxt = svgEl("text", {
@@ -3059,6 +3212,7 @@
   }
 
   function renderAll(payload) {
+    document.body.classList.remove("is-loading");
     hideCarryTooltip();
     state.pendingRefreshPayload = null;
     clearExpandedCache();
@@ -3086,12 +3240,115 @@
   }
 
   // GitHub's servers keep copies of data.json for up to 10 minutes. A unique address skips
-  // those copies, so the newest published scores always come back.
-  function fetchFreshData(timeoutMs) {
-    const ctrl = typeof AbortController === "function" ? new AbortController() : null;
-    const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs || 8000) : null;
-    return fetch(`./data.json?t=${Date.now()}`, { cache: "no-store", signal: ctrl ? ctrl.signal : undefined })
-      .finally(() => { if (timer) clearTimeout(timer); });
+  // those copies, so the newest published scores always come back. The time limit covers
+  // reading the answer too, so a stalled connection can't block later checks.
+  async function requestRaceData(method, timeoutMs, readResponse) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    try {
+      const res = await fetch(`./data.json?t=${Date.now()}`, { method, cache: "no-store", signal: ctrl.signal });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await readResponse(res);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function readVersionTag(res) {
+    const etag = (res.headers.get("etag") || "").replace(/^W\//, "");
+    const modified = res.headers.get("last-modified") || "";
+    return etag || modified ? `${etag} ${modified}` : null;
+  }
+
+  async function readRaceData(res) {
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const text = await res.text();
+    const json = JSON.parse(text);
+    if (!json || !Array.isArray(json.players)) throw new Error("Invalid data");
+    state.raceDataTag = readVersionTag(res);
+    return { json, text };
+  }
+
+  // Asks only for the headers, which is far smaller than the scores. Any doubt counts as new.
+  async function hasNewRaceData() {
+    if (!state.payload || !state.raceDataTag) return true;
+    try {
+      const tag = await requestRaceData("HEAD", 8000, readVersionTag);
+      return !tag || tag !== state.raceDataTag;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  // Only move forward: a GitHub server can briefly hand out an older copy
+  function acceptRaceData(result) {
+    const current = state.pendingRefreshPayload || state.payload;
+    const currentMs = Date.parse((current && current.last_updated) || "");
+    const nextMs = Date.parse(result.json.last_updated || "");
+    if (!current) {
+      showFirstRaceData(result.json);
+    } else if (Number.isNaN(currentMs) || nextMs > currentMs) {
+      applyRefresh(result.json);
+    } else if (nextMs !== currentMs) {
+      return;
+    }
+    saveRaceData(result);
+  }
+
+  function showFirstRaceData(payload) {
+    hideLoadError();
+    try {
+      renderAll(payload);
+    } catch (err) {
+      state.payload = null;
+      throw err;
+    }
+  }
+
+  // The last scores are kept in the browser so the next visit shows them at once, while the
+  // newest ones download. First line: when they were saved. After it: data.json as it came.
+  const SAVED_RACE_KEY = "lol_climb_race_v1";
+  const SAVED_RACE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
+  function readSavedRace() {
+    const raw = localStorage.getItem(SAVED_RACE_KEY);
+    if (!raw) return null;
+    const cut = raw.indexOf("\n");
+    return { meta: JSON.parse(raw.slice(0, cut)), text: raw.slice(cut + 1) };
+  }
+
+  function saveRaceData(result) {
+    const meta = JSON.stringify({ saved_at: Date.now(), last_updated: result.json.last_updated });
+    const write = () => {
+      try {
+        let saved = null;
+        try {
+          saved = readSavedRace();
+        } catch (_) {
+          // Unreadable: replace it
+        }
+        // Another tab may have saved newer scores in the meantime
+        if (saved && Date.parse(saved.meta.last_updated) > Date.parse(result.json.last_updated)) return;
+        localStorage.setItem(SAVED_RACE_KEY, `${meta}\n${result.text}`);
+      } catch (_) {
+        // Ignore storage quota or private mode errors
+      }
+    };
+    if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(write, { timeout: 5000 });
+    else setTimeout(write, 1000);
+  }
+
+  function showSavedRace() {
+    try {
+      const saved = readSavedRace();
+      if (!saved) return;
+      const ageMs = Date.now() - saved.meta.saved_at;
+      if (!(ageMs >= 0 && ageMs < SAVED_RACE_MAX_AGE_MS)) return;
+      const payload = JSON.parse(saved.text);
+      if (Array.isArray(payload.players) && !payload.is_sample) showFirstRaceData(payload);
+    } catch (_) {
+      // Blocked or damaged storage: the download fills the page instead
+    }
   }
 
   function flushPendingRefresh() {
@@ -3246,7 +3503,8 @@
 
   async function checkForNewScores(options) {
     const manual = Boolean(options && options.manual);
-    if (state.isSampleMode || state.refreshInFlight) return;
+    // The button always downloads, even while an automatic check is running
+    if (state.isSampleMode || (manual ? state.manualInFlight : state.refreshInFlight)) return;
     const now = Date.now();
     if (manual && now - state.lastManualClickAt < 2000) {
       setRefreshStatus("Just checked");
@@ -3257,28 +3515,22 @@
       triggerRefreshSpin();
     }
 
-    state.refreshInFlight = true;
+    const inFlightKey = manual ? "manualInFlight" : "refreshInFlight";
+    const shownUpdate = () => {
+      const shown = state.pendingRefreshPayload || state.payload;
+      return shown ? shown.last_updated : null;
+    };
+    const before = shownUpdate();
+    state[inFlightKey] = true;
     state.lastCheckAt = now;
     try {
-      const res = await fetchFreshData(8000);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const nextData = await res.json();
-      if (!nextData || !Array.isArray(nextData.players)) {
-        throw new Error("Invalid data");
-      }
-      // Only move forward: a GitHub server can briefly hand out an older copy
-      const prevMs = Date.parse((state.payload && state.payload.last_updated) || "");
-      const nextMs = Date.parse(nextData.last_updated || "");
-      if (Number.isNaN(prevMs) || (!Number.isNaN(nextMs) && nextMs > prevMs)) {
-        applyRefresh(nextData);
-        if (manual) setRefreshStatus("Scores updated");
-      } else if (manual) {
-        setRefreshStatus("No new games yet");
-      }
+      if (!manual && !(await hasNewRaceData())) return;
+      acceptRaceData(await requestRaceData("GET", 8000, readRaceData));
+      if (manual) setRefreshStatus(shownUpdate() === before ? "No new games yet" : "Scores updated");
     } catch (_) {
       if (manual) setRefreshStatus("Couldn't check, try again");
     } finally {
-      state.refreshInFlight = false;
+      state[inFlightKey] = false;
     }
   }
 
@@ -3317,6 +3569,7 @@
   }
 
   function showLoadError(message, onRetry) {
+    document.body.classList.remove("is-loading");
     const shellEl = document.getElementById("content-shell");
     const mainEl = document.getElementById("main-content");
     const sampleBar = document.getElementById("sample-bar");
@@ -3347,9 +3600,9 @@
   function loadCachedDdragon() {
     try {
       const raw = localStorage.getItem(DD_CACHE_KEY);
-      if (!raw) return false;
+      if (!raw) return;
       const parsed = JSON.parse(raw);
-      if (!parsed || typeof parsed.version !== "string" || !parsed.version) return false;
+      if (!parsed || typeof parsed.version !== "string" || !parsed.version) return;
       state.ddragonVersion = parsed.version;
       if (Array.isArray(parsed.spells)) {
         state.spellMap = new Map(parsed.spells);
@@ -3357,10 +3610,8 @@
       if (Array.isArray(parsed.runes)) {
         state.runeMap = new Map(parsed.runes);
       }
-      state.hasDdragonCache = state.spellMap.size > 0 && state.runeMap.size > 0;
-      return state.hasDdragonCache;
     } catch (_) {
-      return false;
+      // Ignore blocked or damaged storage
     }
   }
 
@@ -3379,64 +3630,26 @@
     }
   }
 
-  function iconUrlForDdMeta(type, id) {
-    if (type === "profile" || type === "profile-svg") return profileIconUrl(id);
-    if (type === "champion") return championIconUrl(id);
-    if (type === "item") return itemIconUrl(Number(id));
-    if (type === "spell") return spellIconUrl(Number(id));
-    if (type === "rune") return runeIconUrl(Number(id));
-    return null;
-  }
+  let ddragonPromise = null;
 
-  function refreshDdragonNode(node) {
-    const type = node.dataset.ddType;
-    const id = node.dataset.ddId;
-    if (!type || !id) return;
-    const url = iconUrlForDdMeta(type, id);
-    if (!url) return;
-
-    if (type === "profile-svg") {
-      if (node.getAttribute("href") !== url) node.setAttribute("href", url);
-      return;
+  // Riot's current version and file names, needed only when an icon is missing from ./img/dd.
+  // All missing icons share one download. It runs again later if it didn't work.
+  function loadDdragonAssets() {
+    if (!ddragonPromise) {
+      ddragonPromise = fetchDdragonAssets().catch(() => {}).then(() => {
+        if (state.spellMap.size === 0 || state.runeMap.size === 0) ddragonPromise = null;
+      });
     }
-
-    const existingImg = node.querySelector("img");
-    if (existingImg) {
-      if (existingImg.src !== url) existingImg.src = url;
-      return;
-    }
-    const img = document.createElement("img");
-    img.src = url;
-    img.alt = node.dataset.ddAlt || "";
-    const size = Number(node.dataset.ddSize || 22);
-    img.width = size;
-    img.height = size;
-    img.loading = "lazy";
-    img.decoding = "async";
-    const fb = node.dataset.ddFallback || "";
-    img.addEventListener("error", () => {
-      clearNode(node);
-      if (fb) node.textContent = fb;
-    });
-    clearNode(node);
-    node.appendChild(img);
+    return ddragonPromise;
   }
 
-  function refreshDdragonIconsInPlace() {
-    document.querySelectorAll("[data-dd-type]").forEach(refreshDdragonNode);
-    state.expandedCache.forEach((entry) => {
-      entry.tr.querySelectorAll("[data-dd-type]").forEach(refreshDdragonNode);
-    });
-    state.preloadedIconKeys.clear();
-  }
-
-  async function loadDdragonAssets() {
+  async function fetchDdragonAssets() {
     const prevVersion = state.ddragonVersion;
     const hadMaps = state.spellMap.size > 0 && state.runeMap.size > 0;
     let nextVersion = prevVersion;
 
     try {
-      const verRes = await fetch("https://ddragon.leagueoflegends.com/api/versions.json", {
+      const verRes = await fetch(`${DDRAGON_HOST}/api/versions.json`, {
         signal: AbortSignal.timeout(3000),
       });
       if (verRes.ok) {
@@ -3450,15 +3663,11 @@
       // Keep cached or fallback version
     }
 
-    const needMaps = !hadMaps || nextVersion !== prevVersion;
-    if (!needMaps) {
-      state.ddragonReady = true;
-      return false;
-    }
+    if (hadMaps && nextVersion === prevVersion) return;
 
     const v = state.ddragonVersion;
     await Promise.allSettled([
-      fetch(`https://ddragon.leagueoflegends.com/cdn/${v}/data/en_US/summoner.json`, {
+      fetch(`${DDRAGON_HOST}/cdn/${v}/data/en_US/summoner.json`, {
         signal: AbortSignal.timeout(3000),
       })
         .then((r) => (r.ok ? r.json() : null))
@@ -3472,7 +3681,7 @@
           });
           if (nextSpells.size > 0) state.spellMap = nextSpells;
         }),
-      fetch(`https://ddragon.leagueoflegends.com/cdn/${v}/data/en_US/runesReforged.json`, {
+      fetch(`${DDRAGON_HOST}/cdn/${v}/data/en_US/runesReforged.json`, {
         signal: AbortSignal.timeout(3000),
       })
         .then((r) => (r.ok ? r.json() : null))
@@ -3495,9 +3704,7 @@
         }),
     ]);
 
-    state.ddragonReady = true;
     saveCachedDdragon();
-    return true;
   }
 
   async function fetchRaceData(useSample, forceNoStore) {
@@ -3506,26 +3713,26 @@
       if (!sampleRes.ok) throw new Error(`HTTP ${sampleRes.status}`);
       return { isSample: true, json: await sampleRes.json() };
     }
-    // index.html starts this request early. "no-cache" always checks for newer data, so scores are never stale.
+    // index.html starts this request early, so the scores are on their way before this file has loaded
     const early = forceNoStore ? null : window.raceDataRequest;
     window.raceDataRequest = null;
-    const res = await (early || fetchFreshData(15000));
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return { isSample: false, json: await res.json() };
+    return early ? readRaceData(await early) : requestRaceData("GET", 15000, readRaceData);
   }
 
   function applyLoadedRaceData(result) {
-    hideLoadError();
     if (result.isSample) {
+      hideLoadError();
       state.sampleBundle = result.json;
       state.sampleLoadedAt = Date.now();
       renderAll(state.sampleBundle[state.samplePhase]);
     } else {
-      renderAll(result.json);
+      acceptRaceData(result);
     }
   }
 
   function showDataLoadError(err, useSample) {
+    // Saved scores are already on screen: keep them, the next automatic check tries again
+    if (state.payload) return;
     const hint =
       window.location.protocol === "file:"
         ? " Open via a local server instead of file:// (python -m http.server 8000 --directory site)."
@@ -3699,49 +3906,25 @@
       }, 120);
     }, { passive: true });
 
-    const hadCache = loadCachedDdragon();
-    const dataPromise = fetchRaceData(useSample, false);
-    let ddDone = false;
-    const ddPromise = loadDdragonAssets().then((changed) => {
-      ddDone = true;
-      return changed;
-    });
+    // Touch and keyboard users get the match icons early too, like hovering does with a mouse
+    const tbody = document.getElementById("leaderboard-body");
+    const preloadRowIcons = (ev) => {
+      const row = ev.target.closest(".lb-row");
+      const player = row && state.payload && state.payload.players.find((p) => p.key === row.dataset.playerKey);
+      if (player) setTimeout(() => preloadPlayerDetailsIcons(player), 0);
+    };
+    tbody.addEventListener("touchstart", preloadRowIcons, { passive: true });
+    tbody.addEventListener("focusin", preloadRowIcons);
 
-    if (hadCache) {
-      try {
-        const dataResult = await dataPromise;
-        applyLoadedRaceData(dataResult);
-        if (!useSample) {
-          state.lastCheckAt = Date.now();
-          startAutoRefreshTimer();
-        }
-      } catch (err) {
-        showDataLoadError(err, useSample);
-      }
-      ddPromise.then((changed) => {
-        if (changed && state.payload) refreshDdragonIconsInPlace();
-      });
-    } else {
-      const budget = new Promise((r) => setTimeout(r, 600));
-      try {
-        const [dataResult] = await Promise.all([
-          dataPromise,
-          Promise.race([ddPromise, budget]),
-        ]);
-        applyLoadedRaceData(dataResult);
-        if (!useSample) {
-          state.lastCheckAt = Date.now();
-          startAutoRefreshTimer();
-        }
-      } catch (err) {
-        showDataLoadError(err, useSample);
-      }
-      if (!ddDone) {
-        ddPromise.then((changed) => {
-          if (changed && state.payload) refreshDdragonIconsInPlace();
-        });
-      }
+    loadCachedDdragon();
+    state.lastCheckAt = Date.now();
+    if (!useSample) showSavedRace();
+    try {
+      applyLoadedRaceData(await fetchRaceData(useSample, false));
+    } catch (err) {
+      showDataLoadError(err, useSample);
     }
+    startAutoRefreshTimer();
   }
 
   document.addEventListener("DOMContentLoaded", init);
