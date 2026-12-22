@@ -18,7 +18,7 @@
   "phase": "active",
   "frozen": false,
   "frozen_at": null,
-  "last_updated": "2026-12-21T18:20:19.070198-06:00",
+  "last_updated": "2026-12-21T18:25:34.132120-06:00",
   "leaders": {
     "lp_race": {
       "key": "cn adking#ruki",
@@ -66,14 +66,14 @@
         "riot_id": "chimpee#chimp",
         "place": 5,
         "eligible": true,
-        "net_lp": -50
+        "net_lp": -32
       },
       {
         "key": "goatteddy#8969",
         "riot_id": "GoatTeddy#8969",
         "place": 6,
         "eligible": true,
-        "net_lp": -60
+        "net_lp": -40
       },
       {
         "key": "ibg emperor#7600",
@@ -138,7 +138,7 @@
         "riot_id": "GoatTeddy#8969",
         "place": 5,
         "eligible": true,
-        "carry_score": 3.9
+        "carry_score": 4.1
       },
       {
         "key": "danielzbozz#lol",
@@ -3711,16 +3711,9 @@
       "profile_icon_id": 3804,
       "links": {},
       "update_error": null,
-      "in_game": {
-        "champion_id": 83,
-        "champion": "Yorick",
-        "ddragon_champion": "Yorick",
-        "started_ms": 1797896350456,
-        "checked_ms": 1797898819070,
-        "match_id": "NA1_5703130298"
-      },
+      "in_game": null,
       "eligible": true,
-      "eligibility_progress": "7 of 3 games",
+      "eligibility_progress": "8 of 3 games",
       "start_rank": {
         "tier": "PLATINUM",
         "division": "III",
@@ -3733,9 +3726,9 @@
       "current_rank": {
         "tier": "PLATINUM",
         "division": "IV",
-        "lp": 76,
-        "score": 1676,
-        "display": "Platinum IV 76 LP"
+        "lp": 96,
+        "score": 1696,
+        "display": "Platinum IV 96 LP"
       },
       "peak_rank": {
         "tier": "PLATINUM",
@@ -3744,45 +3737,45 @@
         "score": 1736,
         "display": "Platinum III 36 LP"
       },
-      "net_lp": -60,
-      "lp_per_game": -8.57,
-      "carry_score": 3.9,
+      "net_lp": -40,
+      "lp_per_game": -5.0,
+      "carry_score": 4.1,
       "performance": {
         "tier": "GOLD",
         "division": "I",
         "display": "Gold I",
-        "score": 1528
+        "score": 1542
       },
       "carry_breakdown": [
         {
           "key": "kda",
           "label": "KDA",
           "weight": 32,
-          "score": 4.3
+          "score": 4.5
         },
         {
           "key": "kp",
           "label": "Kill participation",
           "weight": 28,
-          "score": 3.4
+          "score": 3.6
         },
         {
           "key": "dmg",
           "label": "Damage",
           "weight": 18,
-          "score": 5.4
+          "score": 5.5
         },
         {
           "key": "gold",
           "label": "Gold",
           "weight": 12,
-          "score": 4.5
+          "score": 4.7
         },
         {
           "key": "cs",
           "label": "CS",
           "weight": 4,
-          "score": 5.0
+          "score": 5.1
         },
         {
           "key": "vis",
@@ -3794,21 +3787,21 @@
           "key": "obj",
           "label": "Objectives",
           "weight": 4,
-          "score": 4.2
+          "score": 4.6
         }
       ],
       "stats": {
-        "games": 7,
-        "wins": 2,
+        "games": 8,
+        "wins": 3,
         "losses": 5,
-        "win_rate": 0.2857,
-        "kda": 2.0,
-        "gpm": 399.0,
-        "csm": 7.57,
-        "dpm": 850.5,
-        "vision_per_min": 0.88,
-        "kill_participation": 0.3915,
-        "current_streak": -3,
+        "win_rate": 0.375,
+        "kda": 2.14,
+        "gpm": 407.2,
+        "csm": 7.59,
+        "dpm": 897.6,
+        "vision_per_min": 0.94,
+        "kill_participation": 0.4107,
+        "current_streak": 1,
         "longest_win_streak": 2,
         "longest_loss_streak": 3,
         "main_role": "TOP",
@@ -3823,10 +3816,10 @@
         {
           "champion": "Yorick",
           "ddragon_champion": "Yorick",
-          "games": 6,
-          "wins": 2,
-          "win_rate": 0.3333,
-          "kda": 2.47
+          "games": 7,
+          "wins": 3,
+          "win_rate": 0.4286,
+          "kda": 2.56
         },
         {
           "champion": "Yone",
@@ -3838,6 +3831,85 @@
         }
       ],
       "recent_games": [
+        {
+          "match_id": "NA1_5703130298",
+          "game_start_ms": 1797896380548,
+          "game_end_ms": 1797898973461,
+          "game_duration": 2593,
+          "win": true,
+          "kills": 8,
+          "deaths": 6,
+          "assists": 10,
+          "team_kills": 35,
+          "cs": 332,
+          "gold_earned": 19432,
+          "damage_to_champions": 49238,
+          "vision_score": 52,
+          "team_position": "TOP",
+          "champion": "Yorick",
+          "ddragon_champion": "Yorick",
+          "pentakills": 0,
+          "items": [
+            3065,
+            3078,
+            3047,
+            3071,
+            3161,
+            3075,
+            3340
+          ],
+          "role_bound_item": 1221,
+          "summoner_spells": [
+            4,
+            12
+          ],
+          "keystone_rune": 8437,
+          "primary_style": 8400,
+          "secondary_style": 8000,
+          "champ_level": 20,
+          "opponent": {
+            "champion": "Yone",
+            "ddragon_champion": "Yone",
+            "items": [
+              1038,
+              6673,
+              3006,
+              3031,
+              3036,
+              6333,
+              3364
+            ],
+            "role_bound_item": 1220,
+            "summoner_spells": [
+              4,
+              21
+            ],
+            "keystone_rune": 8008,
+            "primary_style": 8000,
+            "secondary_style": 8400,
+            "champ_level": 20
+          },
+          "lobby_avg": 1593.6,
+          "lobby_ranked": 10,
+          "lp_change": 20,
+          "rank_after": {
+            "tier": "PLATINUM",
+            "division": "IV",
+            "lp": 96,
+            "score": 1696,
+            "display": "Platinum IV 96 LP"
+          },
+          "is_valor": false,
+          "carry_score": 5.4,
+          "is_mvp": false,
+          "is_ace": false,
+          "performance": {
+            "tier": "PLATINUM",
+            "division": "IV",
+            "display": "Platinum IV",
+            "score": 1642
+          }
+        },
         {
           "match_id": "NA1_5703103655",
           "game_start_ms": 1797894141024,
@@ -4456,6 +4528,14 @@
           "display": "Platinum IV 76 LP",
           "wins": 105,
           "losses": 96
+        },
+        {
+          "timestamp": "2026-12-21T18:25:34.132120-06:00",
+          "epoch": 1797899134,
+          "score": 1696,
+          "display": "Platinum IV 96 LP",
+          "wins": 106,
+          "losses": 96
         }
       ]
     },
@@ -4465,16 +4545,9 @@
       "profile_icon_id": 3592,
       "links": {},
       "update_error": null,
-      "in_game": {
-        "champion_id": 59,
-        "champion": "Jarvan IV",
-        "ddragon_champion": "JarvanIV",
-        "started_ms": 1797896350456,
-        "checked_ms": 1797898819070,
-        "match_id": "NA1_5703130298"
-      },
+      "in_game": null,
       "eligible": true,
-      "eligibility_progress": "5 of 3 games",
+      "eligibility_progress": "6 of 3 games",
       "start_rank": {
         "tier": "PLATINUM",
         "division": "IV",
@@ -4487,9 +4560,9 @@
       "current_rank": {
         "tier": "GOLD",
         "division": "I",
-        "lp": 50,
-        "score": 1550,
-        "display": "Gold I 50 LP"
+        "lp": 68,
+        "score": 1568,
+        "display": "Gold I 68 LP"
       },
       "peak_rank": {
         "tier": "PLATINUM",
@@ -4498,27 +4571,27 @@
         "score": 1600,
         "display": "Platinum IV 0 LP"
       },
-      "net_lp": -50,
-      "lp_per_game": -10.0,
+      "net_lp": -32,
+      "lp_per_game": -5.33,
       "carry_score": 5.7,
       "performance": {
         "tier": "PLATINUM",
         "division": "III",
         "display": "Platinum III",
-        "score": 1732
+        "score": 1729
       },
       "carry_breakdown": [
         {
           "key": "kda",
           "label": "KDA",
           "weight": 32,
-          "score": 5.7
+          "score": 5.9
         },
         {
           "key": "kp",
           "label": "Kill participation",
           "weight": 28,
-          "score": 6.2
+          "score": 6.3
         },
         {
           "key": "dmg",
@@ -4536,38 +4609,38 @@
           "key": "cs",
           "label": "CS",
           "weight": 2,
-          "score": 4.5
+          "score": 4.6
         },
         {
           "key": "vis",
           "label": "Vision",
           "weight": 3,
-          "score": 4.5
+          "score": 4.9
         },
         {
           "key": "obj",
           "label": "Objectives",
           "weight": 11,
-          "score": 5.4
+          "score": 5.3
         }
       ],
       "stats": {
-        "games": 5,
-        "wins": 0,
+        "games": 6,
+        "wins": 1,
         "losses": 5,
-        "win_rate": 0.0,
-        "kda": 2.95,
-        "gpm": 415.2,
+        "win_rate": 0.1667,
+        "kda": 3.26,
+        "gpm": 416.1,
         "csm": 6.46,
-        "dpm": 475.2,
-        "vision_per_min": 0.74,
-        "kill_participation": 0.6701,
-        "current_streak": -5,
-        "longest_win_streak": 0,
+        "dpm": 500.0,
+        "vision_per_min": 0.93,
+        "kill_participation": 0.6667,
+        "current_streak": 1,
+        "longest_win_streak": 1,
         "longest_loss_streak": 5,
         "main_role": "JUNGLE",
         "is_support": false,
-        "avg_win_lp": null,
+        "avg_win_lp": 18.0,
         "avg_loss_lp": -10.0,
         "valor_count": 0,
         "mvp_count": 0,
@@ -4577,10 +4650,10 @@
         {
           "champion": "JarvanIV",
           "ddragon_champion": "JarvanIV",
-          "games": 2,
-          "wins": 0,
-          "win_rate": 0.0,
-          "kda": 2.64
+          "games": 3,
+          "wins": 1,
+          "win_rate": 0.3333,
+          "kda": 3.16
         },
         {
           "champion": "Skarner",
@@ -4600,6 +4673,85 @@
         }
       ],
       "recent_games": [
+        {
+          "match_id": "NA1_5703130298",
+          "game_start_ms": 1797896380548,
+          "game_end_ms": 1797898973461,
+          "game_duration": 2593,
+          "win": true,
+          "kills": 8,
+          "deaths": 5,
+          "assists": 15,
+          "team_kills": 35,
+          "cs": 279,
+          "gold_earned": 18112,
+          "damage_to_champions": 25060,
+          "vision_score": 67,
+          "team_position": "JUNGLE",
+          "champion": "JarvanIV",
+          "ddragon_champion": "JarvanIV",
+          "pentakills": 0,
+          "items": [
+            2055,
+            6692,
+            3111,
+            3071,
+            3065,
+            6333,
+            3364
+          ],
+          "role_bound_item": 1209,
+          "summoner_spells": [
+            4,
+            11
+          ],
+          "keystone_rune": 8010,
+          "primary_style": 8000,
+          "secondary_style": 8100,
+          "champ_level": 18,
+          "opponent": {
+            "champion": "Sion",
+            "ddragon_champion": "Sion",
+            "items": [
+              3748,
+              3009,
+              2502,
+              3068,
+              2501,
+              3075,
+              3364
+            ],
+            "role_bound_item": 1209,
+            "summoner_spells": [
+              11,
+              4
+            ],
+            "keystone_rune": 8437,
+            "primary_style": 8400,
+            "secondary_style": 8300,
+            "champ_level": 18
+          },
+          "lobby_avg": 1593.6,
+          "lobby_ranked": 10,
+          "lp_change": 18,
+          "rank_after": {
+            "tier": "GOLD",
+            "division": "I",
+            "lp": 68,
+            "score": 1568,
+            "display": "Gold I 68 LP"
+          },
+          "is_valor": false,
+          "carry_score": 6.0,
+          "is_mvp": false,
+          "is_ace": false,
+          "performance": {
+            "tier": "PLATINUM",
+            "division": "III",
+            "display": "Platinum III",
+            "score": 1714
+          }
+        },
         {
           "match_id": "NA1_5703103655",
           "game_start_ms": 1797894141024,
@@ -5044,6 +5196,14 @@
           "display": "Gold I 50 LP",
           "wins": 33,
           "losses": 43
+        },
+        {
+          "timestamp": "2026-12-21T18:25:34.132120-06:00",
+          "epoch": 1797899134,
+          "score": 1568,
+          "display": "Gold I 68 LP",
+          "wins": 34,
+          "losses": 43
         }
       ]
     }
@@ -5090,7 +5250,7 @@
         "biggest_drop": {
           "key": "goatteddy#8969",
           "riot_id": "GoatTeddy#8969",
-          "value": -60
+          "value": -40
         },
         "best_kda_game": {
           "key": "cn adking#ruki",
@@ -5107,7 +5267,7 @@
         "most_games": {
           "key": "goatteddy#8969",
           "riot_id": "GoatTeddy#8969",
-          "value": 7
+          "value": 8
         }
       }
     },
@@ -5119,9 +5279,9 @@
           "value": 112
         },
         "best_kda": {
-          "key": "agented15#1501",
-          "riot_id": "AgentED15#1501",
-          "value": 3.14
+          "key": "chimpee#chimp",
+          "riot_id": "chimpee#chimp",
+          "value": 3.26
         },
         "longest_win_streak": {
           "key": "cn adking#ruki",
