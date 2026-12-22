@@ -21,7 +21,8 @@
     "streak:goatteddy#8969:loss:3:NA1_5703103655",
     "streak:chimpee#chimp:loss:5:NA1_5703103655",
     "standout:ibg emperor#7600:NA1_5703193016",
-    "daily_recap:2026-12-21"
+    "daily_recap:2026-12-21",
+    "streak:danielzbozz#lol:loss:3:NA1_5703656347"
   ],
   "players": {
     "firebird#bravo": {
@@ -80,9 +81,9 @@
       "ever_ranked": true,
       "last_tier": "IRON",
       "last_rank_display": "Iron III",
-      "last_streak_type": null,
-      "last_streak_milestone": null,
-      "last_streak_id": null,
+      "last_streak_type": "loss",
+      "last_streak_milestone": 3,
+      "last_streak_id": "NA1_5702459796",
       "seen_games": [
         "NA1_5702409347"
       ],
