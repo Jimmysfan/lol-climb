@@ -2967,7 +2967,14 @@
       "finalized": false,
       "finalized_at": null,
       "profile_icon_id": 6071,
-      "in_game": null
+      "in_game": {
+        "champion_id": 950,
+        "champion": "Naafiri",
+        "ddragon_champion": "Naafiri",
+        "started_ms": 1798000803048,
+        "checked_ms": 1798000821158,
+        "match_id": "NA1_5703944549"
+      }
     },
     "ibg emperor#7600": {
       "riot_id": "IBG Emperor#7600",
