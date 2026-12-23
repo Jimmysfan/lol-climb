@@ -22,7 +22,8 @@
     "streak:chimpee#chimp:loss:5:NA1_5703103655",
     "standout:ibg emperor#7600:NA1_5703193016",
     "daily_recap:2026-12-21",
-    "streak:danielzbozz#lol:loss:3:NA1_5703656347"
+    "streak:danielzbozz#lol:loss:3:NA1_5703656347",
+    "daily_recap:2026-12-22"
   ],
   "players": {
     "firebird#bravo": {
@@ -139,8 +140,8 @@
     "carry_leader_key": "agented15#1501",
     "last_carry_post_epoch": 1797881133.861163
   },
-  "last_recap_at": 1797917438.9505332,
-  "last_recap_date": "2026-12-21",
+  "last_recap_at": 1798003839.462199,
+  "last_recap_date": "2026-12-22",
   "last_call_posted": false,
   "final_results_posted": false,
   "resent_ids": [
