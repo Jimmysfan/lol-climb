@@ -13666,7 +13666,14 @@
       },
       "skipped_match_ids": [],
       "update_error": null,
-      "in_game": null,
+      "in_game": {
+        "champion_id": 221,
+        "champion": "Zeri",
+        "ddragon_champion": "Zeri",
+        "started_ms": 1798141230673,
+        "checked_ms": 1798141536413,
+        "match_id": "NA1_5704851644"
+      },
       "finalized": false,
       "finalized_at": null
     },
