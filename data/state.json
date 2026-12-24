@@ -13911,7 +13911,14 @@
       },
       "skipped_match_ids": [],
       "update_error": null,
-      "in_game": null,
+      "in_game": {
+        "champion_id": 22,
+        "champion": "Ashe",
+        "ddragon_champion": "Ashe",
+        "started_ms": 1798144414694,
+        "checked_ms": 1798144517522,
+        "match_id": "NA1_5704876427"
+      },
       "finalized": false,
       "finalized_at": null
     },
