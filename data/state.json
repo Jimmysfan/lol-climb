@@ -1463,6 +1463,17 @@
           "wins": 31,
           "losses": 44,
           "is_final": false
+        },
+        {
+          "timestamp": "2026-12-24T17:45:20.640341-06:00",
+          "epoch": 1798155920,
+          "tier": "BRONZE",
+          "division": "IV",
+          "lp": 19,
+          "score": 419,
+          "wins": 31,
+          "losses": 45,
+          "is_final": false
         }
       ],
       "games": {
@@ -6147,19 +6158,14 @@
           "lobby_ranked": 9
         }
       },
-      "skipped_match_ids": [],
+      "skipped_match_ids": [
+        "NA1_5704971049"
+      ],
       "update_error": null,
       "finalized": false,
       "finalized_at": null,
       "profile_icon_id": 6071,
-      "in_game": {
-        "champion_id": 103,
-        "champion": "Ahri",
-        "ddragon_champion": "Ahri",
-        "started_ms": 1798155532291,
-        "checked_ms": 1798155626040,
-        "match_id": "NA1_5704971049"
-      }
+      "in_game": null
     },
     "ibg emperor#7600": {
       "riot_id": "IBG Emperor#7600",
