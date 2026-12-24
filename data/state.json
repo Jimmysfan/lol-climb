@@ -6432,7 +6432,14 @@
       "finalized": false,
       "finalized_at": null,
       "profile_icon_id": 3539,
-      "in_game": null
+      "in_game": {
+        "champion_id": 82,
+        "champion": "Mordekaiser",
+        "ddragon_champion": "Mordekaiser",
+        "started_ms": 1798099399173,
+        "checked_ms": 1798099520770,
+        "match_id": "NA1_5704690782"
+      }
     },
     "wyattcool#2013": {
       "riot_id": "Wyattcool#2013",
@@ -8959,7 +8966,7 @@
         "champion": "Miss Fortune",
         "ddragon_champion": "MissFortune",
         "started_ms": 1798097988137,
-        "checked_ms": 1798099226447,
+        "checked_ms": 1798099520770,
         "match_id": "NA1_5704679736"
       }
     },
