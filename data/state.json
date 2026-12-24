@@ -5417,7 +5417,14 @@
       "finalized": false,
       "finalized_at": null,
       "profile_icon_id": 6071,
-      "in_game": null
+      "in_game": {
+        "champion_id": 950,
+        "champion": "Naafiri",
+        "ddragon_champion": "Naafiri",
+        "started_ms": 1798144969183,
+        "checked_ms": 1798145119704,
+        "match_id": "NA1_5704881535"
+      }
     },
     "ibg emperor#7600": {
       "riot_id": "IBG Emperor#7600",
@@ -13916,7 +13923,7 @@
         "champion": "Ashe",
         "ddragon_champion": "Ashe",
         "started_ms": 1798144414694,
-        "checked_ms": 1798144825387,
+        "checked_ms": 1798145119704,
         "match_id": "NA1_5704876427"
       },
       "finalized": false,
