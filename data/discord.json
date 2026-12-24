@@ -26,7 +26,8 @@
     "daily_recap:2026-12-22",
     "placements:firebird#bravo:BRONZE",
     "daily_recap:2026-12-23",
-    "streak:ibg emperor#7600:loss:3:NA1_5704690782"
+    "streak:ibg emperor#7600:loss:3:NA1_5704690782",
+    "streak:deck#fraud:win:3:NA1_5704876427"
   ],
   "players": {
     "firebird#bravo": {
@@ -107,9 +108,9 @@
       "ever_ranked": true,
       "last_tier": "BRONZE",
       "last_rank_display": "Bronze I",
-      "last_streak_type": null,
-      "last_streak_milestone": null,
-      "last_streak_id": null,
+      "last_streak_type": "win",
+      "last_streak_milestone": 3,
+      "last_streak_id": "NA1_5704292550",
       "seen_games": [],
       "tier_cooldowns": {}
     },
