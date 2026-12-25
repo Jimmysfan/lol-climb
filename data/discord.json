@@ -29,7 +29,8 @@
     "streak:ibg emperor#7600:loss:3:NA1_5704690782",
     "streak:deck#fraud:win:3:NA1_5704876427",
     "standout:agented15#1501:NA1_5704881535",
-    "daily_recap:2026-12-24"
+    "daily_recap:2026-12-24",
+    "standout:wyattcool#2013:NA1_5705393750"
   ],
   "players": {
     "firebird#bravo": {
@@ -69,11 +70,13 @@
     "wyattcool#2013": {
       "ever_ranked": true,
       "last_tier": "SILVER",
-      "last_rank_display": "Silver IV",
+      "last_rank_display": "Silver III",
       "last_streak_type": null,
       "last_streak_milestone": null,
       "last_streak_id": null,
-      "seen_games": [],
+      "seen_games": [
+        "NA1_5705393750"
+      ],
       "tier_cooldowns": {}
     },
     "theseatbelt#five2": {
