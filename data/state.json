@@ -8679,7 +8679,7 @@
         "champion": "Evelynn",
         "ddragon_champion": "Evelynn",
         "started_ms": 1798233747956,
-        "checked_ms": 1798234525668,
+        "checked_ms": 1798234835355,
         "match_id": "NA1_5705471025"
       }
     },
@@ -11674,8 +11674,8 @@
         "champion_id": 99,
         "champion": "Lux",
         "ddragon_champion": "Lux",
-        "started_ms": 1798234522013,
-        "checked_ms": 1798234525668,
+        "started_ms": 1798234582175,
+        "checked_ms": 1798234835355,
         "match_id": "NA1_5705469601"
       }
     },
