@@ -28,7 +28,8 @@
     "daily_recap:2026-12-23",
     "streak:ibg emperor#7600:loss:3:NA1_5704690782",
     "streak:deck#fraud:win:3:NA1_5704876427",
-    "standout:agented15#1501:NA1_5704881535"
+    "standout:agented15#1501:NA1_5704881535",
+    "daily_recap:2026-12-24"
   ],
   "players": {
     "firebird#bravo": {
@@ -147,8 +148,8 @@
     "carry_leader_key": "agented15#1501",
     "last_carry_post_epoch": 1797881133.861163
   },
-  "last_recap_at": 1798090242.9506664,
-  "last_recap_date": "2026-12-23",
+  "last_recap_at": 1798176640.3946702,
+  "last_recap_date": "2026-12-24",
   "last_call_posted": false,
   "final_results_posted": false,
   "resent_ids": [
