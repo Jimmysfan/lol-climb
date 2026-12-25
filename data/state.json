@@ -8679,7 +8679,7 @@
         "champion": "Evelynn",
         "ddragon_champion": "Evelynn",
         "started_ms": 1798233747956,
-        "checked_ms": 1798234222898,
+        "checked_ms": 1798234525668,
         "match_id": "NA1_5705471025"
       }
     },
@@ -11670,7 +11670,14 @@
       "finalized": false,
       "finalized_at": null,
       "profile_icon_id": 7241,
-      "in_game": null
+      "in_game": {
+        "champion_id": 99,
+        "champion": "Lux",
+        "ddragon_champion": "Lux",
+        "started_ms": 1798234522013,
+        "checked_ms": 1798234525668,
+        "match_id": "NA1_5705469601"
+      }
     },
     "cn adking#ruki": {
       "riot_id": "CN ADKING#ruki",
