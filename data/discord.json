@@ -35,7 +35,8 @@
     "streak:wyattcool#2013:win:3:NA1_5705582894",
     "standout:wyattcool#2013:NA1_5705624201",
     "daily_recap:2026-12-25",
-    "new_leader:lp:deck#fraud:1798273235"
+    "new_leader:lp:deck#fraud:1798273235",
+    "new_leader:lp:wyattcool#2013:1798315546"
   ],
   "players": {
     "firebird#bravo": {
@@ -75,7 +76,7 @@
     "wyattcool#2013": {
       "ever_ranked": true,
       "last_tier": "SILVER",
-      "last_rank_display": "Silver III",
+      "last_rank_display": "Silver II",
       "last_streak_type": "win",
       "last_streak_milestone": 3,
       "last_streak_id": "NA1_5705471025",
@@ -153,7 +154,7 @@
     }
   },
   "leaders": {
-    "lp_leader_key": "deck#fraud",
+    "lp_leader_key": "wyattcool#2013",
     "carry_leader_key": "agented15#1501",
     "last_carry_post_epoch": 1797881133.861163
   },
