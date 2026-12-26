@@ -13982,6 +13982,17 @@
           "wins": 298,
           "losses": 283,
           "is_final": false
+        },
+        {
+          "timestamp": "2026-12-26T02:20:19.843463-06:00",
+          "epoch": 1798273219,
+          "tier": "MASTER",
+          "division": null,
+          "lp": 437,
+          "score": 3237,
+          "wins": 298,
+          "losses": 284,
+          "is_final": false
         }
       ],
       "games": {
