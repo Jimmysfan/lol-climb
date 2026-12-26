@@ -31,7 +31,8 @@
     "standout:agented15#1501:NA1_5704881535",
     "daily_recap:2026-12-24",
     "standout:wyattcool#2013:NA1_5705393750",
-    "streak:danielzbozz#lol:loss:3:NA1_5705498275"
+    "streak:danielzbozz#lol:loss:3:NA1_5705498275",
+    "streak:wyattcool#2013:win:3:NA1_5705582894"
   ],
   "players": {
     "firebird#bravo": {
@@ -72,9 +73,9 @@
       "ever_ranked": true,
       "last_tier": "SILVER",
       "last_rank_display": "Silver III",
-      "last_streak_type": null,
-      "last_streak_milestone": null,
-      "last_streak_id": null,
+      "last_streak_type": "win",
+      "last_streak_milestone": 3,
+      "last_streak_id": "NA1_5705471025",
       "seen_games": [
         "NA1_5705393750"
       ],
