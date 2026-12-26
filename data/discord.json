@@ -32,7 +32,8 @@
     "daily_recap:2026-12-24",
     "standout:wyattcool#2013:NA1_5705393750",
     "streak:danielzbozz#lol:loss:3:NA1_5705498275",
-    "streak:wyattcool#2013:win:3:NA1_5705582894"
+    "streak:wyattcool#2013:win:3:NA1_5705582894",
+    "standout:wyattcool#2013:NA1_5705624201"
   ],
   "players": {
     "firebird#bravo": {
@@ -77,7 +78,8 @@
       "last_streak_milestone": 3,
       "last_streak_id": "NA1_5705471025",
       "seen_games": [
-        "NA1_5705393750"
+        "NA1_5705393750",
+        "NA1_5705624201"
       ],
       "tier_cooldowns": {}
     },
