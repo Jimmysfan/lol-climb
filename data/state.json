@@ -17322,7 +17322,14 @@
       "finalized": false,
       "finalized_at": null,
       "profile_icon_id": 6379,
-      "in_game": null
+      "in_game": {
+        "champion_id": 110,
+        "champion": "Varus",
+        "ddragon_champion": "Varus",
+        "started_ms": 1798348720621,
+        "checked_ms": 1798348822191,
+        "match_id": "NA1_5706361466"
+      }
     },
     "deck#fraud": {
       "riot_id": "deck#fraud",
