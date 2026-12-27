@@ -16832,7 +16832,14 @@
       "finalized": false,
       "finalized_at": null,
       "profile_icon_id": 6379,
-      "in_game": null
+      "in_game": {
+        "champion_id": 54,
+        "champion": "Malphite",
+        "ddragon_champion": "Malphite",
+        "started_ms": 1798343566361,
+        "checked_ms": 1798343729515,
+        "match_id": "NA1_5706296295"
+      }
     },
     "deck#fraud": {
       "riot_id": "deck#fraud",
