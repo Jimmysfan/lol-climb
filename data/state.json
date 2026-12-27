@@ -17812,7 +17812,14 @@
       "finalized": false,
       "finalized_at": null,
       "profile_icon_id": 6379,
-      "in_game": null
+      "in_game": {
+        "champion_id": 221,
+        "champion": "Zeri",
+        "ddragon_champion": "Zeri",
+        "started_ms": 1798411594869,
+        "checked_ms": 1798411820497,
+        "match_id": "NA1_5706743752"
+      }
     },
     "deck#fraud": {
       "riot_id": "deck#fraud",
