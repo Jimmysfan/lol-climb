@@ -11369,7 +11369,14 @@
       "finalized": false,
       "finalized_at": null,
       "profile_icon_id": 6934,
-      "in_game": null
+      "in_game": {
+        "champion_id": 102,
+        "champion": "Shyvana",
+        "ddragon_champion": "Shyvana",
+        "started_ms": 1798489884580,
+        "checked_ms": 1798490010423,
+        "match_id": "NA1_5707302294"
+      }
     },
     "theseatbelt#five2": {
       "riot_id": "TheSeatbelt#Five2",
@@ -24506,6 +24513,29 @@
           "lobby_ranked": 10
         }
       },
+      "skipped_match_ids": [],
+      "update_error": null,
+      "in_game": null,
+      "finalized": false,
+      "finalized_at": null
+    },
+    "wafture#fraud": {
+      "riot_id": "Wafture#fraud",
+      "profile_icon_id": 1301,
+      "snapshots": [
+        {
+          "timestamp": "2026-12-28T14:33:30.423643-06:00",
+          "epoch": 1798490010,
+          "tier": "GOLD",
+          "division": "IV",
+          "lp": 50,
+          "score": 1250,
+          "wins": 44,
+          "losses": 50,
+          "is_final": false
+        }
+      ],
+      "games": {},
       "skipped_match_ids": [],
       "update_error": null,
       "in_game": null,
