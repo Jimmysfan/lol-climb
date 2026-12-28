@@ -40,7 +40,8 @@
     "daily_recap:2026-12-26",
     "new_leader:lp:cn adking#ruki:1798350638",
     "new_leader:lp:wyattcool#2013:1798355732",
-    "new_leader:lp:cn adking#ruki:1798413937"
+    "new_leader:lp:cn adking#ruki:1798413937",
+    "daily_recap:2026-12-27"
   ],
   "players": {
     "firebird#bravo": {
@@ -162,8 +163,8 @@
     "carry_leader_key": "agented15#1501",
     "last_carry_post_epoch": 1797881133.861163
   },
-  "last_recap_at": 1798349436.6448088,
-  "last_recap_date": "2026-12-26",
+  "last_recap_at": 1798435840.3186488,
+  "last_recap_date": "2026-12-27",
   "last_call_posted": false,
   "final_results_posted": false,
   "resent_ids": [
