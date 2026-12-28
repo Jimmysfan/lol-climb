@@ -5,7 +5,7 @@
   const FALLBACK_DDRAGON = "16.24.1";
   // Every icon in use is saved in ./img/dd, so a normal visit never contacts Riot's image host.
   // These are the profile icons saved there. Any other one is loaded straight from Riot.
-  const LOCAL_PROFILE_ICONS = new Set([907, 3539, 3592, 3804, 6071, 6379, 6934, 7241, 7249]);
+  const LOCAL_PROFILE_ICONS = new Set([907, 1301, 3539, 3592, 3804, 6071, 6379, 6934, 7241, 7249]);
   const TIER_BANDS = [
     { name: "Iron", min: 0, max: 400, color: "#7a7572" },
     { name: "Bronze", min: 400, max: 800, color: "#b0744f" },
