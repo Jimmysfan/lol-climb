@@ -42,7 +42,8 @@
     "new_leader:lp:wyattcool#2013:1798355732",
     "new_leader:lp:cn adking#ruki:1798413937",
     "daily_recap:2026-12-27",
-    "streak:cn adking#ruki:win:3:NA1_5707375100"
+    "streak:cn adking#ruki:win:3:NA1_5707375100",
+    "streak:wyattcool#2013:loss:3:NA1_5707391188"
   ],
   "players": {
     "firebird#bravo": {
@@ -83,9 +84,9 @@
       "ever_ranked": true,
       "last_tier": "SILVER",
       "last_rank_display": "Silver II",
-      "last_streak_type": "win",
+      "last_streak_type": "loss",
       "last_streak_milestone": 3,
-      "last_streak_id": "NA1_5705471025",
+      "last_streak_id": "NA1_5707302294",
       "seen_games": [
         "NA1_5705393750",
         "NA1_5705624201"
