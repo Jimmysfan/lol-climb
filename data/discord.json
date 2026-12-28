@@ -43,7 +43,8 @@
     "new_leader:lp:cn adking#ruki:1798413937",
     "daily_recap:2026-12-27",
     "streak:cn adking#ruki:win:3:NA1_5707375100",
-    "streak:wyattcool#2013:loss:3:NA1_5707391188"
+    "streak:wyattcool#2013:loss:3:NA1_5707391188",
+    "standout:cn adking#ruki:NA1_5707399155"
   ],
   "players": {
     "firebird#bravo": {
@@ -122,7 +123,9 @@
       "last_streak_type": "win",
       "last_streak_milestone": 3,
       "last_streak_id": "NA1_5706743752",
-      "seen_games": [],
+      "seen_games": [
+        "NA1_5707399155"
+      ],
       "tier_cooldowns": {}
     },
     "deck#fraud": {
