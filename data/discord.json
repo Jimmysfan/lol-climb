@@ -156,6 +156,16 @@
       "tier_cooldowns": {
         "PLATINUM->GOLD": 1797896135.7800608
       }
+    },
+    "wafture#fraud": {
+      "ever_ranked": true,
+      "last_tier": "GOLD",
+      "last_rank_display": "Gold IV",
+      "last_streak_type": null,
+      "last_streak_milestone": null,
+      "last_streak_id": null,
+      "seen_games": [],
+      "tier_cooldowns": {}
     }
   },
   "leaders": {
