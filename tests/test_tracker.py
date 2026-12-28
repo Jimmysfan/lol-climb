@@ -374,7 +374,7 @@ class TrackerTests(unittest.TestCase):
             "Wyattcool#2013",
             "TheSeatbelt#Five2",
             "Danielzbozz#LoL",
-            "CN ADKING#ruki", "deck#fraud", "GoatTeddy#8969", "chimpee#chimp"
+            "CN ADKING#ruki", "deck#fraud", "GoatTeddy#8969", "chimpee#chimp", "Wafture#fraud"
         ]
         self.assertEqual([p["riot_id"] for p in cfg["players"]], expected_players)
         sc = cfg["scoring"]
