@@ -46,7 +46,9 @@
     "streak:wyattcool#2013:loss:3:NA1_5707391188",
     "standout:cn adking#ruki:NA1_5707399155",
     "streak:cn adking#ruki:win:5:NA1_5707406471",
-    "standout:cn adking#ruki:NA1_5707548679"
+    "standout:cn adking#ruki:NA1_5707548679",
+    "new_leader:lp:wyattcool#2013:1798521343",
+    "streak:cn adking#ruki:loss:3:NA1_5707628036"
   ],
   "players": {
     "firebird#bravo": {
@@ -122,9 +124,9 @@
       "ever_ranked": true,
       "last_tier": "MASTER",
       "last_rank_display": "Master",
-      "last_streak_type": "win",
-      "last_streak_milestone": 5,
-      "last_streak_id": "NA1_5706743752",
+      "last_streak_type": "loss",
+      "last_streak_milestone": 3,
+      "last_streak_id": "NA1_5707548679",
       "seen_games": [
         "NA1_5707399155",
         "NA1_5707548679"
@@ -177,7 +179,7 @@
     }
   },
   "leaders": {
-    "lp_leader_key": "cn adking#ruki",
+    "lp_leader_key": "wyattcool#2013",
     "carry_leader_key": "agented15#1501",
     "last_carry_post_epoch": 1797881133.861163
   },
