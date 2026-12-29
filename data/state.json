@@ -13329,7 +13329,14 @@
       "finalized": false,
       "finalized_at": null,
       "profile_icon_id": 6934,
-      "in_game": null
+      "in_game": {
+        "champion_id": 28,
+        "champion": "Evelynn",
+        "ddragon_champion": "Evelynn",
+        "started_ms": 1798518015316,
+        "checked_ms": 1798518020735,
+        "match_id": "NA1_5707606158"
+      }
     },
     "theseatbelt#five2": {
       "riot_id": "TheSeatbelt#Five2",
@@ -21737,7 +21744,7 @@
         "champion": "Jayce",
         "ddragon_champion": "Jayce",
         "started_ms": 1798517168992,
-        "checked_ms": 1798517721343,
+        "checked_ms": 1798518020735,
         "match_id": "NA1_5707598097"
       }
     },
