@@ -12349,7 +12349,14 @@
       "finalized": false,
       "finalized_at": null,
       "profile_icon_id": 6934,
-      "in_game": null
+      "in_game": {
+        "champion_id": 102,
+        "champion": "Shyvana",
+        "ddragon_champion": "Shyvana",
+        "started_ms": 1798504128583,
+        "checked_ms": 1798504240115,
+        "match_id": "NA1_5707433996"
+      }
     },
     "theseatbelt#five2": {
       "riot_id": "TheSeatbelt#Five2",
