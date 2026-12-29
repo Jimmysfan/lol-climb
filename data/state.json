@@ -23449,7 +23449,14 @@
       "finalized": false,
       "finalized_at": null,
       "profile_icon_id": 6379,
-      "in_game": null
+      "in_game": {
+        "champion_id": 59,
+        "champion": "Jarvan IV",
+        "ddragon_champion": "JarvanIV",
+        "started_ms": 1798577465078,
+        "checked_ms": 1798577718303,
+        "match_id": "NA1_5707936645"
+      }
     },
     "deck#fraud": {
       "riot_id": "deck#fraud",
