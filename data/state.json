@@ -24679,7 +24679,7 @@
         "champion": "Lucian",
         "ddragon_champion": "Lucian",
         "started_ms": 1798604392131,
-        "checked_ms": 1798605025144,
+        "checked_ms": 1798605319455,
         "match_id": "NA1_5708232396"
       }
     },
@@ -28908,7 +28908,7 @@
         "champion": "Yorick",
         "ddragon_champion": "Yorick",
         "started_ms": 1798604706966,
-        "checked_ms": 1798605025144,
+        "checked_ms": 1798605319455,
         "match_id": "NA1_5708241038"
       },
       "finalized": false,
@@ -30409,7 +30409,7 @@
         "champion": "Jarvan IV",
         "ddragon_champion": "JarvanIV",
         "started_ms": 1798604706966,
-        "checked_ms": 1798605025144,
+        "checked_ms": 1798605319455,
         "match_id": "NA1_5708241038"
       },
       "finalized": false,
