@@ -24674,7 +24674,14 @@
       "finalized": false,
       "finalized_at": null,
       "profile_icon_id": 6379,
-      "in_game": null
+      "in_game": {
+        "champion_id": 236,
+        "champion": "Lucian",
+        "ddragon_champion": "Lucian",
+        "started_ms": 1798604392131,
+        "checked_ms": 1798604421476,
+        "match_id": "NA1_5708232396"
+      }
     },
     "deck#fraud": {
       "riot_id": "deck#fraud",
