@@ -14556,7 +14556,14 @@
       "finalized": false,
       "finalized_at": null,
       "profile_icon_id": 6934,
-      "in_game": null
+      "in_game": {
+        "champion_id": 102,
+        "champion": "Shyvana",
+        "ddragon_champion": "Shyvana",
+        "started_ms": 1798672150548,
+        "checked_ms": 1798672220430,
+        "match_id": "NA1_5708651891"
+      }
     },
     "theseatbelt#five2": {
       "riot_id": "TheSeatbelt#Five2",
@@ -25414,7 +25421,7 @@
         "champion": "Yunara",
         "ddragon_champion": "Yunara",
         "started_ms": 1798670850514,
-        "checked_ms": 1798671917022,
+        "checked_ms": 1798672220430,
         "match_id": "NA1_5708625543"
       }
     },
