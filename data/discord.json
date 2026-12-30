@@ -56,7 +56,8 @@
     "standout:wyattcool#2013:NA1_5707917444",
     "streak:wyattcool#2013:loss:3:NA1_5707917444",
     "streak:cn adking#ruki:win:3:NA1_5707987081",
-    "daily_recap:2026-12-29"
+    "daily_recap:2026-12-29",
+    "standout:goatteddy#8969:NA1_5708262432"
   ],
   "players": {
     "firebird#bravo": {
@@ -155,12 +156,13 @@
     "goatteddy#8969": {
       "ever_ranked": true,
       "last_tier": "PLATINUM",
-      "last_rank_display": "Platinum III",
+      "last_rank_display": "Platinum IV",
       "last_streak_type": "loss",
       "last_streak_milestone": 3,
       "last_streak_id": "NA1_5703060913",
       "seen_games": [
-        "NA1_5702839912"
+        "NA1_5702839912",
+        "NA1_5708262432"
       ],
       "tier_cooldowns": {}
     },
