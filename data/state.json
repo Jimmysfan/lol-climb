@@ -32816,7 +32816,14 @@
       },
       "skipped_match_ids": [],
       "update_error": null,
-      "in_game": null,
+      "in_game": {
+        "champion_id": 420,
+        "champion": "Illaoi",
+        "ddragon_champion": "Illaoi",
+        "started_ms": 1798694275011,
+        "checked_ms": 1798694420377,
+        "match_id": "NA1_5708919020"
+      },
       "finalized": false,
       "finalized_at": null
     },
@@ -35045,7 +35052,14 @@
       },
       "skipped_match_ids": [],
       "update_error": null,
-      "in_game": null,
+      "in_game": {
+        "champion_id": 20,
+        "champion": "Nunu & Willump",
+        "ddragon_champion": "Nunu",
+        "started_ms": 1798694275011,
+        "checked_ms": 1798694420377,
+        "match_id": "NA1_5708919020"
+      },
       "finalized": false,
       "finalized_at": null
     },
