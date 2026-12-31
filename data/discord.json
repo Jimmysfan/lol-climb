@@ -60,7 +60,9 @@
     "standout:goatteddy#8969:NA1_5708262432",
     "standout:wyattcool#2013:NA1_5708651891",
     "streak:wyattcool#2013:loss:3:NA1_5708799363",
-    "daily_recap:2026-12-30"
+    "daily_recap:2026-12-30",
+    "new_leader:lp:wyattcool#2013:1798757134",
+    "streak:wyattcool#2013:win:3:NA1_5709274791"
   ],
   "players": {
     "firebird#bravo": {
@@ -101,9 +103,9 @@
       "ever_ranked": true,
       "last_tier": "SILVER",
       "last_rank_display": "Silver I",
-      "last_streak_type": "loss",
+      "last_streak_type": "win",
       "last_streak_milestone": 3,
-      "last_streak_id": "NA1_5708748103",
+      "last_streak_id": "NA1_5708820414",
       "seen_games": [
         "NA1_5705393750",
         "NA1_5705624201",
@@ -194,7 +196,7 @@
     }
   },
   "leaders": {
-    "lp_leader_key": "cn adking#ruki",
+    "lp_leader_key": "wyattcool#2013",
     "carry_leader_key": "agented15#1501",
     "last_carry_post_epoch": 1797881133.861163
   },
