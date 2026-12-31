@@ -32571,7 +32571,14 @@
       },
       "skipped_match_ids": [],
       "update_error": null,
-      "in_game": null,
+      "in_game": {
+        "champion_id": 420,
+        "champion": "Illaoi",
+        "ddragon_champion": "Illaoi",
+        "started_ms": 1798691928076,
+        "checked_ms": 1798692023099,
+        "match_id": "NA1_5708877661"
+      },
       "finalized": false,
       "finalized_at": null
     },
@@ -34555,7 +34562,14 @@
       },
       "skipped_match_ids": [],
       "update_error": null,
-      "in_game": null,
+      "in_game": {
+        "champion_id": 72,
+        "champion": "Skarner",
+        "ddragon_champion": "Skarner",
+        "started_ms": 1798691928076,
+        "checked_ms": 1798692023099,
+        "match_id": "NA1_5708877661"
+      },
       "finalized": false,
       "finalized_at": null
     },
