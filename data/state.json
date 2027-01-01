@@ -29084,7 +29084,14 @@
       "finalized": false,
       "finalized_at": null,
       "profile_icon_id": 6379,
-      "in_game": null
+      "in_game": {
+        "champion_id": 804,
+        "champion": "Yunara",
+        "ddragon_champion": "Yunara",
+        "started_ms": 1798791355780,
+        "checked_ms": 1798791616932,
+        "match_id": "NA1_5709594474"
+      }
     },
     "deck#fraud": {
       "riot_id": "deck#fraud",
