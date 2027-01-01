@@ -65,7 +65,8 @@
     "streak:wyattcool#2013:win:3:NA1_5709274791",
     "standout:danielzbozz#lol:NA1_5709293302",
     "streak:danielzbozz#lol:loss:5:NA1_5709293302",
-    "daily_recap:2026-12-31"
+    "daily_recap:2026-12-31",
+    "new_leader:lp:cn adking#ruki:1798786235"
   ],
   "players": {
     "firebird#bravo": {
@@ -200,7 +201,7 @@
     }
   },
   "leaders": {
-    "lp_leader_key": "wyattcool#2013",
+    "lp_leader_key": "cn adking#ruki",
     "carry_leader_key": "agented15#1501",
     "last_carry_post_epoch": 1797881133.861163
   },
