@@ -60,6 +60,17 @@
           "wins": 4,
           "losses": 4,
           "is_final": false
+        },
+        {
+          "timestamp": "2027-01-02T12:30:19.024018-06:00",
+          "epoch": 1798914619,
+          "tier": "BRONZE",
+          "division": "IV",
+          "lp": 60,
+          "score": 460,
+          "wins": 4,
+          "losses": 4,
+          "is_final": false
         }
       ],
       "games": {
