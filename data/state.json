@@ -8915,6 +8915,17 @@
           "wins": 30,
           "losses": 47,
           "is_final": false
+        },
+        {
+          "timestamp": "2027-01-01T22:35:14.065850-06:00",
+          "epoch": 1798864514,
+          "tier": "SILVER",
+          "division": "II",
+          "lp": 97,
+          "score": 1097,
+          "wins": 30,
+          "losses": 48,
+          "is_final": false
         }
       ],
       "games": {
@@ -19450,20 +19461,14 @@
         }
       },
       "skipped_match_ids": [
-        "NA1_5707606158"
+        "NA1_5707606158",
+        "NA1_5710123580"
       ],
       "update_error": null,
       "finalized": false,
       "finalized_at": null,
       "profile_icon_id": 6934,
-      "in_game": {
-        "champion_id": 102,
-        "champion": "Shyvana",
-        "ddragon_champion": "Shyvana",
-        "started_ms": 1798864118334,
-        "checked_ms": 1798864237916,
-        "match_id": "NA1_5710123580"
-      }
+      "in_game": null
     },
     "theseatbelt#five2": {
       "riot_id": "TheSeatbelt#Five2",
