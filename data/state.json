@@ -1228,7 +1228,14 @@
       "finalized": false,
       "finalized_at": null,
       "profile_icon_id": 7249,
-      "in_game": null
+      "in_game": {
+        "champion_id": 111,
+        "champion": "Nautilus",
+        "ddragon_champion": "Nautilus",
+        "started_ms": 1798861357251,
+        "checked_ms": 1798861515245,
+        "match_id": "NA1_5710087238"
+      }
     },
     "agented15#1501": {
       "riot_id": "AgentED15#1501",
