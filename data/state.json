@@ -8637,6 +8637,17 @@
           "wins": 29,
           "losses": 45,
           "is_final": false
+        },
+        {
+          "timestamp": "2027-01-01T20:50:14.504379-06:00",
+          "epoch": 1798858214,
+          "tier": "SILVER",
+          "division": "I",
+          "lp": 11,
+          "score": 1111,
+          "wins": 29,
+          "losses": 46,
+          "is_final": false
         }
       ],
       "games": {
@@ -18710,7 +18721,14 @@
       "finalized": false,
       "finalized_at": null,
       "profile_icon_id": 6934,
-      "in_game": null
+      "in_game": {
+        "champion_id": 28,
+        "champion": "Evelynn",
+        "ddragon_champion": "Evelynn",
+        "started_ms": 1798858193509,
+        "checked_ms": 1798858214504,
+        "match_id": "NA1_5710036490"
+      }
     },
     "theseatbelt#five2": {
       "riot_id": "TheSeatbelt#Five2",
