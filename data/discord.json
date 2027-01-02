@@ -71,7 +71,8 @@
     "streak:cn adking#ruki:loss:3:NA1_5709594474",
     "streak:wyattcool#2013:loss:3:NA1_5709838539",
     "streak:wyattcool#2013:loss:3:NA1_5710036490",
-    "daily_recap:2027-01-01"
+    "daily_recap:2027-01-01",
+    "standout:firebird#bravo:NA1_5710453497"
   ],
   "players": {
     "firebird#bravo": {
@@ -81,7 +82,9 @@
       "last_streak_type": null,
       "last_streak_milestone": null,
       "last_streak_id": null,
-      "seen_games": [],
+      "seen_games": [
+        "NA1_5710453497"
+      ],
       "tier_cooldowns": {}
     },
     "agented15#1501": {
